@@ -36,6 +36,17 @@ class FirstInstallBackendTests(unittest.TestCase):
    self.invoke(module,['--yes'])
    self.invoke(module,['--yes','--ai-backend','openai'])
    self.assertEqual(json.loads((root/'app/assistant_backend.json').read_text())['backend'],'codex')
+ def test_fresh_language_profiles_do_not_inherit_legacy_room_aliases(self):
+  from speech_preferences import load
+  from speech_languages import PROFILES
+  from speaker_settings import initialize
+  for language in ('en','de','pl'):
+   with self.subTest(language=language),tempfile.TemporaryDirectory() as d:
+    root=self.prepare(d);module=self.module(root)
+    self.invoke(module,['--yes','--speech-language',language]);initialize(root/'app')
+    actual=load(root/'app')
+    self.assertEqual(actual['room_aliases'],{})
+    self.assertEqual(actual['whisper_prompt'],PROFILES[language]['prompt'])
  def test_dry_run_reports_backend_without_creating_configuration(self):
   with tempfile.TemporaryDirectory() as d:
    root=self.prepare(d);module=self.module(root)

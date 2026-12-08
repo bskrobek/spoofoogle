@@ -3,7 +3,7 @@ import time
 from pathlib import Path
 from panel_data import read_json, atomic_json
 from panel_areas import client_ready, areas, tool
-from speaker_ha_binding import select_device
+from speaker_ha_binding import select_device, area_name
 
 BUSY = {'active', 'starting', 'stopping', 'testing', 'queued', 'restarting', 'address_changed'}
 
@@ -83,6 +83,7 @@ def save(speaker_id, area_id, expected, root, client=None):
         catalog = areas(client)
         if not any(a['id'] == area_id for a in catalog):
             raise ValueError('Pokój nie istnieje w HA. Odśwież listę.')
+        room = area_name(area_id, catalog)
         device, entity, targets = _devices(speaker, root, client)
         if expected != _version(targets):
             raise ValueError('Przypisanie zmieniło się w HA. Otwórz ponownie wybór pokoju.')
@@ -98,7 +99,6 @@ def save(speaker_id, area_id, expected, root, client=None):
         after_device, after_entity, after_targets = _devices(speaker, root, client)
         if any(d.get('area_id') != area_id for d in after_targets) or after_device['id'] != device['id'] or after_entity != entity:
             raise RuntimeError('Nie potwierdzono zmiany w HA. Otwórz ponownie wybór pokoju.')
-        room = area_id.replace('_', ' ')
         with config_lock(root):
             if speaker['driver'] == 'primary':
                 path = root.parent/'runtime/speaker_primary.json'

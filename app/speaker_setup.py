@@ -3,6 +3,7 @@ import json,os,re,subprocess,sys,time,uuid
 from pathlib import Path
 from panel_data import atomic_json,read_json
 from setup_store import locked
+from speaker_ha_binding import BINDING_MESSAGES
 
 TERMINAL={'ready','error','cancelled','interrupted'}
 MESSAGES={
@@ -29,7 +30,7 @@ ERRORS={
  'invalid_tls_material':'Zestaw TLS nie jest spójny. Dotychczasowe pliki nie zostały zastąpione.',
  'tls_expired_or_not_yet_valid':'Zestaw TLS ma niewłaściwy termin ważności. Sprawdź zegar i zestaw instalacyjny.',
  's3_certificate_name_mismatch':'Certyfikat bazowy nie obejmuje wymaganej usługi S3.',
- 'needs_ha':'Przypisz urządzenie do pomieszczenia w HA i sprawdź połączenie z HA.',
+ 'needs_ha':'Sprawdź połączenie MCP z HA, integrację Google Cast i przypisanie głośnika do pokoju.',
  'needs_public_config':'Brakuje zweryfikowanej publicznej konfiguracji rozruchowej w instalacji.',
  'google_not_allowed':'Do przygotowania tego urządzenia potrzebne jest jednorazowe pobranie własnej konfiguracji.',
  'capture_failed':'Nie udało się pobrać własnej odpowiedzi urządzenia. Sprawdź połączenie serwera i ponów przygotowanie.',
@@ -38,6 +39,8 @@ ERRORS={
  'timeout':'Minął czas przygotowania. Nie uruchomiono kolejnego pobrania z Google.',
  'identity_changed':'Tożsamość urządzenia zmieniła się. Wykryj je ponownie.',
  'setup_failed':'Przygotowanie nie powiodło się. Sprawdź konfigurację urządzenia i instalacji.'}
+
+ERRORS.update(BINDING_MESSAGES)
 
 def folder(root,key):
     if not isinstance(key,str) or not re.fullmatch('[a-f0-9]{16}',key):raise ValueError('Nieprawidłowy głośnik.')

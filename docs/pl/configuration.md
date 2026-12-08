@@ -17,6 +17,9 @@ Skonfiguruj zgodny serwer HTTP MCP o nazwie `home-assistant` w `~/.codex/config.
 5. Powiedz „Hey Google” i zadaj krótkie pytanie przy tym urządzeniu. Potwierdź, czy odpowiedź była słyszalna i bez błędu. Gotowe pliki ani uruchomiony proces nie potwierdzają gotowości głosu.
 6. Powtórz dla pozostałych głośników. Każdy ma osobny kontekst i zasoby transportu. **Wszystkie głośniki** zmieniają wartości wspólne; wybór urządzenia pozwala je nadpisać.
 
+Wykrywanie korzysta z lokalnych ogłoszeń mDNS Google Cast i nazwy podanej przez głośnik. Pokój pochodzi z rejestru pomieszczeń Home Assistant, po dopasowaniu UUID Cast. Nazwa wyświetlana jest zapisywana osobno od stałych identyfikatorów pokoju i urządzenia HA; zmiana nazwy głośnika nie przenosi go do innego pokoju. Bez integracji Google Cast w HA skanowanie może wykryć głośnik, ale przygotowanie zatrzyma się z komunikatem o wymaganej integracji.
+
+
 Poprawne odpowiedzi nie wymagają działającego pomocniczego logowania `play.googleapis.com`. Problemy usług pomocniczych są diagnostyką; odrzucenie natywnego połączenia głosowego S3 wpływa na gotowość. Nie zmieniaj działających certyfikatów S3 tylko po to, żeby usunąć pomocniczy komunikat.
 
 ## Mowa

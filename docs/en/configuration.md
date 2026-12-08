@@ -17,6 +17,9 @@ Configure a compatible HTTP MCP server named `home-assistant` in that service us
 5. Say “Hey Google” and ask a short question at this speaker. Confirm whether the response was audible and error-free. Files being present or a running worker do not prove voice readiness.
 6. Repeat for other speakers. Each keeps its own context and transport resources. Select **All speakers** for defaults or a specific speaker for overrides.
 
+Speaker discovery uses local Google Cast mDNS advertisements and the speaker's own name. Room assignment comes from Home Assistant's area registry, matched by the Cast UUID. The display name is saved separately from the stable HA area/device IDs; renaming a speaker does not move it to another room. Without the Google Cast integration in HA, network discovery can still find the speaker, but preparation stops with a specific integration message.
+
+
 Normal answer delivery does not require successful auxiliary `play.googleapis.com` logging. Auxiliary failures belong in diagnostics; failures of the native S3 voice connection affect readiness. Do not change working S3 certificates just to remove an auxiliary message.
 
 ## Speech

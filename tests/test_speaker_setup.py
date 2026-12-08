@@ -69,6 +69,12 @@ class SetupFlowTests(unittest.TestCase):
             self.flow.run();self.flow.cleanup()
         self.assertEqual([c.args[0] for c in request.call_args_list],['start_setup','promote_setup'])
         self.assertEqual(self.flow.state['phase'],'ready')
+    def test_missing_cast_integration_has_specific_error_before_transport(self):
+        self.patches()
+        from speaker_ha_binding import HABindingError
+        with patch('device_agent_environment.binding_for',side_effect=ValueError('not bound')),patch('speaker_ha_binding.bind',side_effect=HABindingError('ha_cast_missing')),patch('device_onboarding.request') as request:
+            with self.assertRaises(SetupFailure) as caught:self.flow.run()
+        self.assertEqual(caught.exception.code,'ha_cast_missing');request.assert_not_called()
     def test_missing_google_permission_fails_before_interception(self):
         self.patches(private=False)
         with patch('device_onboarding.request') as request:

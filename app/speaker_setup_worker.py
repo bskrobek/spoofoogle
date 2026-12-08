@@ -75,7 +75,10 @@ class Flow:
             try:
                 from speaker_ha_binding import bind
                 bind(self.profile,self.root)
-            except Exception:raise SetupFailure('needs_ha') from None
+            except Exception as error:
+                from speaker_ha_binding import HABindingError
+                if isinstance(error,HABindingError):raise SetupFailure(error.code) from None
+                raise SetupFailure('needs_ha') from None
         from setup_public_config import ensure as prepare_public
         try:prepare_public(self.root,self.request['allow_google'])
         except Exception:raise SetupFailure('needs_public_config') from None

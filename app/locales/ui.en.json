@@ -719,7 +719,7 @@
   "Najpierw potwierdź test przygotowania.": "Confirm the preparation test first.",
   "Najpierw przenieś starszy profil do wspólnego menedżera.": "Migrate the legacy profile to the shared manager first.",
   "Najpierw przypisz głośnik do pokoju HA.": "Assign the speaker to an HA room first.",
-  "Najpierw przypisz ten głośnik do pokoju w Home Assistant.": "Assign this speaker to a room in Home Assistant first.",
+  "Najpierw przypisz ten głośnik do pokoju w Home Assistant.": "First assign this speaker to a room in Home Assistant.",
   "Najpierw skonfiguruj środowisko sieciowe w panelu.": "Configure the network environment in the dashboard first.",
   "Najpierw sprawdź połączenie głośnika.": "Check the speaker connection first.",
   "Najpierw uruchom agenta tego głośnika.": "Start this speaker's agent first.",
@@ -968,5 +968,12 @@
   "Brak świeżego potwierdzenia połączenia głosowego.": "No recent confirmation of the voice connection.",
   "Połączenie zestawione, ale nie potwierdzono odpowiedzi głosowej po uruchomieniu. Zadaj głośnikowi krótkie pytanie.": "The connection is established, but no spoken response has been confirmed since startup. Ask the speaker a short question.",
   "Połączenie głosowe {0}: głośnik odrzucił certyfikat. Poprawne pliki TLS nie oznaczają akceptacji przez firmware.": "Voice connection {0}: the speaker rejected the certificate. Valid TLS files do not guarantee firmware acceptance.",
-  "Usługa pomocnicza {0}: głośnik odrzucił certyfikat. Poprawne pliki TLS nie oznaczają akceptacji przez firmware.": "Auxiliary service {0}: the speaker rejected the certificate. Valid TLS files do not guarantee firmware acceptance."
+  "Usługa pomocnicza {0}: głośnik odrzucił certyfikat. Poprawne pliki TLS nie oznaczają akceptacji przez firmware.": "Auxiliary service {0}: the speaker rejected the certificate. Valid TLS files do not guarantee firmware acceptance.",
+  "Nie znaleziono tego głośnika w HA. Dodaj integrację Google Cast w Home Assistant i upewnij się, że wykryła to urządzenie.": "This speaker was not found in HA. Add the Google Cast integration in Home Assistant and make sure it has discovered this device.",
+  "Więcej niż jedno urządzenie Google Cast w HA ma ten UUID. Sprawdź integrację Google Cast.": "More than one Google Cast device in HA has this UUID. Check the Google Cast integration.",
+  "Nie potwierdzono jednoznacznej encji głośnika w HA. Sprawdź integrację Google Cast.": "A unique speaker entity could not be confirmed in HA. Check the Google Cast integration.",
+  "Nie odczytano nazwy pokoju w HA. Odśwież jego przypisanie.": "The room name could not be read from HA. Refresh its assignment.",
+  "Lista urządzeń Google Cast w HA jest niepełna. Sprawdź połączenie MCP.": "The Google Cast device list in HA is incomplete. Check the MCP connection.",
+  "Sprawdź połączenie MCP z HA, integrację Google Cast i przypisanie głośnika do pokoju.": "Check the HA MCP connection, the Google Cast integration and the speaker room assignment.",
+  "Google Home Mini Gen1 i Nest Mini Gen2 · wymagane Google Cast w HA i zgodne MCP.": "Google Home Mini Gen1 and Nest Mini Gen2 · requires Google Cast in HA and compatible MCP."
 }

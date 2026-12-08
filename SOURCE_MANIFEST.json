@@ -296,8 +296,8 @@
   },
   {
     "path": "app/locales/ui.en.json",
-    "bytes": 88445,
-    "sha256": "ee797de05b678c6267450c380429360baa245b882cedc8614f2bc22f2cd5ec05"
+    "bytes": 89753,
+    "sha256": "9dd8d56226dcb4690cbaa97e82f607d34e0ae809bfe91aedc8b699e3863ab1ab"
   },
   {
     "path": "app/managed_oauth_capture.py",
@@ -376,8 +376,8 @@
   },
   {
     "path": "app/panel/app.js",
-    "bytes": 108797,
-    "sha256": "b20e78ea05536f579a4d38094051e045c5ea7510050a61a520e2b6633f8cc936"
+    "bytes": 108821,
+    "sha256": "f2d584f05961c3a7133a94cf5210057b7bc2a4684f5237bded2325b39454ba60"
   },
   {
     "path": "app/panel/favicon.svg",
@@ -391,8 +391,8 @@
   },
   {
     "path": "app/panel/i18n_catalog.js",
-    "bytes": 84636,
-    "sha256": "6cc155bf3115b3d5a377531c43768482f799d76b8bbf30fe507a62fa487f28a0"
+    "bytes": 85916,
+    "sha256": "6e8813293d81e1078e98182cfe7a6bdbcef8f0899add29d177fc589b364fbcad"
   },
   {
     "path": "app/panel/index.html",
@@ -556,8 +556,8 @@
   },
   {
     "path": "app/speaker_ha_binding.py",
-    "bytes": 2442,
-    "sha256": "5b6ff59d9c03b4213fa05c4ba1378cb757163e566beb2f2316a50c76a6569dd7"
+    "bytes": 4116,
+    "sha256": "3f10f496c1c219507f58c989e0b8da3acaf0c1b625870f9497e6177b518f1128"
   },
   {
     "path": "app/speaker_health.py",
@@ -581,8 +581,8 @@
   },
   {
     "path": "app/speaker_rooms.py",
-    "bytes": 7058,
-    "sha256": "2c32da246e9cf3fc79a5248c066439ed3e440b8e1b6cd98dcaa8093fbac498a2"
+    "bytes": 7071,
+    "sha256": "bd0d92c6d5f6bcdce0a4d0d2b783d64e0ba366e4361cb1f53ecf43dc8e91564d"
   },
   {
     "path": "app/speaker_settings.py",
@@ -591,13 +591,13 @@
   },
   {
     "path": "app/speaker_setup.py",
-    "bytes": 10490,
-    "sha256": "cf74c512b31c1171b37801a11d23ddf949c2d987216137f887c97e93f5fe1ec4"
+    "bytes": 10590,
+    "sha256": "ca7965633a5fb7bc27f5e2a9d7532bc3526cc5b35bea3d66cfa036a553b788f3"
   },
   {
     "path": "app/speaker_setup_worker.py",
-    "bytes": 9824,
-    "sha256": "85b81e7c1a68b0eafc446027189d4b819499436068646cf78d257f9fe1dccd09"
+    "bytes": 10005,
+    "sha256": "a860c4d55a55138bbd63f66ec2d6284ab7bd375d2ff411fb4d321e4780c5286f"
   },
   {
     "path": "app/speaker_transport_profiles.py",
@@ -791,8 +791,8 @@
   },
   {
     "path": "docs/en/configuration.md",
-    "bytes": 4187,
-    "sha256": "2924990eb9182c2093d526b73efec9347387205f301602b837bfaaf46ee71b60"
+    "bytes": 4637,
+    "sha256": "93a527f2668a8a241edbe2fd3654ac1a862fe8d636991da7a0df2993ae034e87"
   },
   {
     "path": "docs/en/development.md",
@@ -816,8 +816,8 @@
   },
   {
     "path": "docs/pl/configuration.md",
-    "bytes": 4335,
-    "sha256": "846e57984d82a19adab5026fcab04fe89f1a0bea9c76a95d0f780f0c77dc4c78"
+    "bytes": 4804,
+    "sha256": "79b8c54e706de163697d1e14474cb272e037631bceba6680a0c083202b26fb36"
   },
   {
     "path": "docs/pl/development.md",
@@ -911,13 +911,13 @@
   },
   {
     "path": "README.md",
-    "bytes": 8095,
-    "sha256": "a956e8ebe77f729c818c9b5afaf931f10e5550d9d40511792fcf3a4f14cf643f"
+    "bytes": 8153,
+    "sha256": "f1b3c1fc7cdc11c8902c2eb5070ae48e91c50550d89bbef16ab736820d2e24e9"
   },
   {
     "path": "README.pl.md",
-    "bytes": 7890,
-    "sha256": "591d67cfc6949957f2d75dc72c5b03bd7f88e6ac7527dfe38a15a1136e44a35d"
+    "bytes": 7948,
+    "sha256": "9023c3862da3433686511ef199f1d484e4b098fd7955150cc289effe2094cd87"
   },
   {
     "path": "RELEASE_CHECKLIST.md",
@@ -1125,9 +1125,14 @@
     "sha256": "6ce58e79f48a0622562d2f5316f859d9e8c9329aad6b2216c0b398f49bc8c7ce"
   },
   {
+    "path": "tests/test_ha_speaker_binding.py",
+    "bytes": 3007,
+    "sha256": "820877e2283352aebc0d889b1b9b63faa815f31f38d77610792313e2abeb6fba"
+  },
+  {
     "path": "tests/test_install_backend.py",
-    "bytes": 2539,
-    "sha256": "195384e716c0efff19ec271bc8c3beda3e8e705686fa4c5d43e03188533b071a"
+    "bytes": 3135,
+    "sha256": "247f9c8f66b316802f7dde49292bde0aa87e1a3eb0ecf89c330e1bd29e0726c4"
   },
   {
     "path": "tests/test_linux_network.py",
@@ -1351,13 +1356,13 @@
   },
   {
     "path": "tests/test_speaker_rooms.py",
-    "bytes": 7582,
-    "sha256": "35a6fdfc11c4d8f09102d9359941362b4426a7cf0fc49c94eb2370d85fc899e3"
+    "bytes": 8466,
+    "sha256": "2d48f0db620bcb42309b7b085d3e3f472b7dc8232c62f8872297f37dbe000212"
   },
   {
     "path": "tests/test_speaker_setup.py",
-    "bytes": 7894,
-    "sha256": "bfb64cddfc1cd01060c826e28484bd4d2d771e57341b90e3cac4285e5b474ae7"
+    "bytes": 8442,
+    "sha256": "b6fe979c5894afb70ec8761808e4e3bb22bd3111c8eab4c7c4793f56a387c34f"
   },
   {
     "path": "tests/test_speaker_status_i18n.py",

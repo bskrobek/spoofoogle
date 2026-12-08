@@ -47,14 +47,14 @@ class RoomTests(unittest.TestCase):
   self.assign('gabinet',other)
   self.assertEqual(self.ha.devices['b'*32]['area_id'],'gabinet')
   self.assertEqual(self.ha.devices['c'*32]['area_id'],'gabinet')
-  self.assertEqual(settings(self.root,other)['device']['room'],'gabinet')
+  self.assertEqual(settings(self.root,other)['device']['room'],'Office')
   self.assertEqual(settings(self.root,self.key)['device']['room'],'gabinet')
  def test_move_updates_canonical_agent_context_and_preserves_preferences(self):
   save_settings(self.root,self.key,{'context':{'speaker':'Własne instrukcje'},'speech':{'speech_end_silence':.9}})
   other=copy.deepcopy(read_json(profile_path(self.root,self.devices[1]['key']),{}))
   self.assign('sypialnia')
   conf=settings(self.root,self.key)
-  self.assertEqual(conf['device']['room'],'sypialnia')
+  self.assertEqual(conf['device']['room'],'Bedroom')
   self.assertEqual(conf['context']['speaker'],'Własne instrukcje')
   self.assertEqual(conf['speech']['speech_end_silence'],.9)
   self.assertEqual(read_json(profile_path(self.root,self.devices[1]['key']),{}),other)
@@ -65,6 +65,20 @@ class RoomTests(unittest.TestCase):
   self.assertIsNone(self.view()['area_id'])
   self.assign('gabinet')
   self.assertTrue(read_json(profile_path(self.root,self.key),{})['agent_available'])
+ def test_display_name_and_technical_area_id_remain_separate(self):
+  self.ha.catalog.append({'area_id':'area_7af2','name':'Reading Nook','aliases':[]})
+  self.assign('area_7af2')
+  binding=read_json(self.root/'device_agent_bindings.json',{})['office']
+  self.assertEqual(binding['ha_area_id'],'area_7af2')
+  self.assertEqual(binding['ha_device_id'],'b'*32)
+  self.assertEqual(settings(self.root,self.key)['device']['room'],'Reading Nook')
+  from agent_context import effective
+  from speaker_settings import config_root
+  self.assertEqual(effective(config_root(self.root,self.key))['current_voice_device']['room'],'Reading Nook')
+ def test_missing_display_name_does_not_change_ha_assignment(self):
+  self.ha.catalog.append({'area_id':'area_missing_name','name':'','aliases':[]})
+  with self.assertRaises(ValueError):self.assign('area_missing_name')
+  self.assertEqual(self.ha.writes,[])
  def test_active_device_is_readable_but_cannot_be_moved(self):
   profile=read_json(profile_path(self.root,self.key),{});profile['state']='active';atomic_json(profile_path(self.root,self.key),profile)
   view=self.view();self.assertFalse(view['can_save'])
@@ -88,7 +102,7 @@ class RoomTests(unittest.TestCase):
   self.assertEqual(self.ha.devices['a'*32]['area_id'],'gabinet')
   self.assertEqual(self.ha.devices['d'*32]['area_id'],'gabinet')
   self.assertEqual(read_json(self.root/'ha_local_assist.json',{})['device_id'],'a'*32)
-  self.assertEqual(settings(self.root,'primary')['device']['room'],'gabinet')
+  self.assertEqual(settings(self.root,'primary')['device']['room'],'Office')
  def test_area_create_and_rename_keep_existing_ids_aliases_and_membership(self):
   self.ha.catalog[0]['aliases']=['biuro']
   result=save_name('gabinet','Gabinet','Office',self.root,self.ha)
