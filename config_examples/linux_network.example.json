@@ -1,0 +1,8 @@
+{
+  "interface": "eth0",
+  "local_ip": "10.20.0.2",
+  "subnet": "10.20.0.0/24",
+  "router_ip": "10.20.0.1",
+  "router_mac": "02:00:00:00:00:01",
+  "panel_hosts": []
+}

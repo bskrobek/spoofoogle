@@ -1,0 +1,106 @@
+﻿# Spoofoogle
+
+[Polski](README.pl.md) · [Installation](docs/en/installation.md) · [Configuration](docs/en/configuration.md) · [Troubleshooting](docs/en/troubleshooting.md)
+
+> **Under active development · experimental alpha.** Features, installation and configuration may change. Bugs and incomplete flows are possible, and compatibility with every speaker or firmware version is not guaranteed. Test your own setup before relying on it for everyday use. Bug reports and contributions are welcome.
+
+A local voice assistant bridge for Google Home Mini (Gen1) and Nest Mini (Gen2), with local Whisper speech recognition, local Piper speech synthesis and Home Assistant control. Responses use the speaker's native voice connection. Each speaker has its own conversation and room assignment.
+
+**Experimental release.** Compatibility depends on the speaker firmware. This project uses a TLS compatibility mechanism containing a known revoked intermediate certificate. Generating valid files does not establish that a speaker will accept them. Complete the guided voice test for each device. This is not a replacement firmware or an officially supported Google integration.
+
+<p align="center"><img src="docs/assets/spoofoogle-logo.png" alt="Spoofoogle voice assistant" width="720"></p>
+
+## A look inside
+
+[![Spoofoogle dashboard: overview, speakers and speech settings](docs/assets/ui-collage-en.png)](docs/assets/ui-overview-en.png)
+
+Actual dashboard with **synthetic demonstration data**. Device names, activity and timings are examples, not benchmarks or a hardware compatibility claim. Individual views: [Overview](docs/assets/ui-overview-en.png) · [Speakers](docs/assets/ui-speakers-en.png) · [Speech and rooms](docs/assets/ui-speech-en.png).
+
+## How it works
+
+```mermaid
+flowchart LR
+    S["Home Mini Gen1 / Nest Mini Gen2"] -->|Voice audio| W
+    subgraph LAN["Your Linux host and local network"]
+        W["Whisper · speech to text"] --> R["Command routing"]
+        R -->|Supported local commands| H["Home Assistant / timers"]
+        R -->|Other questions| C["Codex CLI"]
+        C <-->|Compatible MCP tools| H
+        H --> P["Piper · text to speech"]
+        C --> P
+        U["Web dashboard · PL / EN"] -.->|Configuration and diagnostics| R
+    end
+    C <-->|Internet| A["Cloud AI"]
+    P -->|Native S3 voice response| S
+```
+
+Speech recognition and synthesis run locally. Codex CLI uses cloud AI; OpenAI API is an optional experimental alternative. Native timer operations use the speaker's own timer protocol. The diagram shows the main path, not every transport step; replies do not use Cast TTS.
+
+## What you need
+
+- Speakers already set up in the **Google Home app** and connected to your Wi-Fi. Complete the initial pairing in Google Home first; Spoofoogle does not replace that setup.
+- After Google Home setup and successful Spoofoogle preparation and voice testing, you can block the **speaker's Internet access** on your router. Keep local communication with the Spoofoogle server and Home Assistant, including discovery, allowed. The Linux server still needs Internet access for cloud AI and downloads. If preparation needs to be repeated, router rules must allow its guided, temporary configuration download.
+- A dedicated or always-on Linux host: Ubuntu 24.04+ or Debian 13, Python 3.12+, systemd, and a private IPv4 LAN.
+- The host and speakers on the same local network, with mDNS and direct communication allowed. Guest/client isolation and routed VLANs require separate network work.
+- Home Assistant with the speakers discovered by Google Cast and assigned to rooms, plus a compatible HA MCP server exposing `ha_search`, `ha_get_state`, `ha_call_service`, `ha_list_floors_areas` and `ha_get_skill_guide`. The built-in HA MCP integration alone is not equivalent to this tool interface.
+- Codex CLI with your own supported ChatGPT sign-in (the default backend; installed automatically when missing). OpenAI API is an optional experimental backend with separate billing.
+- Internet access for dependencies, model downloads, AI and the explicitly requested one-time device configuration download. Speech recognition and synthesis run locally. This is not a fully offline assistant.
+
+Start with an x86-64 CPU and at least 8 GB RAM for practical testing. Model size and simultaneous speakers affect memory and latency; these figures are guidance, not a hardware compatibility guarantee. ARM64 depends on available upstream wheels and CPU performance.
+
+## Install
+
+Get the source on your Linux host:
+
+```bash
+git clone https://github.com/bskrobek/spoofoogle.git
+cd spoofoogle
+bash install.sh
+```
+
+Run as your normal Linux user, from a directory they own. Alternatively, download and extract the source archive, enter its directory, and run `bash install.sh`.
+
+Choose a response language and Whisper model, set a dashboard password, then open `http://SERVER_LAN_IP:8088`. Select **EN** or **PL** at login. Configure AI and HA, discover speakers, assign rooms, and follow preparation and voice testing. No personal configuration, credentials or model weights are included.
+
+For German speech, for example:
+
+```bash
+bash install.sh --speech-language de --whisper-model base
+```
+
+[Detailed installation, unattended options and removal](docs/en/installation.md).
+
+## AI backend and test status
+
+**Codex CLI is the default backend**, based on the working speaker installation. The installer keeps an existing CLI or installs the pinned official package after checking its SHA-256 digest. Complete your own ChatGPT sign-in in the panel and configure the compatible Home Assistant MCP connection; no account credentials are bundled.
+
+**OpenAI API is experimental and opt-in.** Its adapter has automated tests, but complete voice operation with a physical speaker has not yet been confirmed. Select it deliberately with `--ai-backend openai` or in the panel, then test your own setup. This status is separate from the public protocol fixture's hardware compatibility limitation.
+
+## Languages and models
+
+The complete dashboard supports English and Polish, independently of speech. The curated speech catalog offers Polish, English, German, French, Spanish, Italian and Dutch. Recognition can use a fixed language or automatic detection. Whisper models: `tiny`, `base`, `small`, `medium`; Piper voices can be downloaded and previewed in the browser. Downloading a model does not switch the speaker to it; save the selection after download completes.
+
+Language availability does not mean every command has been tested on hardware in every language. Basic timer grammar has automated coverage; HA interpretation depends on your HA configuration. Local command handling and AI availability have different failure modes; see [configuration](docs/en/configuration.md).
+
+## Safety and privacy
+
+Only use devices and a network you own or administer. The local transport needs scoped network capabilities; the worker does not run as root. Do not expose port 8088 to the Internet. Device OAuth, AI and MCP credentials stay in ignored local files; never publish an installation directory. See [SECURITY.md](SECURITY.md) and [privacy](docs/en/privacy.md).
+
+## Development
+
+```bash
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r linux/requirements.txt
+.venv/bin/python tools/run_tests.py
+npm ci
+npm run check:i18n
+# Generate synthetic fixtures, then run browser checks:
+.venv/bin/python tools/make_ui_fixture.py --output runtime/ui-test-fixtures.json
+npm run test:ui
+```
+
+The Python runner creates a disposable source copy and blocks external networking and service mutations. Browser tests use synthetic data. Chromium must be installed separately for Playwright. [Development and clean exports](docs/en/development.md).
+
+Original code: [MIT](LICENSE). Dependencies and voices retain their own licenses; see [third-party notices](THIRD_PARTY_NOTICES.md). No affiliation with Google.
+
+The public protocol fixture also removes historical session/logging context and uses synthetic identifiers. Its structure is covered by tests, but this sanitized variant still needs a fresh physical speaker test.

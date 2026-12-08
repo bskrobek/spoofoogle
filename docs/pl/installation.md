@@ -1,0 +1,58 @@
+﻿# Instalacja
+
+Użyj zwykłego użytkownika Ubuntu 24.04+ lub Debiana 13. Katalog projektu musi należeć do niego. Wymagany jest Python 3.12+; domyślny Python Debiana 12 jest za stary. Można wskazać osobny interpreter przez `--python /pełna/ścieżka/python3.12`, bez zastępowania Pythona systemowego. Działająca aplikacja nie wymaga Node.js.
+
+**Konfiguracja głośników:** najpierw dodaj każdy głośnik w **aplikacji Google Home** i połącz go z Wi-Fi. Spoofoogle nie zastępuje pierwszego parowania w Google Home. Głośniki i serwer muszą znajdować się w tej samej sieci lokalnej.
+
+Po udanym przygotowaniu i teście głosowym w Spoofoogle możesz zablokować głośnikowi Internet na routerze. Pozostaw lokalne wykrywanie urządzeń oraz komunikację ze Spoofoogle i Home Assistant. Nie izoluj głośnika od sieci LAN. Serwer nadal potrzebuje Internetu do AI w chmurze i pobierania plików. Ponowne przygotowanie urządzenia może wymagać dostosowania reguł routera do tymczasowego pobrania konfiguracji przez kreator.
+
+1. Rozpakuj źródła i sprawdź plan:
+   ```bash
+   bash install.sh --dry-run --speech-language pl --whisper-model base
+   ```
+2. Zainstaluj:
+   ```bash
+   bash install.sh --speech-language pl
+   ```
+   Skrypt pyta o język mowy, model i hasło panelu. Sudo jest potrzebne tylko do apt i instalacji usług systemd. Biblioteki Pythona oraz modele pozostają w katalogu projektu. Wykrywanie sieci tworzy konfigurację; niejednoznaczny interfejs lub trasę trzeba wybrać w Ustawieniach. Instalator nie resetuje ani nie dodaje automatycznie głośników.
+3. Otwórz `http://IP_SERWERA_LAN:8088`, wybierz PL/EN i zaloguj się. Język panelu zapisuje się w tej przeglądarce.
+4. Skonfiguruj AI i HA według [instrukcji](configuration.md), następnie wykryj i przygotuj najpierw jeden głośnik.
+
+Domyślnym backendem AI jest Codex CLI. Jeśli nie zostanie wykryty, instalator pobiera przypiętą oficjalną paczkę, sprawdza SHA-256, instaluje ją w `~/.local/lib/mini-codex-WERSJA` i tworzy `~/bin/codex`. Obecny CLI jest zachowywany. Po instalacji zaloguj się przez panel; logowanie nie jest automatyzowane ani kopiowane. Przed przygotowaniem głośników skonfiguruj połączenie Home Assistant MCP użytkownika usługi.
+
+OpenAI API jest opcją eksperymentalną: `bash install.sh --ai-backend openai`. Obsługa głosowa z fizycznym głośnikiem nie została potwierdzona dla tego backendu. Ponowne uruchomienie instalatora zachowuje istniejący wybór backendu; zmieniaj go w panelu.
+
+## Opcje
+
+```bash
+bash install.sh --speech-language pl --whisper-language pl --whisper-model small
+bash install.sh --speech-language de --piper-voice de_DE-thorsten-medium
+bash install.sh --skip-system-deps --no-services
+```
+
+`--skip-system-deps`: zależności systemowe są już zainstalowane. `--no-services`: przygotowanie plików bez instalowania i włączania usług. `--skip-models`: tryb pakowania/testów; obsługa głosu wymaga później modeli. `--dry-run`: brak zmian, pobierania i uruchamiania usług. `--yes`: pomija pytania o mowę; pierwsza instalacja bezobsługowa wymaga zmiennej środowiskowej `SPOOFOOGLE_PANEL_PASSWORD` z co najmniej 12 znakami. Przekaż hasło przez menedżer sekretów lub ukryty odczyt w powłoce, zamiast wpisywać jego treść w poleceniu.
+
+Apt instaluje: python3-venv, python3-dev, build-essential, iproute2, nftables, libsndfile1 i ffmpeg. Własny Python może wymagać pasujących pakietów venv/dev.
+
+Modele pochodzą z ograniczonego publicznego katalogu. Piper korzysta z przypiętej rewizji, rozmiarów i sum kontrolnych, a potem przechodzi próbę syntezy. Whisper pobiera konkretną rewizję i przechodzi próbę lokalnego załadowania. Obok modeli zapisywane jest pochodzenie. Przed rozpowszechnianiem głosu przeczytaj jego kartę modelu.
+
+Ponowne uruchomienie zachowuje ustawienia i hasło. Zmiany języka istniejącej instalacji zapisuj w panelu. Przed aktualizacją zrób prywatną kopię całej instalacji. Czysta paczka źródeł nie jest kopią ustawień. Przed wymianą kodu zatrzymaj procesy, zachowaj lokalną konfigurację, modele i runtime, potem uruchom usługi i powtórz test głosowy.
+
+## Usługi
+
+```bash
+systemctl status mini-panel mini-device-manager
+journalctl -u mini-device-manager -n 100 --no-pager
+```
+
+Nie uruchamiaj aplikacji jako root ani nie czyść całej zapory. Każdy głośnik dostaje osobne zasoby transportu. Serwer i urządzenia powinny być w tej samej sieci L2, z mDNS i rezerwacją adresu serwera w DHCP. Więcej: [diagnostyka](troubleshooting.md).
+
+## Zatrzymanie i usunięcie
+
+Najpierw wyłącz obsługę głośników w panelu:
+
+```bash
+sudo systemctl disable --now mini-device-manager.service mini-panel.service
+```
+
+Przed usuwaniem plików potwierdź usunięcie reguł transportu tych głośników. Usuń wyłącznie jednostki `/etc/systemd/system/mini-device-manager.service` oraz `/etc/systemd/system/mini-panel.service` po sprawdzeniu, że ExecStart wskazuje tę instalację, i wykonaj `sudo systemctl daemon-reload`. Starsze jednostki voice/network występują tylko po migracji starszego profilu i wymagają osobnego sprawdzenia. Usunięcie katalogu usuwa też lokalne dane urządzeń i modele; zachowaj prywatną kopię, jeśli jest potrzebna.

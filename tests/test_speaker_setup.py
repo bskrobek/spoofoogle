@@ -1,0 +1,111 @@
+import json,tempfile,time,unittest
+from pathlib import Path
+from unittest.mock import Mock,patch
+from panel_data import atomic_json
+from device_onboarding import key_for
+from speaker_setup import status,command,start
+from speaker_setup_worker import Flow,SetupFailure,Cancelled
+
+class SetupStateTests(unittest.TestCase):
+    def setUp(self):
+        self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup);self.root=Path(self.temp.name)/'app';self.root.mkdir()
+        self.key=key_for('device');self.directory=self.root.parent/'runtime/speaker_setup'/self.key;self.directory.mkdir(parents=True)
+    def test_public_status_never_returns_private_job_fields(self):
+        atomic_json(self.directory/'state.json',{'id':'job','phase':'awaiting_restart','updated':time.time(),'token':'PRIVATE','pid':999,'secret':'PRIVATE'})
+        value=status(self.root,self.key)
+        self.assertNotIn('PRIVATE',json.dumps(value));self.assertNotIn('pid',value)
+        self.assertTrue(value['actions']['bootstrap']);self.assertFalse(value['actions']['confirm'])
+    def test_stale_job_cannot_receive_new_commands(self):
+        atomic_json(self.directory/'state.json',{'id':'new-job','phase':'awaiting_confirmation','updated':time.time()})
+        with self.assertRaises(ValueError):command(self.root,self.key,'old-job','confirm')
+        self.assertFalse((self.directory/'command.json').exists())
+    def test_confirmation_is_impossible_before_response_stage(self):
+        atomic_json(self.directory/'state.json',{'id':'job','phase':'capturing','updated':time.time()})
+        with self.assertRaises(ValueError):command(self.root,self.key,'job','confirm')
+    def test_only_one_job_is_started_for_double_clicks(self):
+        speaker={'driver':'managed','speaker_id':self.key,'discovery_id':'device'}
+        process=Mock(pid=123)
+        with patch('speaker_registry.resolve',return_value=speaker),patch('device_onboarding.manager_ready',return_value=True),patch('speaker_setup.subprocess.Popen',return_value=process) as launch,patch('speaker_setup.alive',return_value=True):
+            start(self.root,self.key,True)
+            with self.assertRaises(ValueError):start(self.root,self.key,True)
+        launch.assert_called_once()
+
+class SetupFlowTests(unittest.TestCase):
+    def setUp(self):
+        self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup);self.root=Path(self.temp.name)/'app';self.root.mkdir()
+        self.key=key_for('device');self.directory=self.root.parent/'runtime/speaker_setup'/self.key;self.directory.mkdir(parents=True)
+        self.profile={'id':'device','key':self.key,'mac':'02:00:00:00:00:10','ip':'192.168.50.30','model':'Google Nest Mini','state':'checked'}
+        atomic_json(self.directory/'request.json',{'id':'job','key':self.key,'device_id':'device','allow_google':False})
+        atomic_json(self.directory/'state.json',{'id':'job','phase':'queued','updated':time.time()})
+        self.flow=Flow(self.root,self.key,'job');self.report={'started':0,'state':'finished'}
+    def patches(self,private=True):
+        from contextlib import ExitStack
+        stack=ExitStack();self.addCleanup(stack.close)
+        stack.enter_context(patch('device_onboarding.preflight',side_effect=lambda *a,**k:dict(self.profile)))
+        stack.enter_context(patch('device_agent_environment.binding_for',return_value={}))
+        stack.enter_context(patch('managed_oauth_capture.prepare_directory',return_value=self.directory))
+        stack.enter_context(patch('setup_tls.ensure',return_value={'ready':True,'prepared_hosts':[]}))
+        stack.enter_context(patch('setup_public_config.ensure',return_value={'ready':True}))
+        stack.enter_context(patch('speaker_setup_worker.requirements',return_value={'private_config':private,'public_config':True,'transport_test':True}))
+        self.flow.profile_now=lambda:dict(self.profile);self.flow.report=lambda:dict(self.report)
+        self.flow.network=lambda:{'running':True,'updated':time.time()}
+        return stack
+    def drive(self,confirm='confirm'):
+        self.flow.poll=lambda:confirm
+        def wait(predicate,seconds):
+            if self.flow.state['phase']=='awaiting_voice':self.report.update(s3_tls_accepted=1,response_submitted=1)
+            self.assertTrue(predicate())
+            return True
+        self.flow.wait=wait
+        def action(name,device,root):
+            self.assertEqual(device,'device');self.assertEqual(root,self.root)
+            if name=='start_setup':self.report.update(started=1,state='testing',mode='setup');self.profile['state']='testing'
+            elif name=='stop_test':self.profile['state']='checked'
+            elif name=='promote_setup':self.profile.update(state='active',desired_mode='agent')
+        return action
+    def test_new_prepared_device_enables_agent_only_after_success_and_confirmation(self):
+        self.patches();action=self.drive()
+        with patch('device_onboarding.request',side_effect=action) as request:
+            self.flow.run();self.flow.cleanup()
+        self.assertEqual([c.args[0] for c in request.call_args_list],['start_setup','promote_setup'])
+        self.assertEqual(self.flow.state['phase'],'ready')
+    def test_missing_google_permission_fails_before_interception(self):
+        self.patches(private=False)
+        with patch('device_onboarding.request') as request:
+            with self.assertRaises(SetupFailure) as caught:self.flow.run()
+        self.assertEqual(caught.exception.code,'google_not_allowed');request.assert_not_called()
+    def test_missing_private_config_uses_bounded_capture_before_confirmation(self):
+        self.patches(private=False);self.flow.request['allow_google']=True
+        action=self.drive();self.flow.poll=lambda:{'awaiting_restart':'bootstrap','awaiting_confirmation':'confirm'}.get(self.flow.state['phase'])
+        self.flow.stop_helper=Mock()
+        helper=Mock(pid=321);helper.poll.return_value=None
+        private=[False]
+        def requirements(*args):
+            if self.flow.state['phase']=='capturing':private[0]=True
+            return {'private_config':private[0],'public_config':True,'transport_test':True}
+        original_wait=self.flow.wait
+        def wait(predicate,seconds):
+            if self.flow.state['phase']=='starting_capture':
+                path=self.root.parent/'runtime/device_bootstrap'/self.key/'registration_capture_bridge.json'
+                atomic_json(path,{'pid':321})
+            return original_wait(predicate,seconds)
+        self.flow.wait=wait
+        with patch('speaker_setup_worker.requirements',side_effect=requirements),patch('speaker_setup_worker.subprocess.Popen',return_value=helper) as launch,patch('device_onboarding.request',side_effect=action):
+            self.flow.run()
+        command=launch.call_args.args[0]
+        self.assertEqual(command[-4:],['--key',self.key,'--seconds','180'])
+        self.assertEqual(self.flow.state['phase'],'ready');self.assertTrue(private[0])
+    def test_voice_rejection_never_enables_agent(self):
+        self.patches();action=self.drive(confirm='reject')
+        with patch('device_onboarding.request',side_effect=action) as request:
+            with self.assertRaises(SetupFailure):self.flow.run()
+            self.flow.cleanup()
+        self.assertNotIn('promote_setup',[c.args[0] for c in request.call_args_list])
+        self.assertEqual(request.call_args_list[-1].args[0],'stop_test')
+    def test_cancel_during_wait_is_prompt_and_scoped(self):
+        atomic_json(self.directory/'command.json',{'id':'job','action':'cancel','at':time.time()})
+        with self.assertRaises(Cancelled):self.flow.wait(lambda:False,60)
+    def test_identity_change_cannot_be_ignored(self):
+        self.flow.profile=self.profile
+        self.flow.profile_now=lambda:{**self.profile,'mac':'02:00:00:00:00:20'}
+        with self.assertRaises(SetupFailure):self.flow.check_identity()

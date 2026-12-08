@@ -1,0 +1,87 @@
+﻿# Spoofoogle
+
+[English](README.md) · [Instalacja](docs/pl/installation.md) · [Konfiguracja](docs/pl/configuration.md) · [Rozwiązywanie problemów](docs/pl/troubleshooting.md)
+
+> **Projekt w aktywnym rozwoju · eksperymentalna wersja alfa.** Funkcje, instalacja i konfiguracja mogą się zmieniać. Mogą występować błędy i niedopracowane ścieżki obsługi; zgodność z każdym głośnikiem i wersją firmware nie jest gwarantowana. Sprawdź działanie u siebie przed codziennym użytkowaniem. Zgłoszenia błędów i pomoc w rozwoju są mile widziane.
+
+Lokalny most asystenta głosowego dla Google Home Mini (Gen1) i Nest Mini (Gen2): rozpoznawanie Whisper, synteza Piper i sterowanie Home Assistant. Odpowiedzi korzystają z natywnego połączenia głosowego głośnika. Każde urządzenie ma osobną rozmowę i przypisany pokój.
+
+**Wydanie eksperymentalne.** Zgodność zależy od firmware. Mechanizm zgodności TLS zawiera znany unieważniony certyfikat pośredni. Wygenerowanie plików nie potwierdza, że głośnik je zaakceptuje. Każde urządzenie musi przejść test głosowy w konfiguratorze. Projekt nie jest alternatywnym firmware ani oficjalną integracją Google.
+
+<p align="center"><img src="docs/assets/spoofoogle-logo.png" alt="Asystent głosowy Spoofoogle" width="720"></p>
+
+## Zobacz panel
+
+[![Panel Spoofoogle: przegląd, głośniki i ustawienia mowy](docs/assets/ui-collage-pl.png)](docs/assets/ui-overview-pl.png)
+
+Rzeczywisty panel z **syntetycznymi danymi demonstracyjnymi**. Nazwy urządzeń, aktywność i czasy są przykładami, a nie benchmarkiem ani potwierdzeniem zgodności sprzętu. Osobne widoki: [Przegląd](docs/assets/ui-overview-pl.png) · [Głośniki](docs/assets/ui-speakers-pl.png) · [Mowa i pokoje](docs/assets/ui-speech-pl.png).
+
+## Jak to działa
+
+```mermaid
+flowchart LR
+    S["Home Mini Gen1 / Nest Mini Gen2"] -->|Nagranie głosu| W
+    subgraph LAN["Twój serwer Linux i sieć lokalna"]
+        W["Whisper · rozpoznawanie mowy"] --> R["Wybór obsługi polecenia"]
+        R -->|Obsługiwane polecenia lokalne| H["Home Assistant / timery"]
+        R -->|Pozostałe pytania| C["Codex CLI"]
+        C <-->|Narzędzia zgodnego MCP| H
+        H --> P["Piper · synteza mowy"]
+        C --> P
+        U["Panel WWW · PL / EN"] -.->|Konfiguracja i diagnostyka| R
+    end
+    C <-->|Internet| A["AI w chmurze"]
+    P -->|Natywna odpowiedź głosowa S3| S
+```
+
+Rozpoznawanie i synteza mowy działają lokalnie. Codex CLI korzysta z AI w chmurze; opcjonalną alternatywą jest eksperymentalna obsługa OpenAI API. Timery natywne korzystają z protokołu timerów głośnika. Diagram pokazuje główny przepływ, bez wszystkich etapów transportu; odpowiedzi nie korzystają z Cast TTS.
+
+## Wymagania
+
+- Głośniki wcześniej skonfigurowane w **aplikacji Google Home** i połączone z Twoim Wi-Fi. Najpierw wykonaj pierwsze parowanie w Google Home — Spoofoogle nie zastępuje tej konfiguracji.
+- Po konfiguracji w Google Home oraz udanym przygotowaniu i teście głosowym w Spoofoogle możesz zablokować **dostęp głośnika do Internetu** na routerze. Pozostaw komunikację lokalną z serwerem Spoofoogle i Home Assistant, również wykrywanie urządzeń. Serwer Linux nadal potrzebuje Internetu do AI w chmurze i pobierania plików. Przy ponownym przygotowaniu reguły routera muszą umożliwić prowadzony przez kreator, tymczasowy etap pobrania konfiguracji.
+- Stale włączony host Linux: Ubuntu 24.04+ lub Debian 13, Python 3.12+, systemd i prywatna sieć IPv4 LAN.
+- Serwer i głośniki w tej samej sieci lokalnej, działające mDNS i bezpośrednia komunikacja. Sieć gościnna, izolacja klientów i routowane VLAN-y wymagają dodatkowej konfiguracji.
+- Home Assistant z głośnikami wykrytymi przez Google Cast i przypisanymi pokojami oraz zgodny serwer HA MCP udostępniający `ha_search`, `ha_get_state`, `ha_call_service`, `ha_list_floors_areas` i `ha_get_skill_guide`. Sama wbudowana integracja MCP w HA nie zapewnia tego samego zestawu narzędzi.
+- Codex CLI z własnym obsługiwanym logowaniem ChatGPT (domyślny backend; instalowany automatycznie, jeśli go brakuje). OpenAI API jest opcją eksperymentalną z osobnym rozliczeniem.
+- Internet do instalacji zależności, pobrania modeli, AI i jednorazowego pobrania własnej konfiguracji głośnika po wyraźnym uruchomieniu tego etapu. Whisper i Piper działają lokalnie. Cały asystent nie jest w pełni offline.
+
+Na początek zalecany jest procesor x86-64 i przynajmniej 8 GB RAM. Wielkość modeli i liczba jednoczesnych rozmów wpływają na pamięć i opóźnienia; nie jest to gwarancja zgodności sprzętowej. ARM64 zależy od dostępności pakietów i wydajności CPU.
+
+## Instalacja
+
+Pobierz źródła na serwer Linux i uruchom instalator jako zwykły użytkownik:
+
+```bash
+git clone https://github.com/bskrobek/spoofoogle.git
+cd spoofoogle
+bash install.sh --speech-language pl
+```
+
+Katalog musi należeć do tego użytkownika. Możesz też pobrać i rozpakować archiwum źródeł, wejść do jego katalogu i uruchomić `bash install.sh --speech-language pl`.
+
+Wybierz język odpowiedzi i model Whispera, ustaw hasło panelu i otwórz `http://IP_SERWERA_LAN:8088`. Wybierz **PL** albo **EN** na ekranie logowania. Skonfiguruj AI i HA, wykryj głośniki, przypisz pokoje i przejdź przygotowanie oraz test głosowy. Paczka nie zawiera prywatnej konfiguracji, danych logowania ani wag modeli.
+
+[Szczegółowa instalacja, tryb bezobsługowy i usuwanie](docs/pl/installation.md).
+
+## Backend AI i zakres testów
+
+**Domyślnym backendem jest Codex CLI**, oparty na działającej instalacji głośników. Instalator zachowuje obecny CLI lub pobiera przypiętą oficjalną paczkę i sprawdza jej SHA-256. Użytkownik loguje się na własne konto ChatGPT w panelu i konfiguruje zgodne połączenie Home Assistant MCP. Paczka nie zawiera danych logowania.
+
+**OpenAI API jest opcją eksperymentalną, włączaną świadomie.** Adapter ma testy automatyczne, ale pełna obsługa głosowa z fizycznym głośnikiem nie została jeszcze potwierdzona. Można je wybrać przez `--ai-backend openai` lub w panelu, a następnie przetestować swoją konfigurację. To osobna kwestia od zgodności oczyszczonego publicznego szablonu protokołu z firmware.
+
+## Języki i modele
+
+Cały panel obsługuje PL/EN niezależnie od języka mowy. Katalog głosów obejmuje polski, angielski, niemiecki, francuski, hiszpański, włoski i niderlandzki. Whisper może rozpoznawać wybrany język lub wykrywać go automatycznie. Modele: `tiny`, `base`, `small`, `medium`. Głosy Pipera można pobierać i odsłuchiwać w przeglądarce. Pobranie modelu nie zmienia głosu urządzenia; wybór trzeba zapisać po zakończeniu pobierania.
+
+Dostępność języka nie oznacza testów sprzętowych wszystkich poleceń w każdym języku. Podstawowe komendy timerów mają testy automatyczne; interpretacja HA zależy od konfiguracji HA. Więcej: [konfiguracja](docs/pl/configuration.md).
+
+## Bezpieczeństwo i prywatność
+
+Korzystaj wyłącznie z własnych lub administrowanych urządzeń i sieci. Transport ma ograniczone uprawnienia sieciowe, a procesy nie działają jako root. Nie wystawiaj portu 8088 do Internetu. OAuth urządzeń oraz klucze AI/MCP pozostają w lokalnych ignorowanych plikach. Nigdy nie publikuj katalogu działającej instalacji. Zobacz [SECURITY.md](SECURITY.md) i [prywatność](docs/pl/privacy.md).
+
+Kod projektu: [MIT](LICENSE). Zależności i modele mają osobne licencje: [informacje o komponentach](THIRD_PARTY_NOTICES.md). Projekt nie jest powiązany z Google.
+
+Testy i przygotowanie czystej paczki opisuje [dokumentacja dla współtwórców](docs/pl/development.md).
+
+Publiczny szablon protokołu ma usunięty historyczny kontekst sesji/logowania i syntetyczne identyfikatory. Struktura jest sprawdzana testami, ale ten oczyszczony wariant nadal wymaga nowego testu na fizycznym głośniku.

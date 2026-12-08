@@ -1,0 +1,68 @@
+{
+  "sentences": {
+    "language": "pl",
+    "intents": {
+      "HassMediaSearchAndPlay": {
+        "data": [
+          {
+            "sentences": [
+              "(uruchom|włącz|odtwórz|puść) {search_query} na tym głośniku",
+              "(uruchom|włącz|odtwórz|puść) {search_query} tutaj"
+            ],
+            "slots": {
+              "media_class": "artist"
+            }
+          }
+        ]
+      }
+    },
+    "lists": {
+      "search_query": {
+        "wildcard": true
+      }
+    }
+  },
+  "responses": {
+    "ambiguous": "Znalazłam kilku wykonawców o tej nazwie. Doprecyzuj proszę.",
+    "playing": "Odtwarzam {artist}.",
+    "unconfirmed": "Wysłałam polecenie odtwarzania, ale głośnik nie potwierdził jeszcze, że muzyka gra.",
+    "dispatch_error": "Nie mogę potwierdzić, czy muzyka ruszyła. Sprawdź głośnik.",
+    "search_error": "Music Assistant nie odpowiedział na wyszukiwanie muzyki.",
+    "stopped": "Zatrzymałam odtwarzanie.",
+    "paused": "Wstrzymałam odtwarzanie.",
+    "inactive": "Muzyka już nie jest odtwarzana.",
+    "control_unconfirmed": "Wysłałam polecenie, ale głośnik nie potwierdził jeszcze zatrzymania muzyki.",
+    "control_error": "Nie mogę potwierdzić zatrzymania muzyki. Sprawdź głośnik.",
+    "control_unavailable": "Głośnik jest niedostępny w Home Assistant.",
+    "control_missing": "Ten głośnik nie ma skonfigurowanego odtwarzacza w Home Assistant."
+  },
+  "label": "Polski",
+  "controls": {
+    "language": "pl",
+    "settings": {
+      "ignore_whitespace": true
+    },
+    "intents": {
+      "HassMediaStop": {
+        "data": [
+          {
+            "sentences": [
+              "zatrzymaj (muzykę|odtwarzanie)[ (na tym głośniku|tutaj)]",
+              "wyłącz muzykę[ (na tym głośniku|tutaj)]"
+            ]
+          }
+        ]
+      },
+      "HassMediaPause": {
+        "data": [
+          {
+            "sentences": [
+              "wstrzymaj (muzykę|odtwarzanie)[ (na tym głośniku|tutaj)]",
+              "zapauzuj (muzykę|odtwarzanie)[ (na tym głośniku|tutaj)]"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

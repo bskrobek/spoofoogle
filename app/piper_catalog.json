@@ -1,0 +1,249 @@
+{
+  "schema_version": 1,
+  "repository": "rhasspy/piper-voices",
+  "revision": "7e394cbe8861b97c4b4bccbae60f2ce57dcd916f",
+  "voices": [
+    {
+      "id": "pl_PL-gosia-medium",
+      "name": "gosia",
+      "quality": "medium",
+      "language": "pl",
+      "language_code": "pl_PL",
+      "size_bytes": 63228115,
+      "model_card_path": "pl/pl_PL/gosia/medium/MODEL_CARD",
+      "model_card_url": "https://huggingface.co/rhasspy/piper-voices/blob/7e394cbe8861b97c4b4bccbae60f2ce57dcd916f/pl/pl_PL/gosia/medium/MODEL_CARD",
+      "repository": "rhasspy/piper-voices",
+      "revision": "7e394cbe8861b97c4b4bccbae60f2ce57dcd916f",
+      "files": {
+        "pl/pl_PL/gosia/medium/pl_PL-gosia-medium.onnx": {
+          "size_bytes": 63221984,
+          "md5_digest": "5c52ba9b689945eb1b4efa7531d6cb49"
+        },
+        "pl/pl_PL/gosia/medium/pl_PL-gosia-medium.onnx.json": {
+          "size_bytes": 6131,
+          "md5_digest": "5fc8335375e53d5bee8bb99363a78fe0"
+        }
+      }
+    },
+    {
+      "id": "pl_PL-darkman-medium",
+      "name": "darkman",
+      "quality": "medium",
+      "language": "pl",
+      "language_code": "pl_PL",
+      "size_bytes": 63228117,
+      "model_card_path": "pl/pl_PL/darkman/medium/MODEL_CARD",
+      "model_card_url": "https://huggingface.co/rhasspy/piper-voices/blob/7e394cbe8861b97c4b4bccbae60f2ce57dcd916f/pl/pl_PL/darkman/medium/MODEL_CARD",
+      "repository": "rhasspy/piper-voices",
+      "revision": "7e394cbe8861b97c4b4bccbae60f2ce57dcd916f",
+      "files": {
+        "pl/pl_PL/darkman/medium/pl_PL-darkman-medium.onnx": {
+          "size_bytes": 63221984,
+          "md5_digest": "6d3766f4c48a16e02a6f4ac107c484eb"
+        },
+        "pl/pl_PL/darkman/medium/pl_PL-darkman-medium.onnx.json": {
+          "size_bytes": 6133,
+          "md5_digest": "57dedb95b74a0f3e0447ea580291b3d9"
+        }
+      }
+    },
+    {
+      "id": "en_US-lessac-medium",
+      "name": "lessac",
+      "quality": "medium",
+      "language": "en",
+      "language_code": "en_US",
+      "size_bytes": 63206179,
+      "model_card_path": "en/en_US/lessac/medium/MODEL_CARD",
+      "model_card_url": "https://huggingface.co/rhasspy/piper-voices/blob/7e394cbe8861b97c4b4bccbae60f2ce57dcd916f/en/en_US/lessac/medium/MODEL_CARD",
+      "repository": "rhasspy/piper-voices",
+      "revision": "7e394cbe8861b97c4b4bccbae60f2ce57dcd916f",
+      "files": {
+        "en/en_US/lessac/medium/en_US-lessac-medium.onnx": {
+          "size_bytes": 63201294,
+          "md5_digest": "2fc642b535197b6305c7c8f92dc8b24f"
+        },
+        "en/en_US/lessac/medium/en_US-lessac-medium.onnx.json": {
+          "size_bytes": 4885,
+          "md5_digest": "c1f2b7bddefe113f3255ff9ef234cfd3"
+        }
+      }
+    },
+    {
+      "id": "en_US-amy-medium",
+      "name": "amy",
+      "quality": "medium",
+      "language": "en",
+      "language_code": "en_US",
+      "size_bytes": 63228273,
+      "model_card_path": "en/en_US/amy/medium/MODEL_CARD",
+      "model_card_url": "https://huggingface.co/rhasspy/piper-voices/blob/7e394cbe8861b97c4b4bccbae60f2ce57dcd916f/en/en_US/amy/medium/MODEL_CARD",
+      "repository": "rhasspy/piper-voices",
+      "revision": "7e394cbe8861b97c4b4bccbae60f2ce57dcd916f",
+      "files": {
+        "en/en_US/amy/medium/en_US-amy-medium.onnx": {
+          "size_bytes": 63221984,
+          "md5_digest": "38778d5003301dd7283706ed56f544cc"
+        },
+        "en/en_US/amy/medium/en_US-amy-medium.onnx.json": {
+          "size_bytes": 6289,
+          "md5_digest": "3616bd23216051a89dc9ff554c3cb486"
+        }
+      }
+    },
+    {
+      "id": "en_GB-alan-medium",
+      "name": "alan",
+      "quality": "medium",
+      "language": "en",
+      "language_code": "en_GB",
+      "size_bytes": 63228235,
+      "model_card_path": "en/en_GB/alan/medium/MODEL_CARD",
+      "model_card_url": "https://huggingface.co/rhasspy/piper-voices/blob/7e394cbe8861b97c4b4bccbae60f2ce57dcd916f/en/en_GB/alan/medium/MODEL_CARD",
+      "repository": "rhasspy/piper-voices",
+      "revision": "7e394cbe8861b97c4b4bccbae60f2ce57dcd916f",
+      "files": {
+        "en/en_GB/alan/medium/en_GB-alan-medium.onnx": {
+          "size_bytes": 63221984,
+          "md5_digest": "496b1d420e2623d0bc0649cfdca23650"
+        },
+        "en/en_GB/alan/medium/en_GB-alan-medium.onnx.json": {
+          "size_bytes": 6251,
+          "md5_digest": "7904db70c161a437d9a7182708bf864a"
+        }
+      }
+    },
+    {
+      "id": "de_DE-thorsten-medium",
+      "name": "thorsten",
+      "quality": "medium",
+      "language": "de",
+      "language_code": "de_DE",
+      "size_bytes": 63228439,
+      "model_card_path": "de/de_DE/thorsten/medium/MODEL_CARD",
+      "model_card_url": "https://huggingface.co/rhasspy/piper-voices/blob/7e394cbe8861b97c4b4bccbae60f2ce57dcd916f/de/de_DE/thorsten/medium/MODEL_CARD",
+      "repository": "rhasspy/piper-voices",
+      "revision": "7e394cbe8861b97c4b4bccbae60f2ce57dcd916f",
+      "files": {
+        "de/de_DE/thorsten/medium/de_DE-thorsten-medium.onnx": {
+          "size_bytes": 63221984,
+          "md5_digest": "e2fe077168bfe802e951e717dfa85873"
+        },
+        "de/de_DE/thorsten/medium/de_DE-thorsten-medium.onnx.json": {
+          "size_bytes": 6455,
+          "md5_digest": "dac4f7530c978753aeb40f214245659f"
+        }
+      }
+    },
+    {
+      "id": "de_DE-thorsten-high",
+      "name": "thorsten",
+      "quality": "high",
+      "language": "de",
+      "language_code": "de_DE",
+      "size_bytes": 113900076,
+      "model_card_path": "de/de_DE/thorsten/high/MODEL_CARD",
+      "model_card_url": "https://huggingface.co/rhasspy/piper-voices/blob/7e394cbe8861b97c4b4bccbae60f2ce57dcd916f/de/de_DE/thorsten/high/MODEL_CARD",
+      "repository": "rhasspy/piper-voices",
+      "revision": "7e394cbe8861b97c4b4bccbae60f2ce57dcd916f",
+      "files": {
+        "de/de_DE/thorsten/high/de_DE-thorsten-high.onnx": {
+          "size_bytes": 113895201,
+          "md5_digest": "256505fe58fb8b9d6ed78b83f6b8a9d2"
+        },
+        "de/de_DE/thorsten/high/de_DE-thorsten-high.onnx.json": {
+          "size_bytes": 4875,
+          "md5_digest": "e81686e00a9d825e2488ead660bec6fd"
+        }
+      }
+    },
+    {
+      "id": "fr_FR-siwis-medium",
+      "name": "siwis",
+      "quality": "medium",
+      "language": "fr",
+      "language_code": "fr_FR",
+      "size_bytes": 63228353,
+      "model_card_path": "fr/fr_FR/siwis/medium/MODEL_CARD",
+      "model_card_url": "https://huggingface.co/rhasspy/piper-voices/blob/7e394cbe8861b97c4b4bccbae60f2ce57dcd916f/fr/fr_FR/siwis/medium/MODEL_CARD",
+      "repository": "rhasspy/piper-voices",
+      "revision": "7e394cbe8861b97c4b4bccbae60f2ce57dcd916f",
+      "files": {
+        "fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx": {
+          "size_bytes": 63221984,
+          "md5_digest": "bb8456dcd54ce8143ee62c19bf2d4b41"
+        },
+        "fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx.json": {
+          "size_bytes": 6369,
+          "md5_digest": "9b6d1fac88510aa90c0cfc5a74e224fe"
+        }
+      }
+    },
+    {
+      "id": "es_ES-davefx-medium",
+      "name": "davefx",
+      "quality": "medium",
+      "language": "es",
+      "language_code": "es_ES",
+      "size_bytes": 63228159,
+      "model_card_path": "es/es_ES/davefx/medium/MODEL_CARD",
+      "model_card_url": "https://huggingface.co/rhasspy/piper-voices/blob/7e394cbe8861b97c4b4bccbae60f2ce57dcd916f/es/es_ES/davefx/medium/MODEL_CARD",
+      "repository": "rhasspy/piper-voices",
+      "revision": "7e394cbe8861b97c4b4bccbae60f2ce57dcd916f",
+      "files": {
+        "es/es_ES/davefx/medium/es_ES-davefx-medium.onnx": {
+          "size_bytes": 63221984,
+          "md5_digest": "0e0aa6d60c4cf692f86c27ee31801e01"
+        },
+        "es/es_ES/davefx/medium/es_ES-davefx-medium.onnx.json": {
+          "size_bytes": 6175,
+          "md5_digest": "8e9cb5395dc87dea98b87406b407c963"
+        }
+      }
+    },
+    {
+      "id": "it_IT-paola-medium",
+      "name": "paola",
+      "quality": "medium",
+      "language": "it",
+      "language_code": "it_IT",
+      "size_bytes": 63228098,
+      "model_card_path": "it/it_IT/paola/medium/MODEL_CARD",
+      "model_card_url": "https://huggingface.co/rhasspy/piper-voices/blob/7e394cbe8861b97c4b4bccbae60f2ce57dcd916f/it/it_IT/paola/medium/MODEL_CARD",
+      "repository": "rhasspy/piper-voices",
+      "revision": "7e394cbe8861b97c4b4bccbae60f2ce57dcd916f",
+      "files": {
+        "it/it_IT/paola/medium/it_IT-paola-medium.onnx": {
+          "size_bytes": 63221984,
+          "md5_digest": "a30ce2075673dad72e1b80847ba47543"
+        },
+        "it/it_IT/paola/medium/it_IT-paola-medium.onnx.json": {
+          "size_bytes": 6114,
+          "md5_digest": "f1cd952cef30216fe657e162f3404512"
+        }
+      }
+    },
+    {
+      "id": "nl_NL-pim-medium",
+      "name": "pim",
+      "quality": "medium",
+      "language": "nl",
+      "language_code": "nl_NL",
+      "size_bytes": 63228272,
+      "model_card_path": "nl/nl_NL/pim/medium/MODEL_CARD",
+      "model_card_url": "https://huggingface.co/rhasspy/piper-voices/blob/7e394cbe8861b97c4b4bccbae60f2ce57dcd916f/nl/nl_NL/pim/medium/MODEL_CARD",
+      "repository": "rhasspy/piper-voices",
+      "revision": "7e394cbe8861b97c4b4bccbae60f2ce57dcd916f",
+      "files": {
+        "nl/nl_NL/pim/medium/nl_NL-pim-medium.onnx": {
+          "size_bytes": 63221984,
+          "md5_digest": "c494ac660a19ab87c7099ca66f619328"
+        },
+        "nl/nl_NL/pim/medium/nl_NL-pim-medium.onnx.json": {
+          "size_bytes": 6288,
+          "md5_digest": "0ead1c021e41c7c3a3889010c5357c75"
+        }
+      }
+    }
+  ]
+}

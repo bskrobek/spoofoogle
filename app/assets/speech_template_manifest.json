@@ -1,0 +1,13 @@
+{
+  "fixture_sha256": "bbc0c327ce47c1889a8855d24f2857bdae760a852894bcb41236303847a45da4",
+  "messages": 18,
+  "audio": "generated_silence",
+  "recorded_microphone_audio": false,
+  "original_speech_text_removed": true,
+  "session_identifiers": "synthetic",
+  "query_and_logging_payloads_removed": true,
+  "sanitized_envelope_hardware_tested": false,
+  "opaque_session_context_removed": true,
+  "identifier_source": "fixed public fixture constants, independent of original device values",
+  "numeric_identifiers_and_timestamps": "fixed synthetic values"
+}

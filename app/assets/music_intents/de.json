@@ -1,0 +1,66 @@
+{
+  "sentences": {
+    "language": "de",
+    "intents": {
+      "HassMediaSearchAndPlay": {
+        "data": [
+          {
+            "sentences": [
+              "spiel[e] {search_query} auf diesem Lautsprecher[ ab]",
+              "spiel[e] {search_query} hier[ ab]"
+            ],
+            "slots": {
+              "media_class": "artist"
+            }
+          }
+        ]
+      }
+    },
+    "lists": {
+      "search_query": {
+        "wildcard": true
+      }
+    }
+  },
+  "responses": {
+    "ambiguous": "Ich habe mehrere Künstler mit diesem Namen gefunden. Bitte präzisiere die Anfrage.",
+    "playing": "Ich spiele {artist}.",
+    "unconfirmed": "Der Wiedergabeauftrag wurde gesendet, aber der Lautsprecher hat die Wiedergabe noch nicht bestätigt.",
+    "dispatch_error": "Ich kann den Start der Wiedergabe nicht bestätigen. Bitte prüfe den Lautsprecher.",
+    "search_error": "Music Assistant hat auf die Musiksuche nicht geantwortet.",
+    "stopped": "Wiedergabe gestoppt.",
+    "paused": "Wiedergabe pausiert.",
+    "inactive": "Es wird bereits keine Musik abgespielt.",
+    "control_unconfirmed": "Der Befehl wurde gesendet, aber der Lautsprecher hat den Stopp noch nicht bestätigt.",
+    "control_error": "Ich kann den Stopp nicht bestätigen. Bitte prüfe den Lautsprecher.",
+    "control_unavailable": "Der Lautsprecher ist in Home Assistant nicht verfügbar.",
+    "control_missing": "Für diesen Lautsprecher ist kein Home-Assistant-Mediaplayer konfiguriert."
+  },
+  "label": "Deutsch",
+  "controls": {
+    "language": "de",
+    "settings": {
+      "ignore_whitespace": true
+    },
+    "intents": {
+      "HassMediaStop": {
+        "data": [
+          {
+            "sentences": [
+              "(stoppe|beende) [die] (Musik|Wiedergabe)[ (auf diesem Lautsprecher|hier)]"
+            ]
+          }
+        ]
+      },
+      "HassMediaPause": {
+        "data": [
+          {
+            "sentences": [
+              "pausiere [die] (Musik|Wiedergabe)[ (auf diesem Lautsprecher|hier)]"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

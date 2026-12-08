@@ -1,0 +1,56 @@
+
+# Local AI credentials
+**/openai_credentials.json
+
+# Codex sign-in caches
+**/auth.json
+**/spoofoogle-login-*/
+
+# User speech settings and optional personal aliases
+app/speech_preferences.json
+runtime/
+
+# Private installation and voice data; audit separately before publication.
+runtime/
+logs/
+.venv/
+**/__pycache__/
+**/*.pyc
+**/*.log
+app/assets/certs/
+app/bootstrap_replies/
+app/*_chain.pem
+app/*.key.pem
+app/*.body.bin
+app/*.metadata.json
+app/linux_network.json
+app/deployment.json
+app/voice_device.json
+app/device_agent_bindings.json
+app/panel_devices.json
+app/panel_preferences.json
+app/agent_preferences.json
+app/context_preferences.json
+app/openai_credentials.json
+app/*credentials*.json
+**/device_bootstrap/
+**/transcripts/
+**/recordings/
+*tls*bundle*.json
+
+node_modules/
+models/
+linux/private/
+app/*.json
+!config_examples/*.example.json
+*.pcap
+*.pcapng
+app/*.bin
+app/*.pem
+**/.codex/
+
+!app/piper_catalog.json
+.env
+.env.*
+*.zip
+*.tar.gz

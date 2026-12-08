@@ -1,0 +1,66 @@
+{
+  "sentences": {
+    "language": "en",
+    "intents": {
+      "HassMediaSearchAndPlay": {
+        "data": [
+          {
+            "sentences": [
+              "play {search_query} on this speaker",
+              "play {search_query} here"
+            ],
+            "slots": {
+              "media_class": "artist"
+            }
+          }
+        ]
+      }
+    },
+    "lists": {
+      "search_query": {
+        "wildcard": true
+      }
+    }
+  },
+  "responses": {
+    "ambiguous": "I found several artists with that name. Please be more specific.",
+    "playing": "Playing {artist}.",
+    "unconfirmed": "I sent the playback request, but the speaker has not confirmed playback yet.",
+    "dispatch_error": "I cannot confirm whether playback started. Please check the speaker.",
+    "search_error": "Music Assistant did not respond to the music search.",
+    "stopped": "Playback stopped.",
+    "paused": "Playback paused.",
+    "inactive": "Music is already stopped.",
+    "control_unconfirmed": "I sent the command, but the speaker has not confirmed that playback stopped yet.",
+    "control_error": "I cannot confirm that playback stopped. Please check the speaker.",
+    "control_unavailable": "The speaker is unavailable in Home Assistant.",
+    "control_missing": "This speaker has no configured Home Assistant media player."
+  },
+  "label": "English",
+  "controls": {
+    "language": "en",
+    "settings": {
+      "ignore_whitespace": true
+    },
+    "intents": {
+      "HassMediaStop": {
+        "data": [
+          {
+            "sentences": [
+              "stop [the] (music|playback)[ (on this speaker|here)]"
+            ]
+          }
+        ]
+      },
+      "HassMediaPause": {
+        "data": [
+          {
+            "sentences": [
+              "pause [the] (music|playback)[ (on this speaker|here)]"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

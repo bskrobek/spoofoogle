@@ -1,0 +1,36 @@
+﻿name: Source tests
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  ubuntu:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.12', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: sudo apt-get update && sudo apt-get install -y libsndfile1 ffmpeg iproute2 nftables
+      - run: python -m venv .venv
+      - run: .venv/bin/python -m pip install -r linux/requirements.txt
+      - run: .venv/bin/python -m pip check
+      - run: .venv/bin/python tools/run_tests.py
+      - run: bash install.sh --dry-run --speech-language de --whisper-model tiny
+      - run: .venv/bin/python tools/build_source.py --output /tmp/Spoofoogle
+      - run: .venv/bin/python tools/audit_release.py /tmp/Spoofoogle
+      - uses: actions/setup-node@v4
+        if: matrix.python == '3.12'
+        with:
+          node-version: '22'
+          cache: npm
+      - if: matrix.python == '3.12'
+        run: npm ci && npm run check:i18n
+      - if: matrix.python == '3.12'
+        run: node node_modules/playwright-core/cli.js install --with-deps chromium
+      - if: matrix.python == '3.12'
+        run: .venv/bin/python tools/make_ui_fixture.py --output runtime/ui-test-fixtures.json
+      - if: matrix.python == '3.12'
+        run: npm run test:ui
