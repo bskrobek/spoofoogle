@@ -10,6 +10,10 @@ Lokalny most asystenta głosowego dla Google Home Mini (Gen1) i Nest Mini (Gen2)
 
 <p align="center"><img src="docs/assets/spoofoogle-logo.png" alt="Asystent głosowy Spoofoogle" width="720"></p>
 
+Jeśli Spoofoogle Ci się przydaje, możesz wesprzeć jego rozwój:
+
+[![Postaw mi kawę](https://img.shields.io/badge/Buy_me_a_coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/bskrobek)
+
 ## Zobacz panel
 
 [![Panel Spoofoogle: przegląd, głośniki i ustawienia mowy](docs/assets/ui-collage-pl.png)](docs/assets/ui-overview-pl.png)
@@ -18,23 +22,11 @@ Rzeczywisty panel z **syntetycznymi danymi demonstracyjnymi**. Nazwy urządzeń,
 
 ## Jak to działa
 
-```mermaid
-flowchart LR
-    S["Home Mini Gen1 / Nest Mini Gen2"] -->|Nagranie głosu| W
-    subgraph LAN["Twój serwer Linux i sieć lokalna"]
-        W["Whisper · rozpoznawanie mowy"] --> R["Wybór obsługi polecenia"]
-        R -->|Obsługiwane polecenia lokalne| H["Home Assistant / timery"]
-        R -->|Pozostałe pytania| C["Codex CLI"]
-        C <-->|Narzędzia zgodnego MCP| H
-        H --> P["Piper · synteza mowy"]
-        C --> P
-        U["Panel WWW · PL / EN"] -.->|Konfiguracja i diagnostyka| R
-    end
-    C <-->|Internet| A["AI w chmurze"]
-    P -->|Natywna odpowiedź głosowa S3| S
-```
+[![Jak działa Spoofoogle - otwórz diagram w pełnym rozmiarze](docs/assets/how-it-works-pl.svg)](docs/assets/how-it-works-pl.svg)
 
 Rozpoznawanie i synteza mowy działają lokalnie. Codex CLI korzysta z AI w chmurze; opcjonalną alternatywą jest eksperymentalna obsługa OpenAI API. Timery natywne korzystają z protokołu timerów głośnika. Diagram pokazuje główny przepływ, bez wszystkich etapów transportu; odpowiedzi nie korzystają z Cast TTS.
+
+Przerywana ramka obejmuje Twój serwer Linux i sieć lokalną; AI w chmurze znajduje się poza nią. Panel WWW służy do konfiguracji i diagnostyki. Codex CLI korzysta ze zgodnych narzędzi Home Assistant przez MCP.
 
 ## Wymagania
 

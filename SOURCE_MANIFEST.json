@@ -5,6 +5,11 @@
     "sha256": "1585fabb540a84bade6cac46a9c084a89f9f1b3d301ae7655aa200ae22259b28"
   },
   {
+    "path": ".github/FUNDING.yml",
+    "bytes": 46,
+    "sha256": "77beda315e779d8c956b802c30ec9f998722e13753d3f42e30c2f0d907811aa0"
+  },
+  {
     "path": ".github/workflows/tests.yml",
     "bytes": 1393,
     "sha256": "9787a3eca8df29784bcfcf12ba47850315e506fe660b5c569b8b26ec7635419b"
@@ -391,13 +396,18 @@
   },
   {
     "path": "app/panel/index.html",
-    "bytes": 5592,
-    "sha256": "1acf1cf7e67e918ad2995bbca0d9f1765e08a35da7b62d9663884055d411d59f"
+    "bytes": 5672,
+    "sha256": "8f4ab0ccecb4c396708a16399b7effebdf7ae4605c5a85d622d3c700b5b2bc85"
+  },
+  {
+    "path": "app/panel/logo-mark.png",
+    "bytes": 643962,
+    "sha256": "ec949c2db88ec809bd25edff6f34e21d10057e8fd25f618992003027c90aca11"
   },
   {
     "path": "app/panel/styles.css",
-    "bytes": 24623,
-    "sha256": "fe47e1760591c575fb5ae340965a7d5a450a358767040209f3bc86c681411067"
+    "bytes": 25017,
+    "sha256": "25c9226530a4ab8efb9af28e51de3148bb003af5396ae8cc3e87c6b0162edfae"
   },
   {
     "path": "app/panel_areas.py",
@@ -416,8 +426,8 @@
   },
   {
     "path": "app/panel_server.py",
-    "bytes": 20481,
-    "sha256": "0a2e88abc9240235b09a2301488f89cee6f880de238f188756b5db7e09adf827"
+    "bytes": 20514,
+    "sha256": "3a5fb6450a6a3acb9f8a2b47c39b575017c71ffbe8f58761a9e63243af8ddc6b"
   },
   {
     "path": "app/piper_catalog.json",
@@ -720,9 +730,19 @@
     "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
   },
   {
+    "path": "docs/assets/how-it-works-en.svg",
+    "bytes": 5040,
+    "sha256": "bf2df659e4e82398a71327592ffdd89dfe51b724c2af987ecb97a381b1ad4303"
+  },
+  {
+    "path": "docs/assets/how-it-works-pl.svg",
+    "bytes": 5048,
+    "sha256": "c2970d390ca645f4b6e53044e8f14b976526459f592c126ec0c58127f0d88f60"
+  },
+  {
     "path": "docs/assets/README.md",
-    "bytes": 1619,
-    "sha256": "0e03145b94e1169f701e9373bee8ae4f16a68aa28714a43fda553085faa2623b"
+    "bytes": 2074,
+    "sha256": "202f58893ce722f5382c5251703baa5657424297878e6d187c4cdc21a4f4f64b"
   },
   {
     "path": "docs/assets/spoofoogle-logo.png",
@@ -731,43 +751,43 @@
   },
   {
     "path": "docs/assets/ui-collage-en.png",
-    "bytes": 424322,
-    "sha256": "bc2d9434d9ebd11ec1d7bf33f5fe4021bd3fbb0aa65d2eb07a0880445e208f97"
+    "bytes": 424796,
+    "sha256": "14f73bbdfc60e42b4f8e94b09c480a04e7f90885e03ac9464d66f0ce1159ad79"
   },
   {
     "path": "docs/assets/ui-collage-pl.png",
-    "bytes": 457129,
-    "sha256": "851b482d6190ef283e0d4cc04c43540eaad86ccf7d7638481f4c0e4b3e8d76eb"
+    "bytes": 457639,
+    "sha256": "b9a240334393313da3d610ab10ecd82c616cbccc3b16ad4af8cc6e0266647d36"
   },
   {
     "path": "docs/assets/ui-overview-en.png",
-    "bytes": 130576,
-    "sha256": "e60e420fbcb62f055e0a2ddfb17418d3f1befe02349305a000ed611b4e0ad30e"
+    "bytes": 131377,
+    "sha256": "0ad0a88d2a7abf06ee1dd02c5026a3cb5dae28bf322ad448b9017cc42ca49852"
   },
   {
     "path": "docs/assets/ui-overview-pl.png",
-    "bytes": 140453,
-    "sha256": "98d862648fa4648a8e7bb76099443ffb47b53ff8cfa05313390b022a332a073f"
+    "bytes": 141296,
+    "sha256": "e2275ae856a1318a05f988fb8c0f4e92562abd4b49f6c7313bef4cca279bf0c7"
   },
   {
     "path": "docs/assets/ui-speakers-en.png",
-    "bytes": 127563,
-    "sha256": "a1ee15e55c69f8e17bbf5400ca749afa849fdcac75fe857879ad36c1346333d4"
+    "bytes": 128142,
+    "sha256": "9b3a5d55609567b3d76a4cf7967731a949918c4044fc2bdec46ec317b103368b"
   },
   {
     "path": "docs/assets/ui-speakers-pl.png",
-    "bytes": 140521,
-    "sha256": "f90a53b3893a350322b6118dde863c8b0e64b225c635dccd7858362a0e740a94"
+    "bytes": 141403,
+    "sha256": "d5ceaac4b8127d0955cad01da569649bb2a9e7397e5bf4cec546aee223adb072"
   },
   {
     "path": "docs/assets/ui-speech-en.png",
-    "bytes": 120311,
-    "sha256": "a1c97b228254f4cabbb608489fc155f974cd74475c38c7afa2b27c849ea2ffac"
+    "bytes": 121115,
+    "sha256": "b5037f460d6f5c220a1d2c4d6dab1f3a7140a5ec03412aa406ee67bc504ef226"
   },
   {
     "path": "docs/assets/ui-speech-pl.png",
-    "bytes": 133829,
-    "sha256": "28b09340f26649ee1f359f95a57c6313858b625562cc2cadb8aeae695a37b261"
+    "bytes": 134843,
+    "sha256": "d04739dafb846e8daf351e4c5bf165ee5eea44cc81d0de4e5db1f8d8bcdcd951"
   },
   {
     "path": "docs/en/configuration.md",
@@ -891,13 +911,13 @@
   },
   {
     "path": "README.md",
-    "bytes": 8117,
-    "sha256": "5859d305606c2efa9fbb6e250cb1045b3f3c12e0744d254fc784ad48f6223953"
+    "bytes": 8095,
+    "sha256": "a956e8ebe77f729c818c9b5afaf931f10e5550d9d40511792fcf3a4f14cf643f"
   },
   {
     "path": "README.pl.md",
-    "bytes": 7915,
-    "sha256": "c308df5bcbc3bd8abc8851dba1dcee38ba7e704c72e2cfdd416b11f9d8da5016"
+    "bytes": 7890,
+    "sha256": "591d67cfc6949957f2d75dc72c5b03bd7f88e6ac7527dfe38a15a1136e44a35d"
   },
   {
     "path": "RELEASE_CHECKLIST.md",
@@ -1231,8 +1251,8 @@
   },
   {
     "path": "tests/test_panel.py",
-    "bytes": 12786,
-    "sha256": "98ba4e8b1d6b1c33dd6abb0463cd705bda8fbad81bd304b1a9738f9679540ebe"
+    "bytes": 13243,
+    "sha256": "34890b8714f226a5276e8508a17e839e2088823acc642de2cd7be0d9f00ec23a"
   },
   {
     "path": "tests/test_partial_bootstrap_profile.py",
@@ -1435,14 +1455,19 @@
     "sha256": "fed847bfed6634d5d9f16648655d7fe1ad01204ace9dd905d08cad22aab61397"
   },
   {
+    "path": "tools/build_readme_diagram.cjs",
+    "bytes": 5620,
+    "sha256": "889228a47b3cffe175419ede77ff695c7e68b36efa407a0cbcf9c045dfe9ce88"
+  },
+  {
     "path": "tools/build_source.py",
-    "bytes": 6387,
-    "sha256": "1fe51b8e8e3e05dab637418c324e0cff60cb7da801c10512ed8bedb32079c12f"
+    "bytes": 6513,
+    "sha256": "23fd636488dafe67073a8ce61ae579813b01ff5e055138af0ab4576cf7b08744"
   },
   {
     "path": "tools/capture_readme.cjs",
-    "bytes": 7904,
-    "sha256": "c4c888e7839b86d88baddcbdf73458c5c7323de150222f0016e8b95b843771e6"
+    "bytes": 7954,
+    "sha256": "1e72213d48bc3a36fe1645a77a4146c6bb04ac0de5ba3ed8742839c751df59e6"
   },
   {
     "path": "tools/check_ui_backend_i18n.py",
@@ -1466,8 +1491,8 @@
   },
   {
     "path": "tools/ui_smoke.cjs",
-    "bytes": 11260,
-    "sha256": "31119b42743945aa728735d7942337c1b7234eb01babb3903fee1f5d19686961"
+    "bytes": 11797,
+    "sha256": "87f308854dff5cf44e4e508e363024bd26ee6d3354bbb342b95752b747997259"
   },
   {
     "path": "UI_BACKEND_CONTRACT.md",

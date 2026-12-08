@@ -4,7 +4,7 @@ from pathlib import Path
 
 DOCS={'README.md','README.pl.md','LICENSE','THIRD_PARTY_NOTICES.md','install.sh','GENERIC_INSTALLATION.md','UI_BACKEND_CONTRACT.md','SECURITY.md','RELEASE_CHECKLIST.md','AUDIT_REPORT.md','.gitignore','.gitattributes','package.json','package-lock.json'}
 ASSETS={'control_config.grpc','mic_flac_header.bin','speech_template.grpc','speech_template_manifest.json'}
-DOC_IMAGES={'spoofoogle-logo.png','ui-overview-en.png','ui-overview-pl.png','ui-speakers-en.png','ui-speakers-pl.png','ui-speech-en.png','ui-speech-pl.png','ui-collage-en.png','ui-collage-pl.png'}
+DOC_IMAGES={'how-it-works-en.svg','how-it-works-pl.svg','spoofoogle-logo.png','ui-overview-en.png','ui-overview-pl.png','ui-speakers-en.png','ui-speakers-pl.png','ui-speech-en.png','ui-speech-pl.png','ui-collage-en.png','ui-collage-pl.png'}
 LINUX_FILES={'prepare_user.sh','requirements.txt','check_gosia.py','configure_install.py','install_generic.py','install_device_manager.sh','install_panel.sh','install_services.sh','install_codex.py'}
 
 def selected_files(root):
@@ -35,6 +35,7 @@ def selected_files(root):
             or len(parts)==3 and parts[:2]==('app','public_tls') and path.suffix in ('.pem','.crt','.md')
             or len(parts)==3 and parts[:2]==('app','assets') and path.name in ASSETS
             or len(parts)==4 and parts[:3]==('app','assets','music_intents') and path.suffix=='.json'
+            or len(parts)==2 and parts[0]=='.github' and path.name=='FUNDING.yml'
             or len(parts)==3 and parts[:2]==('.github','workflows') and path.suffix=='.yml')
         if not allowed or not path.is_file():continue
         if path.is_symlink() or any(parent.is_symlink() for parent in path.parents if parent!=root):

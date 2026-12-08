@@ -12,8 +12,8 @@ fs.mkdirSync(output,{recursive:true});
 (async()=>{
  const server=http.createServer((req,res)=>{
   const name=req.url==='/'?'index.html':req.url.slice(1);
-  if(!['index.html','app.js','styles.css','i18n.js','i18n_catalog.js','favicon.svg'].includes(name)){res.writeHead(404).end();return;}
-  res.setHeader('content-type',name.endsWith('.js')?'application/javascript':name.endsWith('.css')?'text/css':name.endsWith('.svg')?'image/svg+xml':'text/html');
+  if(!['index.html','app.js','styles.css','i18n.js','i18n_catalog.js','favicon.svg','logo-mark.png'].includes(name)){res.writeHead(404).end();return;}
+  res.setHeader('content-type',name.endsWith('.js')?'application/javascript':name.endsWith('.css')?'text/css':name.endsWith('.svg')?'image/svg+xml':name.endsWith('.png')?'image/png':'text/html');
   res.end(fs.readFileSync(path.join(root,'app/panel',name)));
  });
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));

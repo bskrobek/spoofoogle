@@ -9,7 +9,7 @@ for(const item of [...fixtures.devices.speakers,...fixtures.devices.devices]){
  item.health={...item.health,state:'waiting_voice',issues:[{code:'voice_connection_missing',message:'Brak bieżącego połączenia głosowego z głośnikiem.',action:'diagnostics'}]};
 }
 (async()=>{
- const server=http.createServer((req,res)=>{const file={'/':'index.html','/app.js':'app.js','/i18n.js':'i18n.js','/i18n_catalog.js':'i18n_catalog.js','/styles.css':'styles.css','/favicon.svg':'favicon.svg'}[req.url];if(!file){res.writeHead(404).end();return;}res.setHeader('content-type',file.endsWith('.js')?'application/javascript':file.endsWith('.css')?'text/css':file.endsWith('.svg')?'image/svg+xml':'text/html');res.end(fs.readFileSync(path.join(base,file)));});
+ const server=http.createServer((req,res)=>{const file={'/':'index.html','/app.js':'app.js','/i18n.js':'i18n.js','/i18n_catalog.js':'i18n_catalog.js','/styles.css':'styles.css','/favicon.svg':'favicon.svg','/logo-mark.png':'logo-mark.png'}[req.url];if(!file){res.writeHead(404).end();return;}res.setHeader('content-type',file.endsWith('.js')?'application/javascript':file.endsWith('.css')?'text/css':file.endsWith('.svg')?'image/svg+xml':file.endsWith('.png')?'image/png':'text/html');res.end(fs.readFileSync(path.join(base,file)));});
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const browser=await chromium.launch({executablePath:process.env.MINI_TEST_CHROMIUM||undefined,headless:true});
  const results=[];
@@ -32,6 +32,8 @@ for(const item of [...fixtures.devices.speakers,...fixtures.devices.devices]){
     await route.fulfill({status,contentType:'application/json',body:JSON.stringify(data)});
    });
    await page.goto('http://127.0.0.1:'+server.address().port);await page.locator('#app').waitFor({state:'visible'});await page.locator('#speaker-scope').waitFor({timeout:5000}).catch(async error=>{console.error(JSON.stringify({mode,uiLanguage,errors,toast:await page.locator('#toast').innerText(),main:await page.locator('#main').innerHTML()}));throw error;});
+   await page.locator('.sidebar-logo').evaluate(image=>image.decode());
+   assert(await page.locator('.sidebar-logo').evaluate(image=>image.naturalWidth>0),'sidebar logo loaded');
    for(const name of ['overview','devices','ai','timers','diagnostics','speech','settings']){
     await page.locator('nav [data-page="'+name+'"]').click();await page.waitForTimeout(70);
     assert((await page.locator('#main').innerText()).length>20,name+' empty');
@@ -98,6 +100,9 @@ for(const item of [...fixtures.devices.speakers,...fixtures.devices.devices]){
    await page.addInitScript(language=>{if(!localStorage.getItem('spoofoogle.ui-language'))localStorage.setItem('spoofoogle.ui-language',language);},uiLanguage);
    await page.route('**/api/**',route=>route.fulfill({status:route.request().url().endsWith('/api/login')?400:200,contentType:'application/json',body:JSON.stringify(route.request().url().endsWith('/api/login')?{error:'Nieprawidłowe hasło.'}:{configured:true,authenticated:false})}));
    await page.goto('http://127.0.0.1:'+server.address().port);await page.locator('#login').waitFor({state:'visible'});
+   await page.locator('.login-logo').evaluate(image=>image.decode());
+   assert(await page.locator('.login-logo').evaluate(image=>image.naturalWidth>0),'login logo loaded');
+   assert(!await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),'login horizontal overflow');
    await page.locator('#password').fill('synthetic-wrong-password');await page.locator('#login-form button').click();
    await page.waitForFunction(()=>document.querySelector('#login-error').textContent.length>0);
    assert.equal(await page.locator('#login-error').innerText(),uiLanguage==='en'?'Invalid password.':'Nieprawidłowe hasło.');

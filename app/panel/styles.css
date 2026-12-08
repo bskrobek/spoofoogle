@@ -50,6 +50,13 @@ textarea{width:100%;border:1px solid #dfe6dc;border-radius:9px;padding:12px;back
 :root .provider.selected{border-color:#91c7a2}
 :root dialog::backdrop{background:#020a07aa}
 
+.brand-logo{display:block;object-fit:contain;flex-shrink:0}
+.brand{gap:9px;font-size:22px;letter-spacing:-.7px}
+.sidebar-logo{width:44px;height:44px}
+.login-logo{width:112px;height:112px;margin:2px 0 24px}
+@media(max-width:800px){.brand{margin-left:3px;margin-right:0;gap:0}.sidebar-logo{width:42px;height:42px}}
+@media(max-width:650px){.login-logo{width:96px;height:96px;margin-bottom:20px}}
+
 .chart-missing-note{margin:0;padding:0 24px 20px;font-size:11px;line-height:1.6;color:var(--muted)}
 
 .ai-backend-form{margin-bottom:24px}.ai-backend-form>details{margin-bottom:20px}.ai-backend-form>details>summary{cursor:pointer;margin-bottom:12px}.ai-backend-form>.save-row{flex-wrap:wrap;gap:12px}.ai-backend-form .toggle-field{font-size:12px}

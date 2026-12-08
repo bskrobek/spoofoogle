@@ -10,6 +10,10 @@ A local voice assistant bridge for Google Home Mini (Gen1) and Nest Mini (Gen2),
 
 <p align="center"><img src="docs/assets/spoofoogle-logo.png" alt="Spoofoogle voice assistant" width="720"></p>
 
+If Spoofoogle is useful to you, you can support its development:
+
+[![Buy me a coffee](https://img.shields.io/badge/Buy_me_a_coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/bskrobek)
+
 ## A look inside
 
 [![Spoofoogle dashboard: overview, speakers and speech settings](docs/assets/ui-collage-en.png)](docs/assets/ui-overview-en.png)
@@ -18,23 +22,11 @@ Actual dashboard with **synthetic demonstration data**. Device names, activity a
 
 ## How it works
 
-```mermaid
-flowchart LR
-    S["Home Mini Gen1 / Nest Mini Gen2"] -->|Voice audio| W
-    subgraph LAN["Your Linux host and local network"]
-        W["Whisper · speech to text"] --> R["Command routing"]
-        R -->|Supported local commands| H["Home Assistant / timers"]
-        R -->|Other questions| C["Codex CLI"]
-        C <-->|Compatible MCP tools| H
-        H --> P["Piper · text to speech"]
-        C --> P
-        U["Web dashboard · PL / EN"] -.->|Configuration and diagnostics| R
-    end
-    C <-->|Internet| A["Cloud AI"]
-    P -->|Native S3 voice response| S
-```
+[![How Spoofoogle works - open full-size diagram](docs/assets/how-it-works-en.svg)](docs/assets/how-it-works-en.svg)
 
 Speech recognition and synthesis run locally. Codex CLI uses cloud AI; OpenAI API is an optional experimental alternative. Native timer operations use the speaker's own timer protocol. The diagram shows the main path, not every transport step; replies do not use Cast TTS.
+
+The dashed boundary contains your Linux host and local network; cloud AI is outside it. The web dashboard handles configuration and diagnostics. Codex CLI accesses compatible Home Assistant tools over MCP.
 
 ## What you need
 

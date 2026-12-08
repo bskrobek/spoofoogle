@@ -61,6 +61,13 @@ class PanelTests(unittest.TestCase):
             {'X-Mini-Panel':'1','Origin':'http://evil.example'})[0],403)
         self.assertEqual(self.request('GET','/api/session',headers={'Host':'evil.example'})[0],403)
         self.assertEqual(self.request('GET','/../auth.json')[0],404)
+    def test_branding_image_is_available_before_login_without_exposing_other_files(self):
+        status,headers,raw=self.request('GET','/logo-mark.png')
+        self.assertEqual(status,200)
+        self.assertEqual(headers['Content-Type'],'image/png')
+        self.assertTrue(raw.startswith(b'\x89PNG\r\n\x1a\n'))
+        self.assertEqual(self.request('GET','/panel/logo-mark.png')[0],404)
+        self.assertEqual(self.request('GET','/api/state')[0],401)
     def test_settings_validate_and_preserve_unrelated_device_configuration(self):
         headers=self.login()
         status,_,_=self.request('POST','/api/settings',{'name':'Nowe Mini','room':'gabinet',

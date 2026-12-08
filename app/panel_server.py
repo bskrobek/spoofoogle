@@ -119,7 +119,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self.reply(200,{'areas':areas()})
                 except Exception:return self.reply(502,{'error':'Nie można odczytać pomieszczeń HA. Sprawdź połączenie MCP.'})
             return self.reply(404,{'error':'Nieznany endpoint.'})
-        files={'/':'index.html','/app.js':'app.js','/i18n.js':'i18n.js','/i18n_catalog.js':'i18n_catalog.js','/styles.css':'styles.css','/favicon.svg':'favicon.svg'}
+        files={'/':'index.html','/app.js':'app.js','/i18n.js':'i18n.js','/i18n_catalog.js':'i18n_catalog.js','/styles.css':'styles.css','/favicon.svg':'favicon.svg','/logo-mark.png':'logo-mark.png'}
         if path not in files:return self.reply(404,{'error':'Nie znaleziono.'})
         file=STATIC/files[path]
         try:return self.reply(200,file.read_bytes(),mimetypes.guess_type(file.name)[0] or 'application/octet-stream')
