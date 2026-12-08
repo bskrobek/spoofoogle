@@ -38,7 +38,7 @@ Przerywana ramka obejmuje Twój serwer Linux i sieć lokalną; AI w chmurze znaj
 - Codex CLI z własnym obsługiwanym logowaniem ChatGPT (domyślny backend; instalowany automatycznie, jeśli go brakuje). OpenAI API jest opcją eksperymentalną z osobnym rozliczeniem.
 - Internet do instalacji zależności, pobrania modeli, AI i jednorazowego pobrania własnej konfiguracji głośnika po wyraźnym uruchomieniu tego etapu. Whisper i Piper działają lokalnie. Cały asystent nie jest w pełni offline.
 
-Na początek zalecany jest procesor x86-64 i przynajmniej 8 GB RAM. Wielkość modeli i liczba jednoczesnych rozmów wpływają na pamięć i opóźnienia; nie jest to gwarancja zgodności sprzętowej. ARM64 zależy od dostępności pakietów i wydajności CPU.
+Na początek zalecany jest procesor x86-64. Zużycie RAM zależy od wybranych modeli Whisper/Piper i liczby jednocześnie przetwarzanych wypowiedzi; sama liczba skonfigurowanych głośników nie określa wymaganej pamięci. ARM64 zależy od dostępności pakietów i wydajności CPU.
 
 ## Instalacja
 

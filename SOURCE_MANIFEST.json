@@ -911,13 +911,13 @@
   },
   {
     "path": "README.md",
-    "bytes": 8153,
-    "sha256": "f1b3c1fc7cdc11c8902c2eb5070ae48e91c50550d89bbef16ab736820d2e24e9"
+    "bytes": 8173,
+    "sha256": "1e541de1d34582298ba4d18d0994509519ee517a44ab3e5c36e7776079734b92"
   },
   {
     "path": "README.pl.md",
-    "bytes": 7948,
-    "sha256": "9023c3862da3433686511ef199f1d484e4b098fd7955150cc289effe2094cd87"
+    "bytes": 7970,
+    "sha256": "b6229c4dd16351036268c077d1954825d1331cd0747b651b104b809f05bfc60d"
   },
   {
     "path": "RELEASE_CHECKLIST.md",

@@ -38,7 +38,7 @@ The dashed boundary contains your Linux host and local network; cloud AI is outs
 - Codex CLI with your own supported ChatGPT sign-in (the default backend; installed automatically when missing). OpenAI API is an optional experimental backend with separate billing.
 - Internet access for dependencies, model downloads, AI and the explicitly requested one-time device configuration download. Speech recognition and synthesis run locally. This is not a fully offline assistant.
 
-Start with an x86-64 CPU and at least 8 GB RAM for practical testing. Model size and simultaneous speakers affect memory and latency; these figures are guidance, not a hardware compatibility guarantee. ARM64 depends on available upstream wheels and CPU performance.
+For initial testing, use an x86-64 CPU. RAM usage depends on the selected Whisper/Piper models and the number of simultaneous voice requests; the number of registered speakers alone does not determine memory requirements. ARM64 depends on available upstream wheels and CPU performance.
 
 ## Install
 
