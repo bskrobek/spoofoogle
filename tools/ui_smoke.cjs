@@ -3,6 +3,8 @@ const fs=require('fs'),http=require('http'),path=require('path'),assert=require(
 const base=path.join(__dirname,'../app/panel');
 const fixtures=JSON.parse(fs.readFileSync(process.argv[2]||path.join(__dirname,'../runtime/ui-test-fixtures.json')));
 const catalog=JSON.parse(fs.readFileSync(path.join(__dirname,'../app/piper_catalog.json')));
+// Ordinary dashboard tests start after setup; onboarding has its own journey.
+for(const fixture of Object.values(fixtures))fixture.onboarding={...fixture.onboarding,step:'finish',required:false,completed:true};
 for(const fixture of Object.values(fixtures)){fixture.voice_catalog.languages={pl:'Polski',en:'English',de:'Deutsch',fr:'Français',es:'Español',it:'Italiano',nl:'Nederlands'};fixture.voice_catalog.voices=catalog.voices.map(v=>({...v,installed:v.language==='pl'}));fixture.voice_catalog.whisper_models=['tiny','base','small','medium'].map(id=>({id,installed:id==='base'}));fixture.voice_catalog.whisper_download={status:'idle'};}
 for(const item of [...fixtures.devices.speakers,...fixtures.devices.devices]){
  item.status_label='Oczekuje na połączenie głosowe';
