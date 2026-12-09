@@ -75,6 +75,10 @@ Kreator można uruchomić ponownie, a te same ustawienia zmieniać również w z
 
 Cały panel obsługuje PL/EN niezależnie od języka mowy. Katalog głosów obejmuje polski, angielski, niemiecki, francuski, hiszpański, włoski i niderlandzki. Whisper może rozpoznawać wybrany język lub wykrywać go automatycznie. Modele: `tiny`, `base`, `small`, `medium`. Głosy Pipera można pobierać i odsłuchiwać w przeglądarce. Pobranie modelu nie zmienia głosu urządzenia; wybór trzeba zapisać po zakończeniu pobierania.
 
+Domyślne komendy wynikają z **języka rozpoznawania Whispera**: polskie dla PL, angielskie dla EN/auto/innych języków. W **Mowa i pokoje → Komendy lokalne** pola są już wypełnione bieżącymi frazami, jednostkami czasu i liczebnikami. Zmień, usuń lub dopisz linie i zapisz; **Przywróć domyślne** ponownie wypełni zestaw wybranego języka. Każdy język rozpoznawania zachowuje osobny profil, wspólny dla domu lub nadpisany dla głośnika.
+
+Dostosujesz tworzenie/anulowanie timerów, zatrzymywanie dzwonka, kończenie rozmowy i synchronizację urządzeń HA. Szablony timerów przyjmują `{duration}` i opcjonalnie `{name}`; jednostki i liczebniki też można edytować. Dotychczasowe własne zakończenia rozmowy pozostają zachowane. [Przykłady i ustawienia komend](docs/pl/voice-commands.md).
+
 Dostępność języka nie oznacza testów sprzętowych wszystkich poleceń w każdym języku. Podstawowe komendy timerów mają testy automatyczne; interpretacja HA zależy od konfiguracji HA. Więcej: [konfiguracja](docs/pl/configuration.md).
 
 ## Bezpieczeństwo i prywatność

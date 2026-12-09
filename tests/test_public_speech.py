@@ -1,4 +1,4 @@
-﻿import hashlib,json,shutil,tempfile,unittest
+import hashlib,json,shutil,tempfile,unittest
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -27,7 +27,12 @@ class PublicSpeechTests(unittest.TestCase):
    with self.subTest(code=code),tempfile.TemporaryDirectory() as d:
     self.assertEqual(parse(question),('create',{'seconds':120,'name':''}))
     root=Path(d)/'app';root.mkdir()
-    (root/'speech_preferences.json').write_text(json.dumps(languages.installation_preferences(code)))
+    settings=languages.installation_preferences(code)
+    custom={'de':'stelle einen Timer auf {duration}','fr':'mets un minuteur pour {duration}','es':'pon un temporizador para {duration}','it':'imposta un timer per {duration}','nl':'zet een timer voor {duration}'}
+    if code in custom:
+     unit={'de':'minuten','fr':'minutes','es':'minutos','it':'minuti','nl':'minuten'}[code];word={'de':'zwei','fr':'deux','es':'dos','it':'due','nl':'twee'}[code]
+     settings['voice_command_profiles']={code:{'phrases':{'timer_create':[custom[code]]},'units':{'minutes':[unit]},'numbers':{word:2}}}
+    (root/'speech_preferences.json').write_text(json.dumps(settings))
     (root/'timer_settings.json').write_text(json.dumps({'enabled':True,'native_voice':True}))
     result=native_command(question,root)
     self.assertIsNotNone(result)
@@ -40,6 +45,7 @@ class PublicSpeechTests(unittest.TestCase):
  def test_english_clarification_requires_number_and_explicit_unit(self):
   with tempfile.TemporaryDirectory() as d:
    root=Path(d)/'app';root.mkdir()
+   (root/'speech_preferences.json').write_text(json.dumps({'whisper_language':'en'}))
    self.assertEqual(command_for('set a timer',root)[0],'invalid')
    self.assertIsNone(command_for('tomorrow',root))
    command_for('set a timer',root)

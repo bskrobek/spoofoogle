@@ -6,6 +6,7 @@ RUNTIME_FILES=('device_test_worker.py','device_manager.py','device_agent_bridge.
 RUNTIME_FILES+=('streaming_voice_activity.py','speech_endpoint.py','native_s3_speaker.py','native_s3_streaming.py','speaker_arbitration.py','arbitration_gate.py','speaker_echo.py','utterance_claim.py','acoustic_utterance.py')
 RUNTIME_FILES+=('probe_forwarder.py','transport_lifecycle.py','orphan_connection_recovery.py','speech_pipeline.py')
 RUNTIME_FILES+=('connectivity_probe.py','provisioning_control.py','local_rooms.py','installation_wizard.py','speaker_retirement.py')
+RUNTIME_FILES+=('local_voice_commands.py','conversation_end.py',)
 RUNTIME_FILES+=('ha_catalog_sync.py','speech_system_messages.py','ha_entity_catalog.py','timer_language_commands.py','speech_languages.py','speech_models.py','voice_catalog.py','piper_catalog.json')
 
 def build_id(root):
@@ -21,6 +22,11 @@ def describe(root):
  from panel_data import get_settings
  from agent_context import effective,shared_source
  value=get_settings(root);context=effective(root)
+ from local_voice_commands import profile
+ from speech_preferences import load as load_speech
+ raw_speech=load_speech(root,resolve_commands=False)
+ value['speech']['conversation_end_phrases']=raw_speech['conversation_end_phrases']
+ value['voice_commands']=profile(raw_speech)
  value['context_source']=shared_source(root)
  value['context']=context['configured_context'];value['automatic_context']=context['current_voice_device']
  value['system_instructions']=context['system_instructions']

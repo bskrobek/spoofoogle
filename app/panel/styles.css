@@ -176,3 +176,5 @@ textarea{width:100%;border:1px solid #dfe6dc;border-radius:9px;padding:12px;back
 .setup-card-clean .setup-guidance{font-size:13px;font-weight:600;line-height:1.6;margin:10px 0 14px;padding:10px 12px}
 .setup-card-clean .setup-options{margin:10px 0}.setup-card-clean .setup-permission{font-size:12px;line-height:1.6;font-weight:500;padding:6px 0}
 .setup-card-clean .setup-details{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}.setup-card-clean .setup-details summary{cursor:pointer;color:var(--muted);font-size:12px;font-weight:600}.setup-card-clean .setup-countdown{font-size:12px}.setup-card-clean>.text-button{display:block;margin-top:12px}
+
+.voice-command-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.voice-command-grid .field{min-width:0}.voice-command-grid textarea{width:100%;resize:vertical}.voice-commands-form details{margin:16px 0}.voice-commands-form small{overflow-wrap:anywhere}@media(max-width:700px){.voice-command-grid{grid-template-columns:1fr}}

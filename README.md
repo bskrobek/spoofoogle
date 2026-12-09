@@ -81,6 +81,10 @@ bash install.sh --speech-language de --whisper-model base
 
 The complete dashboard supports English and Polish, independently of speech. The curated speech catalog offers Polish, English, German, French, Spanish, Italian and Dutch. Recognition can use a fixed language or automatic detection. Whisper models: `tiny`, `base`, `small`, `medium`; Piper voices can be downloaded and previewed in the browser. Downloading a model does not switch the speaker to it; save the selection after download completes.
 
+Local command defaults follow **Whisper recognition language**: Polish for PL, English for EN/auto/other languages. In **Speech and rooms → Local voice commands**, the fields already contain the current phrases, time units and number words. Edit, remove or add lines and save; **Restore defaults** fills the selected language’s preset again. Each recognition language keeps its own saved profile, with shared settings or per-speaker overrides.
+
+Customize timer creation/cancellation, ringing-stop, conversation-ending and HA device-sync phrases. Timer templates accept `{duration}` and optional `{name}`; time-unit and number-word lists are editable too. Existing custom conversation endings are preserved. [Examples and command settings](docs/en/voice-commands.md).
+
 Language availability does not mean every command has been tested on hardware in every language. Basic timer grammar has automated coverage; HA interpretation depends on your HA configuration. Local command handling and AI availability have different failure modes; see [configuration](docs/en/configuration.md).
 
 ## Safety and privacy
@@ -101,6 +105,7 @@ npm run check:i18n
 .venv/bin/python tools/make_ui_fixture.py --output runtime/ui-test-fixtures.json
 npm run test:ui
 node tools/ui_onboarding_smoke.cjs runtime/ui-test-fixtures.json
+node tools/ui_commands_smoke.cjs runtime/ui-test-fixtures.json
 ```
 
 The Python runner creates a disposable source copy and blocks external networking and service mutations. Browser tests use synthetic data. Chromium must be installed separately for Playwright. [Development and clean exports](docs/en/development.md).

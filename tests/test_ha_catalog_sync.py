@@ -9,16 +9,20 @@ class SyncTests(unittest.TestCase):
         self.assertEqual(set(sync.COMMANDS),{'pl','en'})
         self.assertEqual(set(sync.STATUS_COMMANDS),{'pl','en'})
         with patch.object(sync,'request_sync',return_value={'state':'ready'}) as request,patch.object(sync,'message',side_effect=lambda root,text:text):
-            for phrases in sync.COMMANDS.values():
-                for phrase in phrases:self.assertIn('Odświeżyłam',sync.handle(phrase,Path('/unused')))
+            from local_voice_commands import profile
+            for code,phrases in sync.COMMANDS.items():
+                with patch.object(sync,'command_profile',return_value=profile({'whisper_language':code})):
+                    for phrase in phrases:self.assertIn('Odświeżyłam',sync.handle(phrase,Path('/unused')))
             self.assertEqual(request.call_count,sum(map(len,sync.COMMANDS.values())))
             self.assertIsNone(sync.handle('turn on sync devices lamp',Path('/unused')))
             self.assertIsNone(sync.handle('wyłącz urządzenia',Path('/unused')))
 
     def test_status_commands_do_not_start_a_job(self):
         with patch.object(sync,'status',return_value={'state':'idle'}),patch.object(sync,'request_sync') as request,patch.object(sync,'message',side_effect=lambda root,text:text):
-            for phrases in sync.STATUS_COMMANDS.values():
-                for phrase in phrases:self.assertIn('Nie uruchomiono',sync.handle(phrase,Path('/unused')))
+            from local_voice_commands import profile
+            for code,phrases in sync.STATUS_COMMANDS.items():
+                with patch.object(sync,'command_profile',return_value=profile({'whisper_language':code})):
+                    for phrase in phrases:self.assertIn('Nie uruchomiono',sync.handle(phrase,Path('/unused')))
             request.assert_not_called()
 
     def test_background_job_is_shared_deduplicated_and_has_a_cooldown(self):
@@ -62,13 +66,13 @@ class SyncTests(unittest.TestCase):
             (worker/'assistant_backend.json').symlink_to(root/'assistant_backend.json')
             self.assertEqual(sync._status_path(root),sync._status_path(worker))
 
-    def test_responses_use_english_or_polish_fallback(self):
+    def test_responses_use_polish_or_english_fallback(self):
         text='Odświeżyłam listę urządzeń z Home Assistanta.'
-        for code in ('pl','de','fr','es','it','nl'):
+        with patch.object(sync,'selected',return_value='pl'):
+            self.assertEqual(sync.message(Path('/unused'),text),text)
+        for code in ('en','de','fr','es','it','nl'):
             with patch.object(sync,'selected',return_value=code):
-                self.assertEqual(sync.message(Path('/unused'),text),text)
-        with patch.object(sync,'selected',return_value='en'):
-            self.assertEqual(sync.message(Path('/unused'),text),'I refreshed the Home Assistant device list.')
+                self.assertEqual(sync.message(Path('/unused'),text),'I refreshed the Home Assistant device list.')
         for phrase in ('synchronisiere die Geräte','synchronise les appareils','sincroniza los dispositivos','sincronizza i dispositivi','synchroniseer de apparaten'):
             with patch.object(sync,'request_sync') as request:
                 self.assertIsNone(sync.handle(phrase,Path('/unused')))

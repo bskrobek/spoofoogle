@@ -12,6 +12,7 @@ node node_modules/playwright-core/cli.js install chromium
 .venv/bin/python tools/make_ui_fixture.py --output runtime/ui-test-fixtures.json
 npm run test:ui
 node tools/ui_onboarding_smoke.cjs runtime/ui-test-fixtures.json
+node tools/ui_commands_smoke.cjs runtime/ui-test-fixtures.json
 ```
 
 Teksty UI używają `uiT`, `uiH` i `uiText`. Tłumacz etykiety i komunikaty backendu w app/locales/ui.en.json. Nie tłumacz nazw głośników, pokoi, transkrypcji, własnego kontekstu ani identyfikatorów encji. `uiH` tłumaczy statyczny szkielet HTML przed wstawieniem zabezpieczonych danych. Po zmianie katalogu przebuduj pakiet JS. Język mowy jest niezależny od języka panelu.

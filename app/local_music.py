@@ -20,7 +20,9 @@ def handle(question,root):
     policy=json.loads(policy_path.read_text(encoding='utf-8-sig')) if policy_path.exists() else {}
     settings=load_speech(root)
     language=settings['music_language']
-    if language=='auto':language=policy.get('language',__import__('speech_languages').selected(root))
+    if language=='auto':
+        from local_voice_commands import for_root
+        language=for_root(root)['base_language']
     action=control_request(question,language,settings['music_aliases'])
     name=artist_request(question,language,settings['music_aliases']) if action is None else None
     if action is None and name is None:return None

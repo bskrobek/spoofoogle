@@ -66,7 +66,8 @@ def native_command(question,root):
  except (OSError,ValueError):return None
  if not enabled:return None
  command=command_for(question,root)
- stop=matches(question,['stop','stop proszę'])
+ from local_voice_commands import matches as command_matches
+ stop=command_matches(root,'timer_stop',question)
  if not command and not stop:return None
  store=Store(root)
  if command and command[0]=='create':
@@ -130,7 +131,8 @@ def consume(question,root):
  general=native_command(question,root)
  if general:return general
  from conversation_end import matches
- if matches(question,['stop','stop proszę']) or normalize(question) in {'anuluj test','anuluj test natywnego timera','anuluj test natywnego tajmera','anuluj test natywnego taimera','anuluj test natywnego tajnera'}:
+ from local_voice_commands import matches as command_matches
+ if command_matches(root,'timer_stop',question) or normalize(question) in {'anuluj test','anuluj test natywnego timera','anuluj test natywnego tajmera','anuluj test natywnego taimera','anuluj test natywnego tajnera'}:
   active=Path(root).parent/'runtime/native_timer_probe_active.json'
   try:
    cfg=json.loads(active.read_text(encoding='utf-8'))

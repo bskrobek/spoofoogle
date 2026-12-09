@@ -10,7 +10,7 @@ DEFAULT_ALIASES={'office':['gabinet','gabinec','biur'],'bathroom':['lazien'],
 DEFAULTS={'music_language':'auto','music_aliases':{},'whisper_model':'base','whisper_beam_size':3,'whisper_prompt':DEFAULT_PROMPT,'room_aliases':DEFAULT_ALIASES,
  'piper_voice':'pl_PL-gosia-medium','piper_speed':1.0,'speech_delivery_mode':'buffered',
  'speech_end_silence':0.5,'speech_endpoint_mode':'observe','followup_idle_seconds':4.0,'conversation_end_phrases':DEFAULT_PHRASES}
-DEFAULTS.update(speech_language='pl',whisper_language='pl')
+DEFAULTS.update(speech_language='pl',whisper_language='pl',voice_command_profiles={})
 
 def validate(data):
  if not isinstance(data,dict) or set(data)-set(DEFAULTS):raise ValueError('Nieznane ustawienie mowy.')
@@ -48,11 +48,16 @@ def validate(data):
   value=result[key]
   if isinstance(value,bool) or not isinstance(value,(int,float)) or not low<=value<=high:raise ValueError('Nieprawidłowy czas nasłuchu.')
  phrases=result['conversation_end_phrases']
- if not isinstance(phrases,list) or not 1<=len(phrases)<=40 or any(not isinstance(p,str) or not 1<=len(p.strip())<=80 or any(ord(c)<32 for c in p) for p in phrases):raise ValueError('Nieprawidłowe komendy kończące rozmowę.')
+ if not isinstance(phrases,list) or not 1<=len(phrases)<=80 or any(not isinstance(p,str) or not 1<=len(p.strip())<=80 or any(ord(c)<32 for c in p) for p in phrases):raise ValueError('Nieprawidłowe komendy kończące rozmowę.')
  result['conversation_end_phrases']=list(dict.fromkeys(p.strip() for p in phrases))
+ from local_voice_commands import validate_profiles
+ result['voice_command_profiles']=validate_profiles(result['voice_command_profiles'])
  return result
 
-def load(root=ROOT):
+def load(root=ROOT,*,resolve_commands=True):
  path=Path(root)/'speech_preferences.json'
- if not path.exists():return copy.deepcopy(DEFAULTS)
- return validate(json.loads(path.read_text(encoding='utf-8-sig')))
+ result=validate(json.loads(path.read_text(encoding='utf-8-sig'))) if path.exists() else copy.deepcopy(DEFAULTS)
+ if resolve_commands:
+  from local_voice_commands import profile
+  result['conversation_end_phrases']=profile(result)['phrases']['conversation_end']
+ return result

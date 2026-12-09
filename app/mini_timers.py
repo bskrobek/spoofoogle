@@ -127,10 +127,11 @@ def duration(text):
    total+=value*UNITS[word];pending=[];seen=True
   else:pending.append(word)
  return total if seen and not pending and 1<=total<=86400 else None
-def parse(text):
+def _parse_builtin(text,language=None,duration_parser=None):
  from timer_language_commands import parse as foreign_command
- foreign=foreign_command(text)
+ foreign=foreign_command(text,language=language,duration_parser=duration_parser) if language!='pl' else None
  if foreign:return foreign
+ if language=='en':return None
  text=normalize(text)
  # Observed ASR splits: preserve the requested time, only repair timer tokens.
  text=re.sub(r'\bta imerna\b','taimer na',text)
@@ -140,18 +141,32 @@ def parse(text):
  if m:
   tail=m[1];name=''
   if ' o nazwie ' in tail:tail,name=tail.split(' o nazwie ',1)
-  seconds=duration(tail)
+  seconds=(duration_parser or duration)(tail)
   return ('create',{'seconds':seconds,'name':name}) if seconds and len(name)<=60 else ('invalid',{})
  if re.match(r'^(?:ustaw|nastaw|uruchom|wlacz) (?:timer|tajmer|tajemer|taimer|minutnik)(?: |$)',text):return 'invalid',{}
- if text in ('ile zostalo na timerze','ile czasu zostalo na timerze','ile zostalo do konca timera','pokaz timery','jakie sa timery','ile zostalo na minutniku','ile czasu zostalo','ile zostalo'):
-  return 'list',{}
+ from local_voice_commands import DEFAULTS as command_defaults
+ for action in ('timer_list','timer_cancel_all','timer_silence'):
+  if text in {normalize(p) for p in command_defaults['pl'][action]}:return action.removeprefix('timer_'),{}
  m=re.fullmatch(r'(?:anuluj|usun|wylacz|zatrzymaj) (timer|tajmer|tajemer|taimer|minutnik)(?: (.+))?',text)
  if m:return 'cancel',{'name':m[2] or ''}
- if text in ('anuluj wszystkie timery','usun wszystkie timery'):return 'cancel_all',{}
- if text in ('wycisz timer','wycisz minutnik','ucisz timer','zatrzymaj dzwonienie'):return 'silence',{}
- if re.search(r'\b(?:timer|tajmer|tajemer|taimer|minutnik)(?:a|ze|y|ow)?\b',text) and not re.match(r'^(?:co|jak|dlaczego|czym|czy) ',text):
+ if re.search(r'\b(?:timer|tajmer|tajemer|taimer|minutnik)(?:a|ze|y|ow)?\b',text) and not re.match(r'^(?:co|jak|dlaczego|czym|czy) ',text) and (language is None or re.match(r'^(?:timer|tajmer|tajemer|taimer|minutnik|ustaw|nastaw|uruchom|wlacz|anuluj|usun|wylacz|zatrzymaj|wycisz|ucisz)(?: |$)',text)):
   return 'clarify',{}
  return None
+
+def parse(text,root=None):
+ # Preserve the pure multilingual parser API; runtime matching always passes root.
+ if root is None:return _parse_builtin(text)
+ from local_voice_commands import for_root,timer_alias,duration as profile_duration
+ current=for_root(root)
+ normalized=normalize(text)
+ for action in ('timer_cancel_all','timer_list','timer_silence'):
+  if normalized in {normalize(p) for p in current['phrases'][action]}:return action.removeprefix('timer_'),{}
+ custom=timer_alias(text,current)
+ if custom:return custom
+ if not current['use_defaults']:return None
+ value=_parse_builtin(text,language=current['base_language'],duration_parser=lambda tail:profile_duration(tail,current))
+ if value and 'timer_'+('create' if value[0] in ('invalid','clarify') else value[0]) in current['replace_actions']:return None
+ return value if value and value[0] in ('create','cancel','invalid','clarify') else None
 
 def command_for(text,root=ROOT,now=None):
  """Resolve a duration reply only after an explicit malformed timer command.
@@ -162,7 +177,7 @@ def command_for(text,root=ROOT,now=None):
  from panel_data import read_json,atomic_json
  now=time.time() if now is None else now
  path=Path(root).parent/'runtime/timer_clarification.json'
- command=parse(text)
+ command=parse(text,root=root)
  if command and command[0]=='invalid':
   atomic_json(path,{'kind':'duration','expires':now+45})
   return command
@@ -179,8 +194,11 @@ def command_for(text,root=ROOT,now=None):
  normalized=normalize(text)
  reply=re.sub(r'^(?:na|przez) +| +prosze$','',normalized)
  from timer_language_commands import duration as foreign_duration,number as foreign_number
- seconds=(duration(reply) or foreign_duration(reply)) if valid else None
- if seconds and (number(reply.split()[:1]) is not None or foreign_number(reply.split()[:1]) is not None):
+ from local_voice_commands import for_root,duration as profile_duration
+ current=for_root(root)
+ reply=re.sub(r'^for +','',reply) if current['base_language']=='en' else reply
+ seconds=profile_duration(reply,current) if valid else None
+ if seconds and (number(reply.split()[:1]) is not None or foreign_number(reply.split()[:1]) is not None or reply.split()[0] in current['numbers']):
   path.unlink(missing_ok=True)
   return 'create',{'seconds':seconds,'name':''}
  if valid and number(reply.split()) is not None:
@@ -316,7 +334,8 @@ def handle(text,root=ROOT):
  transcript_diagnostic(root,text,report)
  return result
 def silence_for_stop(text,root=ROOT):
- if not matches(text,['stop','stop proszę']):return False
+ from local_voice_commands import matches as command_matches
+ if not command_matches(root,'timer_stop',text):return False
  with _guard:runtime=_runtime
  return bool(runtime and runtime.cancel(ringing_only=True))
 def close():

@@ -15,20 +15,13 @@ EN_MESSAGES={
 }
 
 def message(root,text):
- return EN_MESSAGES[text] if selected(root)=='en' else text
+ return text if selected(root)=='pl' else EN_MESSAGES[text]
 
 SYNC_BUDGET_SECONDS=30
 VOICE_WAIT_SECONDS=1.5
 COOLDOWN_SECONDS=10
 _windows_lock=threading.Lock()
-COMMANDS={
- 'pl':('zsynchronizuj urządzenia','synchronizuj urządzenia','odśwież urządzenia','odśwież listę urządzeń','zsynchronizuj encje','zsynchronizuj urządzenia z home assistanta'),
- 'en':('sync devices','synchronize devices','refresh devices','refresh device list','sync home assistant devices','refresh home assistant devices')}
-STATUS_COMMANDS={
- 'pl':('status synchronizacji urządzeń','sprawdź synchronizację urządzeń'),
- 'en':('device sync status','check device sync')}
-SYNC_PHRASES={normalize(text) for items in COMMANDS.values() for text in items}
-STATUS_PHRASES={normalize(text) for items in STATUS_COMMANDS.values() for text in items}
+from local_voice_commands import SYNC_COMMANDS as COMMANDS,STATUS_COMMANDS,for_root as command_profile
 
 def _status_path(root):return shared_root(root).parent/'runtime/ha_catalog_sync.json'
 
@@ -80,12 +73,13 @@ def request_sync(root,wait=VOICE_WAIT_SECONDS):
 
 def handle(question,root):
  text=normalize(question)
- if text in SYNC_PHRASES:
+ current=command_profile(root)
+ if text in {normalize(p) for p in current['phrases']['ha_sync']}:
   from voice_agent_budget import check_cancelled
   check_cancelled()
   try:value=request_sync(root)
   except Exception:value={'state':'error'}
- elif text in STATUS_PHRASES:value=status(root)
+ elif text in {normalize(p) for p in current['phrases']['ha_sync_status']}:value=status(root)
  else:return None
  keys={
   'ready':'Odświeżyłam listę urządzeń z Home Assistanta.',

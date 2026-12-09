@@ -12,6 +12,7 @@ node node_modules/playwright-core/cli.js install chromium
 .venv/bin/python tools/make_ui_fixture.py --output runtime/ui-test-fixtures.json
 npm run test:ui
 node tools/ui_onboarding_smoke.cjs runtime/ui-test-fixtures.json
+node tools/ui_commands_smoke.cjs runtime/ui-test-fixtures.json
 ```
 
 UI text uses `uiT`, `uiH` and `uiText`. Translate static labels and owned backend messages in app/locales/ui.en.json; do not translate device names, rooms, transcripts, custom context or entity IDs. `uiH` translates a static HTML skeleton before interpolating escaped data. Regenerate the bundle after catalog changes. Keep recognition/response language separate from the UI locale.

@@ -49,6 +49,24 @@ class MultiSpeakerTests(unittest.TestCase):
   self.assertEqual(settings(self.root,key)['speech']['speech_end_silence'],1.0)
   self.assertEqual(settings(self.root,key)['agent']['reasoning_effort'],'high')
   self.assertEqual(settings(self.root,key)['agent']['reply_style'],'normal')
+ def test_voice_commands_use_the_same_defaults_and_per_speaker_overrides(self):
+  from mini_timers import parse
+  key,other=(p['key'] for p in self.devices)
+  shared={'pl':{'phrases':{'timer_list':['domowe odliczanie']}}}
+  save(self.root,'all',{'speech':{'voice_command_profiles':shared}})
+  own={'pl':{'phrases':{'timer_list':['moje odliczanie']}}}
+  before=settings(self.root,key)['revision']
+  saved=save(self.root,key,{'speech':{'voice_command_profiles':own},'expected_revision':before})
+  self.assertEqual(parse('moje odliczanie',config_root(self.root,key)),('list',{}))
+  self.assertIsNone(parse('moje odliczanie',config_root(self.root,other)))
+  self.assertEqual(parse('domowe odliczanie',config_root(self.root,other)),('list',{}))
+  self.assertEqual(settings(self.root,key)['voice_commands']['custom']['timer_list'],['moje odliczanie'])
+  with self.assertRaises(ValueError):save(self.root,key,{'speech':{'voice_command_profiles':{}},'expected_revision':before})
+ def test_invalid_voice_command_does_not_partially_replace_saved_settings(self):
+  key=self.devices[0]['key'];before=settings(self.root,key)
+  bad={'pl':{'phrases':{'ha_sync':['wycisz timer']}}}
+  with self.assertRaises(ValueError):save(self.root,key,{'speech':{'voice_command_profiles':bad},'expected_revision':before['revision']})
+  self.assertEqual(settings(self.root,key)['revision'],before['revision'])
  def test_ha_sources_and_live_files_do_not_cross(self):
   for key,expected in [('primary','a'*32),(self.devices[0]['key'],'b'*32),(self.devices[1]['key'],'c'*32)]:
    app=config_root(self.root,key)

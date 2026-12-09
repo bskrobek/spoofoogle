@@ -1,4 +1,4 @@
-﻿"""Conservative countdown grammar for the supported speech languages.
+"""Conservative countdown grammar for the supported speech languages.
 
 Only explicit set/cancel/list commands match. Negated and descriptive requests
 never create or cancel timers. Names are returned as data, not instructions.
@@ -51,10 +51,10 @@ PATTERNS=(
 )
 
 
-def parse(text):
+def parse(text,language=None,duration_parser=None):
  text=normalize(text)
  # Keep generic "stop" in the owner's due-only native path.
- for create,cancel,all_commands,list_commands in PATTERNS:
+ for create,cancel,all_commands,list_commands in (PATTERNS[:1] if language=='en' else PATTERNS):
   if text in all_commands:return 'cancel_all',{}
   if text in list_commands:return 'list',{}
   match=re.fullmatch(create,text)
@@ -62,7 +62,7 @@ def parse(text):
    tail=match[1] or '';name=''
    for marker in (' named ',' called ',' namens ',' appele ',' llamado ',' chiamato ',' genaamd '):
     if marker in tail:tail,name=tail.split(marker,1);break
-   seconds=duration(tail)
+   seconds=(duration_parser or duration)(tail)
    return ('create',{'seconds':seconds,'name':name}) if seconds and len(name)<=60 else ('invalid',{})
   match=re.fullmatch(cancel,text)
   if match:
