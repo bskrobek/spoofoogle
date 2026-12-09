@@ -3,6 +3,14 @@ import hashlib,ipaddress,json,os,re,socket,subprocess,threading,time,uuid
 from pathlib import Path
 from panel_data import atomic_json,read_json
 _LOCK=threading.Lock()
+class DeviceConnectionError(ValueError):pass
+class DeviceIdentityChanged(ValueError):pass
+class DeviceDiscoveryRequired(ValueError):pass
+
+def discovery_identity_conflict(profile,root,now=None):
+ now=time.time() if now is None else now;scan=read_json(Path(root)/'panel_devices.json',{})
+ if not 0<=now-scan.get('scanned_at',0)<=300:return False
+ return any(d.get('ip')==profile.get('ip') and d.get('id')!=profile.get('id') for d in scan.get('devices',[]))
 SAFE_REPORT=('generation','transport_profile','mode','state','started','finished','tls_accepted','s3_tls_accepted','tls_rejected','audio_requests','response_submitted','last_host','error_type','connectivity_errors','connectivity_last_error','ipv6_blocked')
 
 def key_for(device_id):
@@ -19,9 +27,12 @@ def target(device_id,root,now=None,allow_saved=False):
  if len(items)==1:item=items[0]
  elif allow_saved:
   saved=read_json(profile_path(root,key_for(device_id)),{})
-  if saved.get('id')!=device_id or not saved.get('mac'):raise ValueError('Najpierw wykryj głośnik w sieci.')
+  from speaker_retirement import retired
+  if retired(root,key_for(device_id)):raise ValueError('Ten profil został usunięty. Wykryj urządzenie ponownie, aby dodać je od nowa.')
+  if saved.get('id')!=device_id or not saved.get('mac'):raise DeviceDiscoveryRequired('Najpierw wykryj głośnik w sieci.')
+  if discovery_identity_conflict(saved,root,now):raise DeviceIdentityChanged('Pod tym adresem wykryto inną tożsamość głośnika. Po resecie wybierz nowy wpis z aktualnego skanowania.')
   item={**saved,'port':8009}
- else:raise ValueError('Najpierw odśwież wykrywanie głośników.')
+ else:raise DeviceDiscoveryRequired('Najpierw odśwież wykrywanie głośników.')
  from network_environment import load,valid_device
  valid_device(item['ip'],load(root))
  if item.get('model') not in ('Google Nest Mini','Google Home Mini') or item.get('port')!=8009:raise ValueError('Profil obsługuje Google Home Mini Gen1 i Nest Mini Gen2.')
@@ -39,6 +50,8 @@ def profiles(root):
  result={}
  for path in storage(root,'device_profiles').glob('*.json'):
   if not re.fullmatch('[a-f0-9]{16}',path.stem):continue
+  from speaker_retirement import retired
+  if retired(root,path.stem):continue
   profile=read_json(path,{})
   if not profile.get('id'):continue
   report=read_json(storage(root,'device_tests')/(path.stem+'.json'),{})
@@ -51,13 +64,16 @@ def preflight(device_id,root):
   item=target(device_id,root,allow_saved=True);key=key_for(device_id)
   old=read_json(profile_path(root,key),{})
   if old.get('state') in ('queued','testing','starting','active','stopping','restarting'):raise ValueError('Najpierw zakończ poprzedni test.')
-  with socket.create_connection((item['ip'],8009),timeout=2):pass
+  try:
+   with socket.create_connection((item['ip'],8009),timeout=2):pass
+  except OSError:raise DeviceConnectionError('Głośnik nie odpowiada w LAN. Sprawdź zasilanie, konfigurację Google Home i aktualny adres IP, a następnie ponów skanowanie.') from None
   mac=neighbor(item['ip'],root=root)
   network=read_json(Path(root)/'linux_network.json',{})
   if mac in {network.get('mini_mac'),network.get('router_mac')}:raise ValueError('Konflikt adresu MAC.')
   if old.get('mac') and old['mac']!=mac:raise ValueError('UUID głośnika wskazuje inny MAC. Profil nie został zmieniony.')
   if old.get('model') and old['model']!=item['model']:raise ValueError('Model zapisanego urządzenia zmienił się.')
   profile={**item,'key':key,'mac':mac,'checked_at':time.time(),'state':'checked','profile':'native-s3','transport_verified':False}
+  if old.get('standalone') is True:profile['standalone']=True
   try:
    from device_agent_environment import binding_for
    binding=binding_for(profile,root);profile.update(room=binding['room'],agent_available=True)
@@ -65,6 +81,8 @@ def preflight(device_id,root):
   if 'desired_mode' in old:profile['desired_mode']=old['desired_mode']
   from device_resources import allocate
   profile.update(allocate(profile,root))
+  from speaker_retirement import marker
+  marker(root,key).unlink(missing_ok=True)
   atomic_json(profile_path(root,key),profile)
   return profile
 
@@ -81,6 +99,8 @@ def transport_verified(profile,root):
 
 def request(action,device_id,root):
  if action not in ('start_test','start_setup','start_agent','stop_test','restart_agent','promote_setup'):raise ValueError('Nieznana akcja głośnika.')
+ from provisioning_control import paused
+ if action!='stop_test' and paused(root):raise ValueError('Obsługa jest wstrzymana na czas konfiguracji Google Home.')
  if not manager_ready(root):raise ValueError('Najpierw zainstaluj usługę urządzeń na Ubuntu: sudo bash linux/install_device_manager.sh')
  with _LOCK:
   key=key_for(device_id);path=profile_path(root,key);profile=read_json(path,{})

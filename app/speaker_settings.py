@@ -75,14 +75,22 @@ def _materialize(root,key,profile=None):
    from speaker_registry import resolve
    item=resolve(key,root);profile={'id':item['discovery_id'],'ip':item['ip'],'name':item['name'],'room':item['room']}
   binding=read_json(Path(root)/'device_agent_bindings.json',{}).get(profile['id'],{})
+  if profile.get('standalone') is True:binding={}
   device={'name':profile['name'],'room':binding.get('room',profile.get('room','')),'ip_address':profile['ip']}
   for field in ('cast_entity_id','music_assistant_entity_id','music_assistant_config_entry_id'):
    if binding.get(field):device[field]=binding[field]
   policy={k:v for k,v in read_json(base/'ha_local_assist.json',{}).items() if k!='device_id'}
   if binding.get('ha_device_id'):policy['device_id']=binding['ha_device_id']
+ if key!='primary':
+  from local_rooms import room_for
+  local=room_for(profile['id'],root)
+  if local:
+   device['ha_room']=binding.get('room','');device['ha_area_id']=binding.get('ha_area_id');device['room']=local['name']
+ device['standalone']=key!='primary' and profile.get('standalone') is True
  device['name']=override.get('name',device.get('name','Mini'))
  if 'local_first' in override:policy['enabled']=override['local_first']
  else:policy['enabled']=read_json(base/'ha_local_assist.json',{}).get('enabled',True)
+ if key!='primary' and profile.get('standalone') is True:policy.update(enabled=False,device_id=None)
  _write(app/'voice_device.json',device);_write(app/'ha_local_assist.json',policy)
  workspace=app/'voice_agent';workspace.mkdir(exist_ok=True)
  if (root/'voice_agent/AGENTS.md').exists():link_atomic(root/'voice_agent/AGENTS.md',workspace/'AGENTS.md')
@@ -184,7 +192,10 @@ def save(root,key,data):
    keys={'primary'}|{p.stem for p in (Path(root).parent/'runtime/speaker_preferences').glob('*.json')}
    from device_onboarding import profiles
    keys|={p['key'] for p in profiles(root).values()}
-   for item in keys:_materialize(Path(root),item)
+   for item in keys:
+    from speaker_retirement import retired
+    if item!='primary' and retired(root,item):continue
+    _materialize(Path(root),item)
   else:
    override=read_json(_preferences(root,key),{})
    if data.get('inherit'):override={k:v for k,v in override.items() if k=='name'}

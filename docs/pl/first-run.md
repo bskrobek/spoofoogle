@@ -1,0 +1,74 @@
+# Kreator pierwszej konfiguracji
+
+Kreator otwiera się po pierwszym zalogowaniu do panelu i wraca do zapisanego etapu, dopóki jawnie go nie zakończysz. Same istniejące profile głośników nie oznaczają ukończenia. Wrócisz do niego przez **Konfiguracja instalacji** w menu. Postęp jest zapisywany na serwerze, więc odświeżenie przeglądarki nie rozpoczyna konfiguracji od nowa.
+
+## 1. Sparuj głośniki w Google Home
+
+Dodaj każdy Google Home Mini (Gen1) lub Nest Mini (Gen2) w **aplikacji Google Home**, połącz z Wi-Fi i sprawdź, czy działają jego elementy sterowania. Telefon, głośnik i serwer Spoofoogle muszą móc komunikować się w LAN. Podczas parowania w Google Home zapewnij głośnikowi Internet.
+
+Jeśli Spoofoogle już obsługuje urządzenia, kliknij **Wstrzymaj obsługę na czas Google Home**. Przed parowaniem lub resetem poczekaj na potwierdzenie zatrzymania przechwytywania. Dotyczy to tylko tego serwera; inne uruchomione instalacje sprawdź osobno. Kreator nie zmienia reguł routera. Przejście dalej zwalnia wstrzymanie i może wznowić wcześniej skonfigurowane głośniki.
+
+## 2. Połącz AI
+
+Wybierz domyślny **Codex CLI** i zaloguj się na własne konto ChatGPT albo świadomie wybierz **OpenAI API**, zapisz klucz/model i sprawdź dostęp. Adapter API ma testy automatyczne; pełna obsługa głosowa fizycznego głośnika pozostaje niepotwierdzona. Home Assistant jest opcjonalny dla obu backendów.
+
+## 3. Wykryj głośniki
+
+Kreator automatycznie uruchamia lokalny skan mDNS Google Cast. Wybierz urządzenia do przygotowania. Nazwy pochodzą z Cast, ale nie są identyfikatorami. Sprawdzenie połączenia korzysta z UUID, adresu LAN i MAC urządzenia.
+
+Wynik skanu jest uznawany za świeży przez pięć minut. Jeśli po konfiguracji jednego urządzenia kolejny nieprzygotowany głośnik wymaga nowego wykrycia, przygotowanie automatycznie ponawia skan. Gdy nadal go nie ma, sprawdź zasilanie, Google Home i LAN, ponów skan i wybierz aktualny wpis. Po resecie fabrycznym nie wybieraj starej tożsamości.
+
+## 4. Wybierz HA i pokoje
+
+Do rozmów i natywnych timerów wybierz **Pomiń HA na razie**. Możesz utworzyć lokalne pokoje i nazwy wyświetlane bez Home Assistant. Taka nazwa nie zmienia nazwy głośnika w Google Home ani jego tożsamości w HA.
+
+Możesz też skonfigurować i sprawdzić wspólne połączenie HA MCP, a następnie zmapować lokalne pokoje z obszarami HA i przypisać głośniki. Zobacz [Połączenie z Home Assistant](#połączenie-z-home-assistant). Późniejsze dodanie HA nie wymaga reinstalacji Spoofoogle.
+
+## 5. Przygotuj i sprawdź każdy głośnik
+
+Przygotowuj wybrane urządzenia kolejno:
+
+1. Kliknij **Przygotuj głośnik**. Pliki TLS zostaną sprawdzone lub przygotowane automatycznie. Zgoda na jednorazowe pobranie danych jest domyślnie zaznaczona; można ją odznaczyć. Brakujące dane urządzenia nadal wymagają ich pobrania.
+2. Gdy pojawi się **Rozpocznij pobranie i restart urządzenia**, kliknij przycisk **przed** odłączeniem zasilania. Poczekaj na instrukcję potwierdzającą otwarcie okna pobierania.
+3. Odłącz wskazany głośnik na **10 sekund** i podłącz ponownie. Okno pobierania trwa **do 5 minut**; zamyka się wcześniej po zapisaniu wymaganych danych.
+4. **W aplikacji Google Home otwórz dokładnie ten głośnik i zmień jego głośność.** Następnie powiedz **„Hey Google”** i zadaj krótkie pytanie, gdy licznik nadal odlicza. W zaobserwowanej konfiguracji Gen1 OAuth dotarło po użyciu regulacji głośności; to przydatny krok konfiguracji, a nie gwarancja dla każdego firmware.
+5. Wykonuj bieżącą instrukcję. Po wysłaniu odpowiedzi kliknij **Słyszałem odpowiedź bez błędu** tylko wtedy, gdy rzeczywiście była słyszalna i poprawna. W przeciwnym razie wybierz wynik negatywny i sprawdź problem przed kontynuacją.
+
+Karta pokazuje jeden status przygotowania i bieżącą instrukcję. **Szczegóły i diagnostyka** zawierają dane TLS, własne pliki bootstrap/OAuth urządzenia, publiczną konfigurację oraz problemy transportu. Uruchomiony proces, gotowe pliki czy HTTP 200 nie potwierdzają słyszalnej odpowiedzi.
+
+Jeśli okno OAuth zakończy się bez żądania, ponów przygotowanie tego głośnika, uruchom pobieranie i wykonaj restart oraz zmianę głośności w Google Home. Pytanie zadane po zakończeniu licznika nie otwiera ponownie okna. W tym kroku wystarczy restart zasilania; reset fabryczny nie jest potrzebny.
+
+## 6. Zakończ lub konfiguruj później
+
+Zakończenie jest dostępne po potwierdzonym teście każdego wybranego głośnika. Poza kreatorem korzystaj z tych samych ustawień:
+
+| Ustawienie | Miejsce w panelu |
+| --- | --- |
+| Backend AI i wspólne połączenie HA MCP | **AI** |
+| Przygotowanie, test, włączenie/wyłączenie i usunięcie profilu | **Głośniki** |
+| Lokalne pokoje, nazwy głośników i jawne mapowania HA | **Mowa i pokoje** |
+| Sieć, preferencja lokalnego HA, zapis i retencja transkrypcji | **Ustawienia** |
+| Błędy transportu i szczegółowe zdarzenia | **Diagnostyka** |
+
+Kreator i te zakładki zapisują tę samą konfigurację. Przed zmianą trybu HA lub przypisania pokoju HA wyłącz obsługę danego głośnika. Zmiana lokalnej etykiety nie zastępuje identyfikatorów urządzeń.
+
+## Połączenie z Home Assistant
+
+1. Dodaj w HA integrację [Google Cast](https://www.home-assistant.io/integrations/cast/), sprawdź wykrycie głośników i przypisz ich urządzenia do pomieszczeń. Integracja jest potrzebna do powiązania urządzeń i pokoi HA, a nie do samych rozmów bez HA.
+2. Dla natywnej obsługi lokalnych poleceń HA [udostępnij wybrane encje Assistowi](https://www.home-assistant.io/voice_control/voice_remote_expose_devices/). Ten tor korzysta z wbudowanego agenta rozmowy Assist przez to samo MCP. Spoofoogle zapewnia Whisper i Piper; nie wymaga drugiego toru rozpoznawania i syntezy w HA. Udostępnienie encji Assistowi nie jest ograniczeniem dostępu wszystkich narzędzi MCP.
+3. Zainstaluj i uruchom zgodny [Home Assistant MCP Server](https://github.com/homeassistant-ai/ha-mcp/blob/master/homeassistant-addon/DOCS.md#installation) albo wykorzystaj już działający serwer. Musi mieć narzędzia `ha_*` wymienione w [README](../../README.pl.md#wymagania); wbudowana integracja MCP w HA nie jest zamiennikiem.
+4. We wspólnym formularzu wklej **pełny MCP Server URL** z logów dodatku/aplikacji, również ze ścieżką `/private_…`, jeśli występuje. Nie wpisuj adresu panelu HA ani samego hosta z portem. Standardowy dodatek/aplikacja ha-mcp używa tajnej ścieżki URL; dla tego wariantu pozostaw token Bearer pusty. Inny serwer HTTP może wymagać tokenu. Pełny tajny URL traktuj jak dane logowania.
+5. Zapisz, sprawdź połączenie i odśwież pokoje. Ten sam zapis jest używany przez lokalnego klienta i Codex CLI użytkownika usługi. Pozostaw **Preferuj lokalne Home Assistant** w Ustawieniach włączone, aby obsługiwane polecenia domowe najpierw trafiały do lokalnego HA.
+6. Jeśli głośnik był przygotowany bez HA, wyłącz jego obsługę, przypisz właściwy pokój HA bezpośrednio lub przez jawnie zmapowany pokój lokalny i uruchom ponownie. Zapis pokoju HA przełącza go na tryb HA.
+
+Lokalne pokoje mają własne stałe ID, a pomieszczenia i urządzenia HA zachowują swoje ID. Samo zmapowanie pokoju nie zmienia jego nazwy w HA ani nie przenosi automatycznie wszystkich głośników. Zastosuj przypisanie dla każdego wybranego urządzenia i sprawdź wynik zapisu.
+
+## Ponowne uruchomienie kreatora
+
+**Uruchom kreator ponownie** jest dostępne podczas konfiguracji i po jej zakończeniu. Czyści roboczy wybór głośników, decyzję o HA i potwierdzenie Google Home; wymaga też nowych potwierdzeń głosowych. Zapisane dane AI/MCP, pokoje oraz własne dane OAuth urządzeń pozostają zachowane. Nowe zapisane wybory zastępują odpowiednie ustawienia; samo otwarcie lub restart kreatora nie kasuje instalacji ani nie resetuje sprzętu.
+
+## Reset fabryczny i stare profile
+
+Reset fabryczny może zmienić UUID Cast mimo tego samego IP i MAC. Ponów skan i wybierz nowy wpis. Prywatne dane OAuth nie są kopiowane między tożsamościami.
+
+Na nieaktywnym profilu wybierz **Usuń profil ze Spoofoogle** i potwierdź dokładną nazwę/adres. Operacja dotyczy tylko tej tożsamości i zachowuje prywatne archiwum w `runtime/retired_speakers/`; nie resetuje sprzętu ani nie usuwa urządzeń w Google Home/HA. Inny aktywny profil pod tym samym IP/MAC pozostaje zachowany. Danych runtime nie publikuj.

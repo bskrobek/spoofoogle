@@ -32,6 +32,17 @@ class AIEndpointTests(unittest.TestCase):
   self.assertEqual(status,200);self.assertTrue(body['ai_backend']['api_key_configured']);self.assertNotIn(key,json.dumps(body))
   status,_,body=self.request('GET','/api/ai',headers=headers)
   self.assertEqual(status,200);self.assertNotIn(key,json.dumps(body))
+ def test_shared_mcp_endpoints_require_login_and_csrf(self):
+  self.assertEqual(self.request('POST','/api/mcp',{}, {'X-Mini-Panel':'1'})[0],401)
+  self.assertEqual(self.request('POST','/api/mcp/check',{}, {'X-Mini-Panel':'1'})[0],401)
+  headers=self.login();headers.pop('X-Mini-Panel')
+  self.assertEqual(self.request('POST','/api/mcp',{},headers)[0],403)
+ def test_shared_mcp_check_cannot_receive_an_actuator_payload(self):
+  headers=self.login()
+  self.assertEqual(self.request('POST','/api/mcp/check',{'action':'turn_on'},headers)[0],400)
+  with patch('mcp_settings.check',return_value={'ok':True,'message':'synthetic'}) as check:
+   self.assertEqual(self.request('POST','/api/mcp/check',{},headers)[0],200)
+   check.assert_called_once_with(self.root)
  def test_check_is_read_only_and_rejects_payload(self):
   headers=self.login()
   self.assertEqual(self.request('POST','/api/ai/check',{'question':'unexpected'},headers)[0],400)

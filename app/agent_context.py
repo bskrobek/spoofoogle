@@ -18,7 +18,7 @@ def load(root):
  return value
 
 
-DEVICE_FIELDS=('name','room','ip_address','cast_entity_id','music_assistant_entity_id','music_assistant_config_entry_id')
+DEVICE_FIELDS=('standalone','ha_room','ha_area_id','name','room','ip_address','cast_entity_id','music_assistant_entity_id','music_assistant_config_entry_id')
 def device(root):
  path=Path(root)/'voice_device.json'
  value=json.loads(path.read_text(encoding='utf-8-sig')) if path.exists() else {}

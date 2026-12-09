@@ -1,6 +1,6 @@
-﻿# Spoofoogle
+# Spoofoogle
 
-[English](README.md) · [Instalacja](docs/pl/installation.md) · [Konfiguracja](docs/pl/configuration.md) · [Rozwiązywanie problemów](docs/pl/troubleshooting.md)
+[English](README.md) · [Kreator konfiguracji](docs/pl/first-run.md) · [Instalacja](docs/pl/installation.md) · [Konfiguracja](docs/pl/configuration.md) · [Rozwiązywanie problemów](docs/pl/troubleshooting.md)
 
 > **Projekt w aktywnym rozwoju · eksperymentalna wersja alfa.** Funkcje, instalacja i konfiguracja mogą się zmieniać. Mogą występować błędy i niedopracowane ścieżki obsługi; zgodność z każdym głośnikiem i wersją firmware nie jest gwarantowana. Sprawdź działanie u siebie przed codziennym użytkowaniem. Zgłoszenia błędów i pomoc w rozwoju są mile widziane.
 
@@ -18,7 +18,7 @@ Jeśli Spoofoogle Ci się przydaje, możesz wesprzeć jego rozwój:
 
 [![Panel Spoofoogle: przegląd, głośniki i ustawienia mowy](docs/assets/ui-collage-pl.png)](docs/assets/ui-overview-pl.png)
 
-Rzeczywisty panel z **syntetycznymi danymi demonstracyjnymi**. Nazwy urządzeń, aktywność i czasy są przykładami, a nie benchmarkiem ani potwierdzeniem zgodności sprzętu. Osobne widoki: [Przegląd](docs/assets/ui-overview-pl.png) · [Głośniki](docs/assets/ui-speakers-pl.png) · [Mowa i pokoje](docs/assets/ui-speech-pl.png).
+Rzeczywisty panel z **syntetycznymi danymi demonstracyjnymi**. Zrzuty są ilustracją; karty konfiguracji mogą się różnić w miarę rozwoju aplikacji. Nazwy urządzeń, aktywność i czasy są przykładami, a nie benchmarkiem ani potwierdzeniem zgodności sprzętu. Osobne widoki: [Przegląd](docs/assets/ui-overview-pl.png) · [Głośniki](docs/assets/ui-speakers-pl.png) · [Mowa i pokoje](docs/assets/ui-speech-pl.png).
 
 ## Jak to działa
 
@@ -34,7 +34,7 @@ Przerywana ramka obejmuje Twój serwer Linux i sieć lokalną; AI w chmurze znaj
 - Po konfiguracji w Google Home oraz udanym przygotowaniu i teście głosowym w Spoofoogle możesz zablokować **dostęp głośnika do Internetu** na routerze. Pozostaw komunikację lokalną z serwerem Spoofoogle i Home Assistant, również wykrywanie urządzeń. Serwer Linux nadal potrzebuje Internetu do AI w chmurze i pobierania plików. Przy ponownym przygotowaniu reguły routera muszą umożliwić prowadzony przez kreator, tymczasowy etap pobrania konfiguracji.
 - Stale włączony host Linux: Ubuntu 24.04+ lub Debian 13, Python 3.12+, systemd i prywatna sieć IPv4 LAN.
 - Serwer i głośniki w tej samej sieci lokalnej, działające mDNS i bezpośrednia komunikacja. Sieć gościnna, izolacja klientów i routowane VLAN-y wymagają dodatkowej konfiguracji.
-- Home Assistant z głośnikami wykrytymi przez Google Cast i przypisanymi pokojami oraz zgodny serwer HA MCP udostępniający `ha_search`, `ha_get_state`, `ha_call_service`, `ha_get_device`, `ha_list_floors_areas`, `ha_set_device`, `ha_set_area_or_floor` i `ha_get_skill_guide`. Sama wbudowana integracja MCP w HA nie zapewnia tego samego zestawu narzędzi.
+- Opcjonalnie, do sterowania domem przez HA i powiązania pokoi HA: Home Assistant z głośnikami wykrytymi przez Google Cast i przypisanymi pokojami oraz zgodny serwer HA MCP udostępniający `ha_search`, `ha_get_state`, `ha_call_service`, `ha_get_device`, `ha_list_floors_areas`, `ha_set_device`, `ha_set_area_or_floor` i `ha_get_skill_guide`. Sama wbudowana integracja MCP w HA nie zapewnia tego samego zestawu narzędzi.
 - Codex CLI z własnym obsługiwanym logowaniem ChatGPT (domyślny backend; instalowany automatycznie, jeśli go brakuje). OpenAI API jest opcją eksperymentalną z osobnym rozliczeniem.
 - Internet do instalacji zależności, pobrania modeli, AI i jednorazowego pobrania własnej konfiguracji głośnika po wyraźnym uruchomieniu tego etapu. Whisper i Piper działają lokalnie. Cały asystent nie jest w pełni offline.
 
@@ -52,13 +52,22 @@ bash install.sh --speech-language pl
 
 Katalog musi należeć do tego użytkownika. Możesz też pobrać i rozpakować archiwum źródeł, wejść do jego katalogu i uruchomić `bash install.sh --speech-language pl`.
 
-Wybierz język odpowiedzi i model Whispera, ustaw hasło panelu i otwórz `http://IP_SERWERA_LAN:8088`. Wybierz **PL** albo **EN** na ekranie logowania. Skonfiguruj AI i HA, wykryj głośniki, przypisz pokoje i przejdź przygotowanie oraz test głosowy. Paczka nie zawiera prywatnej konfiguracji, danych logowania ani wag modeli.
+Wybierz język odpowiedzi i model Whispera, ustaw hasło panelu i otwórz `http://IP_SERWERA_LAN:8088`. Wybierz **PL** albo **EN** na ekranie logowania. Automatycznie otworzy się [kreator pierwszej konfiguracji](docs/pl/first-run.md):
+
+1. Potwierdź sparowanie w Google Home; w razie potrzeby wstrzymaj lokalne przechwytywanie.
+2. Połącz AI, następnie przeskanuj sieć i wybierz głośniki.
+3. Połącz HA albo pomiń ten krok; lokalne pokoje działają bez HA.
+4. Przygotuj każdy głośnik, wykonaj restart i pobieranie według instrukcji, a potem potwierdź słyszalną odpowiedź.
+
+Okno pobierania danych urządzenia trwa **do 5 minut**. **Po restarcie otwórz ten głośnik w aplikacji Google Home i zmień jego głośność**, następnie powiedz „Hey Google” i zadaj pytanie podczas odliczania. Zgoda na jednorazowe pobranie jest domyślnie zaznaczona i można ją odznaczyć. TLS przygotowuje się automatycznie.
+
+Kreator można uruchomić ponownie, a te same ustawienia zmieniać również w zwykłych zakładkach panelu. Paczka nie zawiera prywatnej konfiguracji, danych logowania ani wag modeli.
 
 [Szczegółowa instalacja, tryb bezobsługowy i usuwanie](docs/pl/installation.md).
 
 ## Backend AI i zakres testów
 
-**Domyślnym backendem jest Codex CLI**, oparty na działającej instalacji głośników. Instalator zachowuje obecny CLI lub pobiera przypiętą oficjalną paczkę i sprawdza jej SHA-256. Użytkownik loguje się na własne konto ChatGPT w panelu i konfiguruje zgodne połączenie Home Assistant MCP. Paczka nie zawiera danych logowania.
+**Domyślnym backendem jest Codex CLI**, oparty na działającej instalacji głośników. Instalator zachowuje obecny CLI lub pobiera przypiętą oficjalną paczkę i sprawdza jej SHA-256. Użytkownik loguje się na własne konto ChatGPT w panelu. Zgodne połączenie HA MCP dodaje, jeśli chce sterować Home Assistant; rozmowy i natywne timery mogą działać bez HA. Paczka nie zawiera danych logowania.
 
 **OpenAI API jest opcją eksperymentalną, włączaną świadomie.** Adapter ma testy automatyczne, ale pełna obsługa głosowa z fizycznym głośnikiem nie została jeszcze potwierdzona. Można je wybrać przez `--ai-backend openai` lub w panelu, a następnie przetestować swoją konfigurację. To osobna kwestia od zgodności oczyszczonego publicznego szablonu protokołu z firmware.
 
@@ -70,10 +79,14 @@ Dostępność języka nie oznacza testów sprzętowych wszystkich poleceń w ka�
 
 ## Bezpieczeństwo i prywatność
 
+Po świeżej instalacji transkrypcje w panelu są włączone z **retencją 24 godzin**; zapis wyłączysz lub zmienisz retencję w **Ustawieniach**. Nagrania dźwięku są domyślnie wyłączone. Ponowna instalacja na istniejącym katalogu zachowuje wybory prywatności.
+
 Korzystaj wyłącznie z własnych lub administrowanych urządzeń i sieci. Transport ma ograniczone uprawnienia sieciowe, a procesy nie działają jako root. Nie wystawiaj portu 8088 do Internetu. OAuth urządzeń oraz klucze AI/MCP pozostają w lokalnych ignorowanych plikach. Nigdy nie publikuj katalogu działającej instalacji. Zobacz [SECURITY.md](SECURITY.md) i [prywatność](docs/pl/privacy.md).
 
 Kod projektu: [MIT](LICENSE). Zależności i modele mają osobne licencje: [informacje o komponentach](THIRD_PARTY_NOTICES.md). Projekt nie jest powiązany z Google.
 
 Testy i przygotowanie czystej paczki opisuje [dokumentacja dla współtwórców](docs/pl/development.md).
 
-Publiczny szablon protokołu ma usunięty historyczny kontekst sesji/logowania i syntetyczne identyfikatory. Struktura jest sprawdzana testami, ale ten oczyszczony wariant nadal wymaga nowego testu na fizycznym głośniku.
+Publiczny szablon protokołu ma usunięty historyczny kontekst sesji/logowania i syntetyczne identyfikatory. Na świeżej instalacji sprawdzono przygotowanie przez kreator i natywne odpowiedzi głosowe Gen1 i Gen2 z Codex CLI. To dowód działania w sprawdzonym zakresie, a nie gwarancja dla innych firmware, sieci czy backendu OpenAI API. Wykonaj test każdego własnego urządzenia.
+
+Zacznij od instrukcji [Kreator pierwszej konfiguracji](docs/pl/first-run.md).

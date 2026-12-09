@@ -1,25 +1,42 @@
-﻿# Rozwiązywanie problemów
+# Rozwiązywanie problemów
 
-| Objaw | Co sprawdzić |
+Prawidłową kolejność opisuje [kreator pierwszej konfiguracji](first-run.md). **Szczegóły i diagnostyka** na karcie głośnika zawierają dane techniczne; wykonuj jedną bieżącą instrukcję wyświetlaną nad nimi.
+
+| Objaw | Sprawdzenie lub dalsze działanie |
 | --- | --- |
-| Nie wykrywa głośników | Wspólna sieć L2, mDNS/UDP 5353, izolacja klientów/gości, interfejs i wykrywanie Cast w HA. Nie wybieraj urządzenia wyłącznie po nazwie. |
-| Proces działa, ale głośnik nie jest gotowy | Otwórz konfigurację urządzenia i zadaj prawdziwe pytanie głosowe. Sam proces nie potwierdza działającego S3. |
-| Google mówi o braku Internetu | Sprawdź przygotowanie/bootstrap konkretnego urządzenia i bieżący transport. W razie potrzeby powtórz etap przygotowania. Nie odblokowuj całego WAN jako obejścia. |
-| S3 odrzuca CA | Firmware może odrzucać łańcuch zgodności. Sprawdź zegar, audyt plików i test urządzenia. Poprawne pliki nie zmieniają zaufania firmware. |
-| Pomocnicze play/www Google API odrzuca TLS, ale głos działa | Sprawdź diagnostykę. To nie potwierdza awarii głównego toru głosowego. Nie wymieniaj z tego powodu działających certyfikatów S3. |
-| Model się nie pobiera | Miejsce na dysku, DNS/HTTPS do Hugging Face i wybrany model/głos. Przed aktywacją modele są sprawdzane. Zatrzymaj pobieranie przed przeniesieniem niekompletnego modelu i ponów. |
-| Brak modelu Whisper | Pobierz go w Mowie i pokojach przed zapisem wyboru. Czysta paczka celowo nie zawiera wag. |
-| Zły język odpowiedzi | Wybierz język odpowiedzi i pasujący głos. Rozpoznawanie i panel mają osobne ustawienia. Sprawdź nadpisania głośnika, kontekst i komendy kończące. |
-| HA nie wykonuje poleceń | Adres MCP, token i zgodny zestaw narzędzi. Nie powtarzaj automatycznie czynności po timeout — mogła już zostać wykonana. |
-| Odpowiadają dwa głośniki lub zły pokój | Testuj pojedyncze wypowiedzi i porównaj oczyszczone znaczniki czasu arbitrażu oraz tożsamości. Wpływ mają wzmocnienie i akustyka. Stały priorytet pokoju nie rozwiązuje tego ogólnie. |
-| Wyłączenie timera niepotwierdzone | Mów przy głośniku z timerem. Wyłączenie wymaga jego aktywnej sesji głosowej. Zdalna obsługa innego głośnika nie jest dostępna. |
+| Brak głośników w skanie | Ta sama podsieć L2, mDNS/UDP 5353, brak izolacji klientów, właściwy interfejs serwera oraz sparowanie i działające sterowanie w Google Home. Samo wykrywanie nie wymaga HA. |
+| Parowanie w Google Home nie działa przy uruchomionym Spoofoogle | Wstrzymaj obsługę przyciskiem kreatora i poczekaj na zatrzymanie przechwytywania. Przed parowaniem sprawdź inne serwery Spoofoogle i ograniczenia Internetu na routerze. |
+| Drugi głośnik nie przygotowuje się po skonfigurowaniu pierwszego | Pierwotny skan może mieć ponad pięć minut. Przygotowanie próbuje ponownie wykryć nieprzygotowane urządzenie; jeśli nadal się nie uda, ponów skan i wybierz aktualną tożsamość. Nie trzeba restartować całego kreatora. |
+| Po restarcie nie dociera OAuth | Uruchom pobieranie przed restartem. Po uruchomieniu **otwórz dokładnie ten głośnik w aplikacji Google Home i zmień jego głośność**, potem zadaj krótkie pytanie podczas pięciominutowego odliczania. Sprawdź też dostępność w LAN i aktualne IP. |
+| Okno OAuth wygasło | Ponów przygotowanie/pobieranie dla tego głośnika. Późniejsze pytanie nie otwiera okna. Wystarczy restart zasilania; nie wykonuj resetu fabrycznego tylko z powodu tego błędu. |
+| TLS jest gotowy, ale brakuje danych urządzenia | To osobne kontrole. Kreator automatycznie przygotowuje wspólny TLS; brakujące własne dane bootstrap/OAuth głośnika wymagają dozwolonego jednorazowego pobrania. |
+| Głośnik odpowiedział, ale przygotowanie nadal czeka | Sprawdź, czy oczekuje na OAuth, czy na Twoje potwierdzenie słyszalnej odpowiedzi. Wysłanie głosu i pobranie OAuth to osobne etapy. Potwierdź wyłącznie odpowiedź rzeczywiście słyszalną i poprawną. |
+| Po restarcie skonfigurowany głośnik czeka na połączenie głosowe | Zapisany test dotyczy wcześniejszego działania. Zadaj nowe pytanie i sprawdź aktualną gotowość transportu; sam działający proces nie potwierdza aktywnego połączenia głosowego. |
+| Google mówi, że nie może połączyć się z Internetem | Sprawdź etap przygotowania/bootstrap oraz bieżące logi transportu. W razie potrzeby powtórz przygotowanie urządzenia. Działanie przez obejście internetowe nie jest dowodem działania lokalnego toru głosowego. |
+| S3 odrzuca CA | Firmware może odrzucać łańcuch zgodności. Sprawdź zegar, audyt łańcucha i test tego urządzenia. Poprawne pliki nie zmieniają magazynu zaufania firmware. |
+| Pomocnicze play/www Google API odrzuca TLS, a głos działa | Sprawdź diagnostykę; taki błąd nie dowodzi uszkodzenia głównego toru głosu. Nie zastępuj działających certyfikatów S3 tylko z tego powodu. |
+| Brak pokoi HA / błąd sprawdzenia MCP | Do rozmów, timerów i lokalnych pokoi można pominąć HA. Dla HA zapisz pełny URL MCP wraz z tajną ścieżką, jeśli występuje, sprawdź wymagane narzędzia i odśwież pokoje. Adres panelu HA nie jest adresem MCP. |
+| Nie można powiązać głośnika z HA | Dodaj Google Cast w HA i sprawdź UUID Cast, urządzenie i przypisany pokój. Przed zmianą trybu HA lub zapisem pokoju HA wyłącz obsługę tego głośnika. Nazwy lokalne nie służą do dopasowywania tożsamości. |
+| Po resecie fabrycznym pozostał stary duplikat | Ponów skan i wybierz nowy UUID. Wyłącz i usuń nieaktywny stary profil w Spoofoogle. Usunięcie nie kasuje urządzenia w Google Home/HA, a OAuth nie jest kopiowane do nowej tożsamości. |
+| Błąd pobierania lub brak modelu | Sprawdź miejsce na dysku i dostęp DNS/HTTPS do Hugging Face. Pobierz model w Mowa i pokoje przed zapisaniem wyboru. Zatrzymaj pobieranie przed przenoszeniem niepełnych plików. Czysta paczka źródeł nie zawiera wag. |
+| Zły język odpowiedzi | Zapisz język odpowiedzi i pasujący głos Pipera; rozpoznawanie i panel mają osobne języki. Sprawdź nadpisania głośnika, własny kontekst i komendy kończące. |
+| Polecenie HA przekracza czas | Sprawdź MCP oraz udostępnienie encji Assistowi dla lokalnego toru. Timeout nie dowodzi, że akcja nie została wykonana; przed ponowieniem sprawdź stan urządzenia. |
+| Odpowiadają dwa głośniki / wygrywa dalszy | Testuj jedną wypowiedź naraz i porównuj oczyszczone czasy arbitrażu oraz tożsamości urządzeń. Wzmocnienie firmware i akustyka wpływają na wynik. Stały priorytet pokoju jedynie przenosi problem. |
+| Wyłączenie timera jest niepotwierdzone | Mów przy głośniku będącym właścicielem timera. Natywne wyłączenie wymaga jego aktywnej sesji głosowej. Zdalne wyłączanie timera innego głośnika nie jest dostępne. |
+| W panelu nie ma transkrypcji | Świeża instalacja zapisuje je na 24 godziny; aktualizacja zachowuje wcześniejsze wybory. Sprawdź zapis, termin i retencję w Ustawieniach. Późniejsze włączenie zapisu nie odzyska tekstu, który wygasł lub nie był zapisany. |
 
-Przydatne polecenia:
+## Czas OAuth i głośność w Google Home
+
+Gen1 może uruchomić się i nawet zestawić tor głosowy, zanim nadejdzie oczekiwane żądanie OAuth. W zaobserwowanej konfiguracji żądanie dotarło po zmianie głośności tego głośnika w Google Home, a pomocnik zapisał odpowiedź HTTP 200. To praktyczny krok konfiguracji, nie dowód, że zmiana głośności zawsze wywołuje OAuth na każdym firmware.
+
+Korzystaj z aktualnego pięciominutowego okna, nie z licznika poprzedniej próby. Pobieranie kończy się wcześniej po zapisaniu wymaganych danych; potem dokończ test głosowy i potwierdzenie słyszalnej odpowiedzi. Jeśli mimo dostępności LAN pobieranie stale się nie udaje, w zgłoszeniu podaj oczyszczony etap przygotowania, generację i czasy. Nie publikuj odpowiedzi OAuth.
+
+## Sprawdzanie usług i zgłoszenia
 
 ```bash
 systemctl status mini-panel mini-device-manager
-journalctl -u mini-device-manager -n 100 --no-pager
+journalctl -u mini-device-manager -u mini-panel -n 100 --no-pager
 .venv/bin/python -m pip check
 ```
 
-Logi mogą zawierać adresy lokalne i tożsamości urządzeń. Oczyść je przed udostępnieniem. Nie dołączaj publicznie runtime/, sekretów, bootstrap/OAuth, nagrań ani zrzutów ruchu. Podaj system/Python, Gen1/Gen2, znaną wersję firmware, kroki i informację, czy faktycznie padła odpowiedź. Testy automatyczne nie potwierdzają zgodności nieprzetestowanego sprzętu/firmware.
+Logi mogą zawierać lokalne adresy i tożsamości urządzeń. Przejrzyj i oczyść je przed udostępnieniem; nie dołączaj runtime/, danych logowania, bootstrap/OAuth, transkrypcji, nagrań ani przechwyconego ruchu do publicznych zgłoszeń. Podaj system/Python, Gen1/Gen2, firmware, jeśli znany, dokładne kroki i informację, czy głośnik naprawdę odpowiedział. Testy automatyczne nie potwierdzają zgodności niesprawdzonego firmware/urządzenia.

@@ -9,7 +9,7 @@
  <g><rect x="220" y="235" width="360" height="86" rx="17" fill="#1c3229" stroke="#638c72" stroke-width="2" /><text x="400" y="270" text-anchor="middle" class="name">Whisper</text><text x="400" y="299" text-anchor="middle" class="detail">Rozpoznawanie mowy · lokalnie</text></g>
  <g><rect x="220" y="380" width="360" height="86" rx="17" fill="#1c3229" stroke="#638c72" stroke-width="2" /><text x="400" y="415" text-anchor="middle" class="name">Obsługa polecenia</text><text x="400" y="444" text-anchor="middle" class="detail">Najpierw obsługiwane akcje lokalne</text></g>
  <g><rect x="36" y="535" width="340" height="86" rx="17" fill="#1c3229" stroke="#638c72" stroke-width="2" /><text x="206" y="570" text-anchor="middle" class="name">Panel WWW · PL / EN</text><text x="206" y="599" text-anchor="middle" class="detail">Konfiguracja i diagnostyka</text></g>
- <g><rect x="36" y="710" width="340" height="86" rx="17" fill="#1c3229" stroke="#638c72" stroke-width="2" /><text x="206" y="745" text-anchor="middle" class="name">Home Assistant / timery</text><text x="206" y="774" text-anchor="middle" class="detail">Obsługa lokalna</text></g>
+ <g><rect x="36" y="710" width="340" height="86" rx="17" fill="#1c3229" stroke="#638c72" stroke-width="2" /><text x="206" y="745" text-anchor="middle" class="name">Home Assistant / timery</text><text x="206" y="774" text-anchor="middle" class="detail">HA opcjonalne · timery lokalne</text></g>
  <g><rect x="426" y="710" width="340" height="86" rx="17" fill="#1c3229" stroke="#638c72" stroke-width="2" /><text x="596" y="745" text-anchor="middle" class="name">Codex CLI</text><text x="596" y="774" text-anchor="middle" class="detail">Asystent · lokalny proces CLI</text></g>
  <g><rect x="220" y="910" width="360" height="86" rx="17" fill="#1c3229" stroke="#638c72" stroke-width="2" /><text x="400" y="945" text-anchor="middle" class="name">Piper</text><text x="400" y="974" text-anchor="middle" class="detail">Synteza mowy · lokalnie</text></g>
  <text x="596" y="1090" text-anchor="middle" class="boundary-label">Poza siecią lokalną</text>
@@ -24,6 +24,6 @@
  <path d="M426 775H400V870H470V910" class="arrow" />
  <path d="M580 953H780V133H580" class="arrow" />
  <text x="748" y="300" text-anchor="middle" class="label" transform="rotate(90 748 300)">Natywna odpowiedź głosowa S3</text>
- <text x="410" y="1250" text-anchor="middle" class="note">MCP: zgodne narzędzia Home Assistant</text>
+ <text x="410" y="1250" text-anchor="middle" class="note">Opcjonalne MCP: narzędzia Home Assistant</text>
  <text x="410" y="1278" text-anchor="middle" class="note">OpenAI API: opcjonalny backend eksperymentalny</text><text x="410" y="1306" text-anchor="middle" class="note">Timery natywne używają protokołu głośnika.</text>
  </svg>

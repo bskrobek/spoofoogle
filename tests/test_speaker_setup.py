@@ -15,6 +15,15 @@ class SetupStateTests(unittest.TestCase):
         value=status(self.root,self.key)
         self.assertNotIn('PRIVATE',json.dumps(value));self.assertNotIn('pid',value)
         self.assertTrue(value['actions']['bootstrap']);self.assertFalse(value['actions']['confirm'])
+    def test_missing_mcp_is_visible_but_allows_explicit_standalone_preparation(self):
+        with patch('speaker_setup.mcp_configured',return_value=False):value=status(self.root,self.key)
+        self.assertFalse(value['mcp_configured']);self.assertTrue(value['actions']['start'])
+        self.assertIn('adres serwera MCP',value['ha_notice'])
+    def test_configured_mcp_does_not_claim_connectivity_or_hide_other_errors(self):
+        atomic_json(self.directory/'state.json',{'phase':'error','error_code':'ha_cast_missing','message':'Cast missing'})
+        with patch('speaker_setup.mcp_configured',return_value=True):value=status(self.root,self.key)
+        self.assertTrue(value['mcp_configured']);self.assertTrue(value['actions']['start'])
+        self.assertEqual(value['error_code'],'ha_cast_missing')
     def test_stale_job_cannot_receive_new_commands(self):
         atomic_json(self.directory/'state.json',{'id':'new-job','phase':'awaiting_confirmation','updated':time.time()})
         with self.assertRaises(ValueError):command(self.root,self.key,'old-job','confirm')
@@ -41,6 +50,7 @@ class SetupFlowTests(unittest.TestCase):
     def patches(self,private=True):
         from contextlib import ExitStack
         stack=ExitStack();self.addCleanup(stack.close)
+        stack.enter_context(patch('speaker_setup_worker.mcp_configured',return_value=True))
         stack.enter_context(patch('device_onboarding.preflight',side_effect=lambda *a,**k:dict(self.profile)))
         stack.enter_context(patch('device_agent_environment.binding_for',return_value={}))
         stack.enter_context(patch('managed_oauth_capture.prepare_directory',return_value=self.directory))
@@ -50,6 +60,20 @@ class SetupFlowTests(unittest.TestCase):
         self.flow.profile_now=lambda:dict(self.profile);self.flow.report=lambda:dict(self.report)
         self.flow.network=lambda:{'running':True,'updated':time.time()}
         return stack
+    def test_expired_discovery_recovers_without_restarting_the_wizard(self):
+        from device_onboarding import DeviceDiscoveryRequired
+        self.patches();action=self.drive()
+        with patch('device_onboarding.preflight',side_effect=[DeviceDiscoveryRequired('stale'),dict(self.profile)]),patch('panel_discovery.scan') as scan,patch('device_onboarding.request',side_effect=action):
+            self.flow.run()
+        scan.assert_called_once_with(self.root);self.assertEqual(self.flow.state['phase'],'ready')
+    def test_expired_discovery_is_refreshed_once_and_keeps_exact_device_identity(self):
+        from device_onboarding import DeviceDiscoveryRequired
+        self.patches()
+        with patch('device_onboarding.preflight',side_effect=[DeviceDiscoveryRequired('stale'),DeviceDiscoveryRequired('missing')]) as check,patch('panel_discovery.scan') as scan:
+            with self.assertRaises(SetupFailure) as error:self.flow.run()
+        self.assertEqual(error.exception.code,'needs_discovery');scan.assert_called_once_with(self.root)
+        self.assertEqual([call.args[0] for call in check.call_args_list],['device','device'])
+        self.assertFalse((self.root.parent/'runtime/device_profiles'/(self.key+'.json')).exists())
     def drive(self,confirm='confirm'):
         self.flow.poll=lambda:confirm
         def wait(predicate,seconds):
@@ -75,6 +99,20 @@ class SetupFlowTests(unittest.TestCase):
         with patch('device_agent_environment.binding_for',side_effect=ValueError('not bound')),patch('speaker_ha_binding.bind',side_effect=HABindingError('ha_cast_missing')),patch('device_onboarding.request') as request:
             with self.assertRaises(SetupFailure) as caught:self.flow.run()
         self.assertEqual(caught.exception.code,'ha_cast_missing');request.assert_not_called()
+    def test_missing_mcp_has_specific_error_before_transport_or_download(self):
+        self.patches()
+        with patch('device_agent_environment.binding_for',side_effect=ValueError),patch('speaker_setup_worker.mcp_configured',return_value=False),patch('speaker_ha_binding.bind') as bind,patch('device_onboarding.request') as request,patch('setup_public_config.ensure') as download:
+            with self.assertRaises(SetupFailure) as caught:self.flow.run()
+        self.assertEqual(caught.exception.code,'ha_mcp_missing')
+        bind.assert_not_called();request.assert_not_called();download.assert_not_called()
+    def test_explicit_standalone_skips_ha_but_requires_voice_confirmation(self):
+        self.patches();action=self.drive();self.flow.request['standalone']=True
+        from device_agent_environment import binding_for
+        with patch('device_agent_environment.binding_for',side_effect=binding_for),patch('speaker_ha_binding.bind') as bind,patch('device_onboarding.request',side_effect=action):
+            self.flow.run()
+        bind.assert_not_called();self.assertEqual(self.flow.state['phase'],'ready')
+        saved=json.loads((self.root.parent/'runtime/device_profiles'/(self.key+'.json')).read_text())
+        self.assertTrue(saved['standalone']);self.assertTrue(saved['agent_available'])
     def test_missing_google_permission_fails_before_interception(self):
         self.patches(private=False)
         with patch('device_onboarding.request') as request:
@@ -99,7 +137,7 @@ class SetupFlowTests(unittest.TestCase):
         with patch('speaker_setup_worker.requirements',side_effect=requirements),patch('speaker_setup_worker.subprocess.Popen',return_value=helper) as launch,patch('device_onboarding.request',side_effect=action):
             self.flow.run()
         command=launch.call_args.args[0]
-        self.assertEqual(command[-4:],['--key',self.key,'--seconds','180'])
+        self.assertEqual(command[-4:],['--key',self.key,'--seconds','300'])
         self.assertEqual(self.flow.state['phase'],'ready');self.assertTrue(private[0])
     def test_voice_rejection_never_enables_agent(self):
         self.patches();action=self.drive(confirm='reject')

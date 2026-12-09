@@ -5,8 +5,8 @@ RUNTIME_FILES=('device_test_worker.py','device_manager.py','device_agent_bridge.
 
 RUNTIME_FILES+=('streaming_voice_activity.py','speech_endpoint.py','native_s3_speaker.py','native_s3_streaming.py','speaker_arbitration.py','arbitration_gate.py','speaker_echo.py','utterance_claim.py','acoustic_utterance.py')
 RUNTIME_FILES+=('probe_forwarder.py','transport_lifecycle.py','orphan_connection_recovery.py','speech_pipeline.py')
-RUNTIME_FILES+=('connectivity_probe.py',)
-RUNTIME_FILES+=('speech_system_messages.py','ha_entity_catalog.py','timer_language_commands.py','speech_languages.py','speech_models.py','voice_catalog.py','piper_catalog.json')
+RUNTIME_FILES+=('connectivity_probe.py','provisioning_control.py','local_rooms.py','installation_wizard.py','speaker_retirement.py')
+RUNTIME_FILES+=('ha_catalog_sync.py','speech_system_messages.py','ha_entity_catalog.py','timer_language_commands.py','speech_languages.py','speech_models.py','voice_catalog.py','piper_catalog.json')
 
 def build_id(root):
  digest=hashlib.sha256()

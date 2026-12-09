@@ -43,7 +43,7 @@ def speakers(root,service_state=None):
  elif not active and transition.get('state')=='error':state='error'
  primary_discovery=next((d for d in scan.get('devices',[]) if d.get('ip')==primary.get('ip_address')), {})
  legacy_model=primary_discovery.get('model') or primary.get('model') or 'Google Home Mini'
- result=[{'speaker_id':'primary','id':'primary','discovery_id':primary_discovery.get('id'),'name':meta.get('name',voice.get('name','Google Home Mini')),'room':voice.get('room',''),'ip':primary.get('ip_address',network.get('mini_ip')),'mac':network.get('mini_mac'),'model':legacy_model,'generation':2 if legacy_model=='Google Nest Mini' else 1,'driver':'primary','resume_on_startup':read_json(root/'deployment.json',{}).get('legacy_primary_enabled',True),'status':state,'status_label':STATUS_LABELS[state],'profile_ready':True,'agent_available':True,'configured':True,'port':8009,'report':{},'discovered_at':primary_discovery.get('discovered_at'),'isolated_context':True}]
+ result=[{'speaker_id':'primary','id':'primary','discovery_id':primary_discovery.get('id'),'name':meta.get('name',voice.get('name','Google Home Mini')),'room':voice.get('room',''),'ip':primary.get('ip_address',network.get('mini_ip')),'mac':network.get('mini_mac'),'model':legacy_model,'generation':2 if legacy_model=='Google Nest Mini' else 1,'driver':'primary','standalone':False,'resume_on_startup':read_json(root/'deployment.json',{}).get('legacy_primary_enabled',True),'status':state,'status_label':STATUS_LABELS[state],'profile_ready':True,'agent_available':True,'configured':True,'port':8009,'report':{},'discovered_at':primary_discovery.get('discovered_at'),'isolated_context':True}]
  if not legacy_present(root):result=[]
  items={d.get('id'):d for d in scan.get('devices',[]) if d.get('id') and (not legacy_present(root) or d.get('ip')!=primary.get('ip_address'))}
  for device_id,profile in known.items():items[device_id]={**items.get(device_id,{}),**profile}
@@ -57,8 +57,13 @@ def speakers(root,service_state=None):
   if profile and profile.get('test',{}).get('state')=='finishing' and profile.get('test',{}).get('mode')=='test' and state=='testing':state='stopping'
   new=discovered.get(device_id,{})
   if state=='active' and 0<=time.time()-scan.get('scanned_at',0)<=300 and new.get('ip') and new['ip']!=item['ip']:state='address_changed'
-  result.append({'speaker_id':key,'id':key,'discovery_id':device_id,'name':meta.get('name',item.get('name',item['model'])),'room':item.get('room',''),'ip':item['ip'],'mac':item.get('mac'),'model':item['model'],'generation':2 if item['model']=='Google Nest Mini' else 1,'driver':'managed','resume_on_startup':profile.get('desired_mode','agent' if raw in ('active','starting','restarting') else None)=='agent' if profile else False,'status':state,'status_label':STATUS_LABELS[state],'profile_ready':profile is not None,'agent_available':bool(profile and profile.get('agent_available')),'configured':False,'port':8009,'report':profile.get('test',{}) if profile else {},'discovered_at':item.get('discovered_at'),'isolated_context':True})
+  result.append({'speaker_id':key,'id':key,'discovery_id':device_id,'name':meta.get('name',item.get('name',item['model'])),'room':item.get('room',''),'ip':item['ip'],'mac':item.get('mac'),'model':item['model'],'generation':2 if item['model']=='Google Nest Mini' else 1,'driver':'managed','resume_on_startup':profile.get('desired_mode','agent' if raw in ('active','starting','restarting') else None)=='agent' if profile else False,'status':state,'status_label':STATUS_LABELS[state],'profile_ready':profile is not None,'standalone':bool(profile and profile.get('standalone')),'agent_available':bool(profile and profile.get('agent_available')),'configured':False,'port':8009,'report':profile.get('test',{}) if profile else {},'discovered_at':item.get('discovered_at'),'isolated_context':True})
  for item in result:
+  from local_rooms import room_for
+  local=room_for(item.get('discovery_id'),root)
+  item['local_room_id']=local['id'] if local else None
+  item['ha_room']=item.get('room','')
+  if local:item['room']=local['name']
   if item['driver']=='managed':
    from speaker_setup import status as setup_status
    item['setup']=setup_status(root,item['speaker_id'],known.get(item['discovery_id']))
@@ -86,6 +91,14 @@ def speakers(root,service_state=None):
     item['actions'].update(connect=False,test=False,bind=False)
     try:valid_device(discovered.get(item['discovery_id'],{}).get('ip',''),load(root))
     except (ValueError,OSError):item['actions']['check']=False
+ for item in result:
+  if item['driver']=='managed' and item.get('profile_ready'):
+   from device_onboarding import discovery_identity_conflict
+   if discovery_identity_conflict(known[item['discovery_id']],root):
+    item.update(status='identity_changed',status_label='Tożsamość głośnika zmieniona',status_severity='amber')
+    item['actions']={key:(value if key=='disconnect' else False) for key,value in item['actions'].items()}
+    item['setup'].update(blocked_identity=True,message='Pod tym adresem wykryto inną tożsamość głośnika. Po resecie wybierz nowy wpis z aktualnego skanowania.')
+    item['setup']['actions']['start']=False
  return result
 
 def resolve(speaker_id,root):

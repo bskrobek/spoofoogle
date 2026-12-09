@@ -4,7 +4,6 @@ import os
 from pathlib import Path
 import tempfile
 import time
-import threading
 import tomllib
 from speech_preferences import load as load_speech_preferences
 import unicodedata
@@ -12,8 +11,9 @@ import urllib.request
 from urllib.parse import urlsplit
 
 ROOT=Path(__file__).parent
-CACHE=ROOT/'ha_entity_catalog.json'
-_refresh_lock=threading.Lock()
+from ai_backend_settings import shared_root
+CACHE=shared_root(ROOT)/'ha_entity_catalog.json'
+MCP_TIMEOUT_SECONDS=12
 
 # Vocabulary only; never select an action or discard other room candidates.
 AREA_VOCABULARY={
@@ -27,21 +27,15 @@ AREA_VOCABULARY={
 
 def refresh_in_background():
     try:
-        if time.time()-CACHE.stat().st_mtime<900: return
-    except OSError: pass
-    if not _refresh_lock.acquire(blocking=False): return
-    def work():
-        try:
-            refresh()
-        except Exception:
-            pass  # An unavailable catalog never blocks voice or changes live states.
-        finally:
-            _refresh_lock.release()
-    threading.Thread(target=work,name='ha-catalog-refresh',daemon=True).start()
+        if time.time()-CACHE.stat().st_mtime<900:return
+    except OSError:pass
+    from ha_catalog_sync import request_sync
+    try:request_sync(ROOT,wait=0)
+    except Exception:pass  # Keep the last known catalog if scheduling is unavailable.
 
 
 class Client:
-    def __init__(self,timeout=8,config_path=None):
+    def __init__(self,timeout=MCP_TIMEOUT_SECONDS,config_path=None):
         self.timeout=timeout
         if config_path is None:
             from ai_backend_settings import mcp_connection
@@ -84,35 +78,53 @@ class Client:
         return reply['result']
 
 
-def refresh():
-    started=time.monotonic()
-    client=Client()
-    entities=[]
-    for offset in range(0,4000,100):
-        result=client.rpc('tools/call',{'name':'ha_search','arguments':{
-            'query':'.','limit':100,'offset':offset,'result_fields':['entity_id','friendly_name','area'],
-            'fields':['entities','entity_total_matches']}})
-        data=result.get('structuredContent')
-        if data is None:
-            data=json.loads(next(item['text'] for item in result.get('content',[]) if item.get('type')=='text'))
-        if data.get('success') is False or data.get('partial') or result.get('isError') or 'entities' not in data:
-            error=RuntimeError('Incomplete entity catalog')
-            error.safe_diagnostic={'stage':'catalog_response','response_keys':sorted(data),
-                'tool_is_error':bool(result.get('isError')),
-                'parameter':data.get('parameter') if data.get('parameter') in ('limit','offset','fields','result_fields','query') else 'other'}
-            raise error
-        entities.extend({key:item[key] for key in ('entity_id','friendly_name','area') if key in item}
-                        for item in data.get('entities',[]))
-        if not data.get('has_more'): break
-    else: raise RuntimeError('Entity catalog exceeds bound')
-    report={'updated':time.time(),'entities':entities,'count':len(entities),
-            'refresh_seconds':round(time.monotonic()-started,3),'contains_live_states':False}
-    descriptor,pending=tempfile.mkstemp(prefix='.ha_catalog_',dir=ROOT)
+def refresh(root=None,deadline=None):
+    """Fetch one coherent metadata snapshot through read-only HA WebSocket commands."""
+    started=time.monotonic();deadline=deadline or started+30
+    cache=shared_root(root)/'ha_entity_catalog.json' if root is not None else CACHE
+    client=Client(timeout=MCP_TIMEOUT_SECONDS)
+    def tool(name,arguments):
+        remaining=deadline-time.monotonic()
+        if remaining<=0:raise TimeoutError('Catalog sync budget exceeded')
+        client.timeout=min(MCP_TIMEOUT_SECONDS,remaining)
+        from ha_local_assist import unpack
+        return unpack(client.rpc('tools/call',{'name':name,'arguments':arguments}))
+    tool('ha_get_skill_guide',{'file':'references/device-control.md'})
+    def read(command):
+        value=tool('ha_call_service',{'ws_command':command,'data':{}}).get('result')
+        if not isinstance(value,list) or len(value)>10000:raise ValueError('Invalid registry snapshot')
+        return value
+    states=read('get_states')
+    registry={r['entity_id']:r for r in read('config/entity_registry/list') if isinstance(r,dict) and isinstance(r.get('entity_id'),str)}
+    devices={r['id']:r for r in read('config/device_registry/list') if isinstance(r,dict) and isinstance(r.get('id'),str)}
+    areas={r['area_id']:r.get('name') for r in read('config/area_registry/list') if isinstance(r,dict) and isinstance(r.get('area_id'),str)}
+    entities=[];seen=set()
+    for state in states:
+        if not isinstance(state,dict) or not isinstance(state.get('entity_id'),str):raise ValueError('Invalid state identity')
+        ident=state['entity_id'];entry=registry.get(ident,{})
+        if ident in seen or entry.get('disabled_by') or entry.get('hidden_by'):continue
+        seen.add(ident);device=devices.get(entry.get('device_id'),{})
+        area=entry.get('area_id');visited=set()
+        for _ in range(10):
+            if area or not device:break
+            area=device.get('area_id')
+            parent=device.get('via_device_id')
+            if parent in visited:break
+            visited.add(parent);device=devices.get(parent,{})
+        attributes=state.get('attributes') or {}
+        name=attributes.get('friendly_name') or entry.get('name') or entry.get('original_name') or ident
+        if not isinstance(name,str):name=ident
+        item={'entity_id':ident,'friendly_name':name}
+        if isinstance(areas.get(area),str):item['area']=areas[area]
+        entities.append(item)
+    report={'updated':time.time(),'entities':entities,'count':len(entities),'refresh_seconds':round(time.monotonic()-started,3),'contains_live_states':False,'source':'read_only_websocket_registries'}
+    cache.parent.mkdir(parents=True,exist_ok=True)
+    descriptor,pending=tempfile.mkstemp(prefix='.ha_catalog_',dir=cache.parent)
     try:
-        with os.fdopen(descriptor,'w',encoding='utf-8') as output: json.dump(report,output,ensure_ascii=False)
-        os.replace(pending,CACHE)
+        with os.fdopen(descriptor,'w',encoding='utf-8') as output:json.dump(report,output,ensure_ascii=False)
+        os.replace(pending,cache)
     finally:
-        if os.path.exists(pending): os.unlink(pending)
+        if os.path.exists(pending):os.unlink(pending)
     return {key:value for key,value in report.items() if key!='entities'}
 
 

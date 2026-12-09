@@ -115,11 +115,13 @@ class Handler(BaseHTTPRequestHandler):
                 except Exception:return self.reply(502,{'error':'Nie można odczytać pokoju z HA. Spróbuj ponownie.'})
             if path=='/api/areas':
                 try:
+                    from speaker_setup import mcp_configured,ERRORS
+                    if not mcp_configured(self.server.root):return self.reply(409,{'error':ERRORS['ha_mcp_missing'],'code':'ha_mcp_missing'})
                     from panel_areas import areas
                     return self.reply(200,{'areas':areas()})
                 except Exception:return self.reply(502,{'error':'Nie można odczytać pomieszczeń HA. Sprawdź połączenie MCP.'})
             return self.reply(404,{'error':'Nieznany endpoint.'})
-        files={'/':'index.html','/app.js':'app.js','/i18n.js':'i18n.js','/i18n_catalog.js':'i18n_catalog.js','/styles.css':'styles.css','/favicon.svg':'favicon.svg','/logo-mark.png':'logo-mark.png'}
+        files={'/':'index.html','/app.js':'app.js','/onboarding.js':'onboarding.js','/i18n.js':'i18n.js','/i18n_catalog.js':'i18n_catalog.js','/styles.css':'styles.css','/favicon.svg':'favicon.svg','/logo-mark.png':'logo-mark.png'}
         if path not in files:return self.reply(404,{'error':'Nie znaleziono.'})
         file=STATIC/files[path]
         try:return self.reply(200,file.read_bytes(),mimetypes.guess_type(file.name)[0] or 'application/octet-stream')
@@ -198,6 +200,30 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(200,{'ai_backend':check(self.server.root) if path.endswith('/check') else save(self.server.root,data)})
             except ValueError as error:return self.reply(400,{'error':str(error)})
             except Exception:return self.reply(500,{'error':'Nie udało się potwierdzić ustawień AI. Sekrety nie są wyświetlane w logach.'})
+        if path=='/api/speakers/remove':
+            try:
+                from speaker_retirement import remove
+                return self.reply(200,remove(self.server.root,data))
+            except ValueError as error:return self.reply(400,{'error':str(error)})
+            except Exception:return self.reply(500,{'error':'Nie potwierdzono usunięcia profilu. Odśwież listę przed ponowieniem.'})
+        if path in ('/api/onboarding','/api/local-rooms'):
+            try:
+                if path=='/api/onboarding':
+                    from installation_wizard import command
+                    return self.reply(200,{'onboarding':command(self.server.root,data)})
+                from local_rooms import save
+                return self.reply(200,{'local_rooms':save(self.server.root,data)})
+            except ValueError as error:return self.reply(400,{'error':str(error)})
+            except Exception:return self.reply(502,{'error':'Nie potwierdzono operacji kreatora. Odśwież stan przed ponowieniem.'})
+        if path in ('/api/mcp','/api/mcp/check'):
+            try:
+                from mcp_settings import save,check
+                if path.endswith('/check'):
+                    if data:raise ValueError('Test MCP nie przyjmuje parametrów.')
+                    return self.reply(200,{'mcp':check(self.server.root)})
+                return self.reply(200,{'ai_backend':save(self.server.root,data)})
+            except ValueError as error:return self.reply(400,{'error':str(error)})
+            except Exception:return self.reply(500,{'error':'Nie udało się zapisać ustawień MCP. Dotychczasowa konfiguracja została zachowana.'})
         if path=='/api/timers':
             try:
                 from speaker_panel import timer_action

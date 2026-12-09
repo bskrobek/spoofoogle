@@ -2,7 +2,7 @@
 import argparse,os,signal,subprocess,sys,time
 from pathlib import Path
 from panel_data import atomic_json,read_json
-from speaker_setup import folder,MESSAGES,ERRORS,requirements
+from speaker_setup import folder,MESSAGES,ERRORS,requirements,mcp_configured
 
 class SetupFailure(Exception):
     def __init__(self,code):self.code=code
@@ -53,17 +53,34 @@ class Flow:
         if info.get('pid')==self.helper.pid:bridge.unlink(missing_ok=True)
         self.helper=None
     def run(self):
-        from device_onboarding import preflight,request,key_for
+        from device_onboarding import preflight,request,key_for,DeviceConnectionError,DeviceIdentityChanged,DeviceDiscoveryRequired
         from device_agent_environment import binding_for
-        from managed_oauth_capture import prepare_directory
+        from managed_oauth_capture import prepare_directory,CAPTURE_SECONDS
         from setup_tls import ensure,TLSSetupError
         self.save('checking')
         current=self.profile_now();self.was_active=current.get('state')=='active'
         if self.was_active:
             from managed_oauth_capture import verified_profile
             self.profile=verified_profile(self.root,self.key)
-        else:self.profile=preflight(self.request['device_id'],self.root)
+        else:
+            try:
+                try:self.profile=preflight(self.request['device_id'],self.root)
+                except DeviceDiscoveryRequired:
+                    self.save('scanning')
+                    from panel_discovery import scan
+                    try:scan(self.root)
+                    except Exception:raise SetupFailure('needs_discovery') from None
+                    self.profile=preflight(self.request['device_id'],self.root)
+            except DeviceDiscoveryRequired:raise SetupFailure('needs_discovery') from None
+            except DeviceConnectionError:raise SetupFailure('device_unreachable') from None
+            except DeviceIdentityChanged:raise SetupFailure('identity_changed') from None
         if self.profile['id']!=self.request['device_id'] or key_for(self.profile['id'])!=self.key:raise SetupFailure('identity_changed')
+        standalone=self.request.get('standalone',False)
+        if self.was_active and bool(self.profile.get('standalone'))!=standalone:raise SetupFailure('stop_before_mode_change')
+        if standalone:
+            self.profile.update(standalone=True,room='',agent_available=True)
+        else:self.profile.pop('standalone',None)
+        atomic_json(self.root.parent/'runtime/device_profiles'/(self.key+'.json'),self.profile)
         self.save('preparing_tls')
         try:tls=ensure(self.root,automatic=True,progress=lambda message:self.save('preparing_tls',message=message))
         except TLSSetupError as error:raise SetupFailure(error.code)
@@ -72,6 +89,7 @@ class Flow:
         self.save('binding')
         try:binding_for(self.profile,self.root)
         except ValueError:
+            if not mcp_configured(self.root):raise SetupFailure('ha_mcp_missing')
             try:
                 from speaker_ha_binding import bind
                 bind(self.profile,self.root)
@@ -101,23 +119,25 @@ class Flow:
             self.save('starting_capture')
             helper_log=open(self.directory/'capture.log','ab',buffering=0)
             try:
-                self.helper=subprocess.Popen([sys.executable,'-u','-B',str(self.root/'managed_oauth_capture.py'),'--key',self.key,'--seconds','180'],stdin=subprocess.DEVNULL,stdout=helper_log,stderr=helper_log,start_new_session=True)
+                self.helper=subprocess.Popen([sys.executable,'-u','-B',str(self.root/'managed_oauth_capture.py'),'--key',self.key,'--seconds',str(CAPTURE_SECONDS)],stdin=subprocess.DEVNULL,stdout=helper_log,stderr=helper_log,start_new_session=True)
             finally:helper_log.close()
             capture_dir=self.root.parent/'runtime/device_bootstrap'/self.key
             def armed():
                 if self.helper.poll() is not None:raise SetupFailure('capture_failed')
                 info=read_json(capture_dir/'registration_capture_bridge.json',{})
                 return info.get('pid')==self.helper.pid
-            self.wait(armed,65);self.save('capturing',remaining_seconds=180)
-            deadline=time.monotonic()+180
+            self.wait(armed,65);self.save('capturing',remaining_seconds=CAPTURE_SECONDS)
+            deadline=time.monotonic()+CAPTURE_SECONDS;report={}
             while time.monotonic()<deadline:
                 self.poll();self.check_identity()
                 report=read_json(capture_dir/'registration_capture_ready.json',{})
                 self.save(remaining_seconds=max(0,int(deadline-time.monotonic())),google_requests=report.get('upstream_requests',0))
                 if requirements(self.profile,self.root)['private_config']:break
-                if self.helper.poll() is not None:raise SetupFailure('capture_failed')
+                if report.get('upstream_requests',0)==0 and time.monotonic()>deadline-CAPTURE_SECONDS+60:
+                    self.save(message='Nie dotarło jeszcze żądanie OAuth. W aplikacji Google Home otwórz ten głośnik i zmień jego głośność.')
+                if self.helper.poll() is not None:raise SetupFailure('capture_no_oauth' if report.get('upstream_requests',0)==0 else 'capture_failed')
                 time.sleep(.4)
-            else:raise SetupFailure('capture_failed')
+            else:raise SetupFailure('capture_no_oauth' if report.get('upstream_requests',0)==0 else 'capture_failed')
             self.stop_helper();checks=requirements(self.profile,self.root)
         self.save('awaiting_voice',checks={**self.state['checks'],**checks},remaining_seconds=120)
         baseline=self.report().get('response_submitted',0)

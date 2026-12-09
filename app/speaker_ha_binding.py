@@ -70,5 +70,5 @@ def bind(profile,root,client=None):
  saved_path=Path(root).parent/'runtime/device_profiles'/(key_for(profile['id'])+'.json')
  saved=read_json(saved_path,{})
  if saved.get('id')==profile['id'] and saved.get('mac')==profile['mac']:
-  saved.update(room=room,agent_available=True);atomic_json(saved_path,saved)
+  saved.update(room=room,agent_available=True);saved.pop('standalone',None);atomic_json(saved_path,saved)
  return binding

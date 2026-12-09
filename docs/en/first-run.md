@@ -1,0 +1,74 @@
+# First-run wizard
+
+The wizard opens after the first dashboard sign-in and resumes the saved step until you explicitly finish it. Existing speakers alone do not mark it complete. Open **Installation setup** in the sidebar to return at any time. Progress is stored on the server, so a browser refresh does not start over.
+
+## 1. Pair speakers in Google Home
+
+Pair each Google Home Mini (Gen1) or Nest Mini (Gen2) in the **Google Home app**, connect it to Wi-Fi and check that its controls work. The phone, speaker and Spoofoogle host must be able to communicate on the LAN. Allow the speaker Internet access during Google Home pairing.
+
+If Spoofoogle is already handling speakers, use **Pause speaker handling for Google Home setup**. Wait until the wizard confirms that interception has stopped before pairing or resetting a speaker. This pauses handling on this server; check other running installations separately. The wizard cannot change router rules. Continuing past this step releases the pause and may resume previously configured speakers.
+
+## 2. Connect AI
+
+Use **Codex CLI** with your own ChatGPT sign-in, or deliberately select **OpenAI API**, save your key/model and check access. Codex CLI is the default. OpenAI API has automated adapter tests; physical-speaker voice operation remains unconfirmed. Home Assistant is optional for both backends.
+
+## 3. Discover speakers
+
+The wizard starts a local Google Cast mDNS scan. Select the speakers to prepare. Names come from Cast; names alone are not device identity. Connection checks use the device UUID, LAN address and MAC.
+
+A scan is considered fresh for five minutes. If an unprepared speaker needs discovery again after you finish another device, preparation attempts a new scan automatically. If it is still missing, check power, Google Home and LAN access, scan again and select the current entry. Do not select an old identity after a factory reset.
+
+## 4. Choose HA and rooms
+
+Choose **Skip HA for now** for conversations and native timers. Create local rooms and display names if desired; they work without HA. The local name does not rename the speaker in Google Home or change its identity in HA.
+
+Alternatively, configure and check the shared HA MCP connection, then map local rooms to HA areas and assign speakers. See [Connect Home Assistant](#connect-home-assistant). Adding HA later does not require reinstalling Spoofoogle.
+
+## 5. Prepare and test each speaker
+
+Prepare one selected speaker at a time:
+
+1. Click **Prepare speaker**. TLS files are checked/prepared automatically. The one-time download permission is checked by default; you may uncheck it. Missing device data still requires this download.
+2. If the wizard offers **Start download and restart device**, click it **before** unplugging the speaker. Wait for the instruction that the capture window is open.
+3. Unplug the indicated speaker for **10 seconds**, then reconnect it. The download window lasts **up to 5 minutes** and closes earlier when the required data is saved.
+4. **In the Google Home app, open this exact speaker and change its volume.** Then say **“Hey Google”** and ask a short question while the countdown is still running. In an observed Gen1 setup, OAuth arrived after interaction with the volume control; this is a useful setup step, not a guarantee for every firmware.
+5. Follow the current instruction. When a response has been sent, choose **I heard a response without an error** only if it was actually audible and correct. Otherwise choose the negative result and investigate before continuing.
+
+The card shows one setup status and the current instruction. Expand **Details and diagnostics** for TLS, this device’s own bootstrap/OAuth files, public configuration and transport issues. A running process, completed file generation or HTTP 200 alone does not confirm audible speech.
+
+If the OAuth window closes without a request, repeat preparation for this speaker, start its download window, then follow the restart and Google Home volume steps. Speaking after the countdown has ended does not reopen capture. A power restart is sufficient for this step; a factory reset is not required.
+
+## 6. Finish or configure later
+
+Finish becomes available after every selected speaker passes a confirmed voice test. Outside the wizard, use:
+
+| Setting | Dashboard location |
+| --- | --- |
+| AI backend and HA MCP connection | **AI** |
+| Prepare, test, start/stop or remove a speaker profile | **Speakers** |
+| Local room names, speaker display names and explicit HA mappings | **Speech and rooms** |
+| Network, local HA preference and transcript storage/retention | **Settings** |
+| Transport failures and detailed events | **Diagnostics** |
+
+These views and the wizard write the same configuration. Stop the speaker before changing its HA mode or HA room assignment. Local label changes do not replace device identifiers.
+
+## Connect Home Assistant
+
+1. In HA, add [Google Cast](https://www.home-assistant.io/integrations/cast/), verify that it discovers the speakers, and assign their devices to areas. This integration is required for HA device/room binding, not for standalone conversations.
+2. For the native local HA route, [expose the intended entities to Assist](https://www.home-assistant.io/voice_control/voice_remote_expose_devices/). This route uses the built-in Assist conversation agent through the same MCP connection. Spoofoogle supplies Whisper and Piper; a second HA speech pipeline is not required. Assist exposure is not an access restriction on every MCP tool.
+3. Install/start a compatible [Home Assistant MCP Server](https://github.com/homeassistant-ai/ha-mcp/blob/master/homeassistant-addon/DOCS.md#installation), or reuse your existing server. It must expose the custom `ha_*` tools listed in [README](../../README.md#what-you-need); the built-in HA MCP integration is not a drop-in replacement.
+4. In the shared connection form, paste the **full MCP Server URL** from the app/add-on logs, including its `/private_…` path when present. Do not use the HA dashboard URL or just a host/port. The standard ha-mcp app/add-on uses its secret URL path; leave Bearer token empty for that variant. Other HTTP servers may require a token. Treat the full secret URL as a credential.
+5. Save, check the connection and refresh rooms. The same saved connection is used by the local client and the service user’s Codex CLI. Keep **Prefer local Home Assistant** enabled in Settings to try local HA before AI for supported home commands.
+6. If a speaker was prepared without HA, stop its handling, assign the intended HA area (directly or through an explicitly mapped local room), then start it again. Saving an HA room switches it to HA mode.
+
+Local rooms have stable local IDs; HA areas and devices retain their HA IDs. Mapping a local room does not rename the HA area or move all its speakers automatically. Apply the mapping to each intended speaker and verify the saved assignment.
+
+## Run the wizard again
+
+**Run setup again** is available during setup and after completion. It resets the wizard’s temporary speaker selection, HA choice and Google Home confirmation and requires fresh voice confirmations. Saved AI/MCP credentials, rooms and each device’s own OAuth data are retained. Newly saved choices replace the corresponding settings; merely opening or restarting the wizard does not erase the installation or reset hardware.
+
+## Factory resets and old profiles
+
+A factory reset can change the Cast UUID while the IP and MAC stay the same. Scan again and choose the new entry. Private OAuth caches are not copied between identities.
+
+On an inactive profile, choose **Remove profile from Spoofoogle** and confirm the exact name/address. It retires only that identity and keeps a private archive in `runtime/retired_speakers/`; it does not reset hardware or delete Google Home/HA devices. Another active profile at the same IP/MAC is preserved. Keep all runtime data private.

@@ -54,7 +54,10 @@ def home_mcp_args(config_path=None):
     try:server=tomllib.loads(path.read_text(encoding='utf-8')).get('mcp_servers',{}).get('home-assistant',{})
     except FileNotFoundError:return []
     if server.get('enabled') is False or not (server.get('url') or server.get('command')):return []
-    return ['-c','mcp_servers.home-assistant.tools.ha_call_service.approval_mode="approve"','-c','mcp_servers.home-assistant.tool_timeout_sec=8']
+    from panel_data import read_json
+    if read_json(ROOT/'voice_device.json',{}).get('standalone') is True:return ['-c','mcp_servers.home-assistant.enabled=false']
+    from ha_entity_catalog import MCP_TIMEOUT_SECONDS
+    return ['-c','mcp_servers.home-assistant.tools.ha_call_service.approval_mode="approve"','-c',f'mcp_servers.home-assistant.tool_timeout_sec={MCP_TIMEOUT_SECONDS}']
 
 
 def command(output):
@@ -83,13 +86,15 @@ def answer(question,history=None):
             raise ValueError('Invalid conversation history')
         previous.append({'role':item['role'],'content':item['content']})
     from ha_entity_catalog import context,refresh_in_background,prefetch_states
-    refresh_in_background()
-    fresh_states=prefetch_states(question)
+    from panel_data import read_json
+    standalone=read_json(ROOT/'voice_device.json',{}).get('standalone') is True
+    if not standalone:refresh_in_background()
+    fresh_states=prefetch_states(question) if not standalone else None
     from agent_context import effective
     effective_context=effective(ROOT)
     voice_device=effective_context['current_voice_device']
     prompt=json.dumps({'local_time':datetime.datetime.now().astimezone().isoformat(),
-        'known_entity_identities_not_live_states':context(question),
+        'known_entity_identities_not_live_states':context(question) if not standalone else [],
         'fresh_ha_read_from_this_turn':fresh_states,
         'current_voice_device':voice_device,
         'configured_context':effective_context['configured_context'],

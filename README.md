@@ -1,6 +1,6 @@
-﻿# Spoofoogle
+# Spoofoogle
 
-[Polski](README.pl.md) · [Installation](docs/en/installation.md) · [Configuration](docs/en/configuration.md) · [Troubleshooting](docs/en/troubleshooting.md)
+[Polski](README.pl.md) · [First-run wizard](docs/en/first-run.md) · [Installation](docs/en/installation.md) · [Configuration](docs/en/configuration.md) · [Troubleshooting](docs/en/troubleshooting.md)
 
 > **Under active development · experimental alpha.** Features, installation and configuration may change. Bugs and incomplete flows are possible, and compatibility with every speaker or firmware version is not guaranteed. Test your own setup before relying on it for everyday use. Bug reports and contributions are welcome.
 
@@ -18,7 +18,7 @@ If Spoofoogle is useful to you, you can support its development:
 
 [![Spoofoogle dashboard: overview, speakers and speech settings](docs/assets/ui-collage-en.png)](docs/assets/ui-overview-en.png)
 
-Actual dashboard with **synthetic demonstration data**. Device names, activity and timings are examples, not benchmarks or a hardware compatibility claim. Individual views: [Overview](docs/assets/ui-overview-en.png) · [Speakers](docs/assets/ui-speakers-en.png) · [Speech and rooms](docs/assets/ui-speech-en.png).
+Actual dashboard with **synthetic demonstration data**. Screenshots are illustrative; setup cards may differ as the application evolves. Device names, activity and timings are examples, not benchmarks or a hardware compatibility claim. Individual views: [Overview](docs/assets/ui-overview-en.png) · [Speakers](docs/assets/ui-speakers-en.png) · [Speech and rooms](docs/assets/ui-speech-en.png).
 
 ## How it works
 
@@ -34,7 +34,7 @@ The dashed boundary contains your Linux host and local network; cloud AI is outs
 - After Google Home setup and successful Spoofoogle preparation and voice testing, you can block the **speaker's Internet access** on your router. Keep local communication with the Spoofoogle server and Home Assistant, including discovery, allowed. The Linux server still needs Internet access for cloud AI and downloads. If preparation needs to be repeated, router rules must allow its guided, temporary configuration download.
 - A dedicated or always-on Linux host: Ubuntu 24.04+ or Debian 13, Python 3.12+, systemd, and a private IPv4 LAN.
 - The host and speakers on the same local network, with mDNS and direct communication allowed. Guest/client isolation and routed VLANs require separate network work.
-- Home Assistant with the speakers discovered by Google Cast and assigned to rooms, plus a compatible HA MCP server exposing `ha_search`, `ha_get_state`, `ha_call_service`, `ha_get_device`, `ha_list_floors_areas`, `ha_set_device`, `ha_set_area_or_floor` and `ha_get_skill_guide`. The built-in HA MCP integration alone is not equivalent to this tool interface.
+- Optional, for HA home control and HA room binding: Home Assistant with the speakers discovered by Google Cast and assigned to rooms, plus a compatible HA MCP server exposing `ha_search`, `ha_get_state`, `ha_call_service`, `ha_get_device`, `ha_list_floors_areas`, `ha_set_device`, `ha_set_area_or_floor` and `ha_get_skill_guide`. The built-in HA MCP integration alone is not equivalent to this tool interface.
 - Codex CLI with your own supported ChatGPT sign-in (the default backend; installed automatically when missing). OpenAI API is an optional experimental backend with separate billing.
 - Internet access for dependencies, model downloads, AI and the explicitly requested one-time device configuration download. Speech recognition and synthesis run locally. This is not a fully offline assistant.
 
@@ -52,7 +52,16 @@ bash install.sh
 
 Run as your normal Linux user, from a directory they own. Alternatively, download and extract the source archive, enter its directory, and run `bash install.sh`.
 
-Choose a response language and Whisper model, set a dashboard password, then open `http://SERVER_LAN_IP:8088`. Select **EN** or **PL** at login. Configure AI and HA, discover speakers, assign rooms, and follow preparation and voice testing. No personal configuration, credentials or model weights are included.
+Choose a response language and Whisper model, set a dashboard password, then open `http://SERVER_LAN_IP:8088`. Select **EN** or **PL** at login. The [first-run wizard](docs/en/first-run.md) opens automatically:
+
+1. Confirm Google Home pairing, with local interception paused when needed.
+2. Connect AI, then scan and select speakers.
+3. Connect HA or skip it; local room names work without HA.
+4. Prepare each speaker, follow the restart/download steps, then confirm an audible response.
+
+The device download window lasts **up to 5 minutes**. **After restart, open that speaker in the Google Home app and change its volume**, then say “Hey Google” and ask a question during the countdown. One-time download permission is checked by default and can be unchecked. TLS preparation is automatic.
+
+You can run the wizard again or edit the same settings in the normal dashboard tabs. No personal configuration, credentials or model weights are included.
 
 For German speech, for example:
 
@@ -64,7 +73,7 @@ bash install.sh --speech-language de --whisper-model base
 
 ## AI backend and test status
 
-**Codex CLI is the default backend**, based on the working speaker installation. The installer keeps an existing CLI or installs the pinned official package after checking its SHA-256 digest. Complete your own ChatGPT sign-in in the panel and configure the compatible Home Assistant MCP connection; no account credentials are bundled.
+**Codex CLI is the default backend**, based on the working speaker installation. The installer keeps an existing CLI or installs the pinned official package after checking its SHA-256 digest. Complete your own ChatGPT sign-in in the panel. Add the compatible HA MCP connection only if you want Home Assistant control; conversations and native timers can work without HA. No account credentials are bundled.
 
 **OpenAI API is experimental and opt-in.** Its adapter has automated tests, but complete voice operation with a physical speaker has not yet been confirmed. Select it deliberately with `--ai-backend openai` or in the panel, then test your own setup. This status is separate from the public protocol fixture's hardware compatibility limitation.
 
@@ -75,6 +84,8 @@ The complete dashboard supports English and Polish, independently of speech. The
 Language availability does not mean every command has been tested on hardware in every language. Basic timer grammar has automated coverage; HA interpretation depends on your HA configuration. Local command handling and AI availability have different failure modes; see [configuration](docs/en/configuration.md).
 
 ## Safety and privacy
+
+New installations enable panel transcripts with **24-hour retention**; disable saving or change retention in **Settings**. Audio recording is off by default. Existing privacy choices are preserved on installer reruns.
 
 Only use devices and a network you own or administer. The local transport needs scoped network capabilities; the worker does not run as root. Do not expose port 8088 to the Internet. Device OAuth, AI and MCP credentials stay in ignored local files; never publish an installation directory. See [SECURITY.md](SECURITY.md) and [privacy](docs/en/privacy.md).
 
@@ -89,10 +100,13 @@ npm run check:i18n
 # Generate synthetic fixtures, then run browser checks:
 .venv/bin/python tools/make_ui_fixture.py --output runtime/ui-test-fixtures.json
 npm run test:ui
+node tools/ui_onboarding_smoke.cjs runtime/ui-test-fixtures.json
 ```
 
 The Python runner creates a disposable source copy and blocks external networking and service mutations. Browser tests use synthetic data. Chromium must be installed separately for Playwright. [Development and clean exports](docs/en/development.md).
 
 Original code: [MIT](LICENSE). Dependencies and voices retain their own licenses; see [third-party notices](THIRD_PARTY_NOTICES.md). No affiliation with Google.
 
-The public protocol fixture also removes historical session/logging context and uses synthetic identifiers. Its structure is covered by tests, but this sanitized variant still needs a fresh physical speaker test.
+The public protocol fixture removes historical session/logging context and uses synthetic identifiers. Fresh-install guided preparation and native voice replies have been exercised with Gen1 and Gen2 using Codex CLI. This is scoped hardware evidence, not a guarantee for other firmware, networks or the OpenAI API backend. Complete a voice test on each of your devices.
+
+Start with the [First-run wizard](docs/en/first-run.md).

@@ -1,26 +1,48 @@
-﻿# Configuration
+# Configuration
 
-## AI and Home Assistant
+For a new installation, start with the [first-run wizard](first-run.md). The same saved settings remain editable in the normal dashboard tabs; rerunning the wizard is optional.
 
-The default backend is **Codex CLI with your own ChatGPT sign-in**. A new installation automatically installs the pinned official CLI when none is available, checking the release SHA-256 digest. An existing CLI and its account configuration are preserved. In **AI → Codex CLI**, complete sign-in with your own account.
+## AI and optional Home Assistant
 
-Configure a compatible HTTP MCP server named `home-assistant` in that service user's `~/.codex/config.toml`. The server must expose the custom `ha_*` tools listed in README, including room/device discovery and `ha_get_skill_guide`. The built-in HA MCP interface is not a drop-in replacement. Use your MCP server's documentation for its endpoint, token and HA access. Use HTTPS for connections outside the trusted LAN. Do not copy another user's auth.json.
+**Codex CLI** with your own ChatGPT sign-in is the default backend. The installer keeps an existing CLI or installs the pinned official package after checking SHA-256. Complete sign-in under **AI → Codex CLI**. No account credentials are bundled.
 
-**OpenAI API is an optional experimental backend.** Automated adapter tests exist; complete physical-speaker voice operation has not been confirmed. To try it, select **AI → OpenAI API**, enter your key, choose an available model, supply the MCP URL/token, run **Check API and MCP**, and save. This check verifies access and tool discovery, not physical operation or billing balance. API usage is billed separately from ChatGPT. The OpenAI form's MCP fields configure the local API client; Codex MCP settings remain separate.
+**OpenAI API is an experimental alternative.** Save your key, choose an available model and use the panel's connection check. If HA is configured, the check also verifies MCP access/tool discovery; without HA it checks the AI connection. Automated adapter tests do not confirm physical-speaker voice operation, account balance or future billing. API usage is billed separately from ChatGPT.
 
-## Adding speakers
+HA is optional for both backends. Without it, prepare the speaker with **Without Home Assistant for now** for conversations and native timers. Local rooms and speaker display names are available without HA. Each device still needs Google Home pairing, its own bootstrap/OAuth preparation and an audible voice test.
 
-1. Add your speaker to HA's Google Cast integration and assign its device to a room in HA.
-2. In Spoofoogle, check **Settings → Network**. Verify interface, server address, subnet and router identity. The project does not choose between ambiguous routes automatically.
-3. In **Speakers**, scan and select a supported Mini. Identity uses UUID/MAC and HA device binding, not a speaker name alone. Check the connection and room assignment.
-4. Start preparation. If prompted, explicitly permit the one-time retrieval of this device's own bootstrap/OAuth configuration. Follow the bold instructions, including unplugging for 10 seconds when requested. A factory reset removes device state; repeat preparation if needed.
-5. Say “Hey Google” and ask a short question at this speaker. Confirm whether the response was audible and error-free. Files being present or a running worker do not prove voice readiness.
-6. Repeat for other speakers. Each keeps its own context and transport resources. Select **All speakers** for defaults or a specific speaker for overrides.
+For HA, use the shared **AI → Home Assistant connection** form. Save the full compatible HTTP MCP endpoint, including its secret path when applicable, and check the connection. The standard ha-mcp app/add-on uses a secret URL path and normally leaves the Bearer field empty; other HTTP servers may require a token. The HA dashboard URL is not the MCP endpoint. This form configures the local client and the service user's Codex CLI; no OpenAI API key is needed for Codex. See the [HA setup steps](first-run.md#connect-home-assistant) for Cast, Assist entity exposure and the required custom `ha_*` interface.
 
-Speaker discovery uses local Google Cast mDNS advertisements and the speaker's own name. Room assignment comes from Home Assistant's area registry, matched by the Cast UUID. The display name is saved separately from the stable HA area/device IDs; renaming a speaker does not move it to another room. Without the Google Cast integration in HA, network discovery can still find the speaker, but preparation stops with a specific integration message.
+To add HA to a standalone speaker later, stop that speaker, assign its actual HA area and start handling again. Saving an HA room switches it to HA mode. **Settings → Prefer local Home Assistant** selects the native Assist-first route for supported home commands; standalone mode does not use it.
 
+## Speakers, names and rooms
 
-Normal answer delivery does not require successful auxiliary `play.googleapis.com` logging. Auxiliary failures belong in diagnostics; failures of the native S3 voice connection affect readiness. Do not change working S3 certificates just to remove an auxiliary message.
+Use **Speakers** to scan, prepare, run a voice test, start/stop handling or remove an inactive profile. For preparation, follow [the five-minute download and voice-test sequence](first-run.md#5-prepare-and-test-each-speaker), including changing **that speaker's volume in the Google Home app** after restart. TLS generation is automatic; it does not require manually preparing a certificate for every speaker.
+
+Discovery uses local Google Cast mDNS advertisements, not HA, and initially shows the name supplied by the speaker. UUID/MAC checks preserve device identity. A fresh scan lasts five minutes; preparation automatically attempts to rediscover an unprepared device if its earlier result is no longer usable. A factory reset can create a new UUID, so choose the current scanned entry.
+
+| Item | Source and behavior |
+| --- | --- |
+| Speaker identity | Cast UUID with LAN/MAC validation; a matching name or IP is insufficient |
+| Display name | Initially Cast; an editable Spoofoogle label does not rename Google Home or an HA device |
+| Local room | Created in **Speech and rooms**, with a stable local ID; works without HA |
+| HA room | Read from HA, matched to the speaker's Cast UUID and stored with stable HA area/device IDs |
+| HA mapping | Explicitly map a local room, then apply its assignment to each intended speaker; names are not automatically matched |
+
+You can rename a local room without changing its ID or existing assignments. Mapping it does not rename the HA area. Writing a speaker's HA room requires a verified readback; stop that speaker before changing its HA assignment or HA mode. Without Google Cast in HA, standalone voice preparation still works; HA binding requires the integration.
+
+**All speakers** selects shared defaults in normal settings tabs; a specific speaker can have overrides. The installation wizard uses its own selected-device list and does not show the global speaker selector. Both routes save the same underlying configuration.
+
+## Reading status
+
+A preparation card shows one setup status, the current instruction and the actions available at that step. Expand **Details and diagnostics** for TLS, this device's own OAuth/bootstrap data, public configuration and transport events.
+
+A confirmed setup test is historical evidence. **Active** depends on current voice readiness; after a service/host restart a configured speaker may wait for a new voice connection or question. A running process or existing files alone do not prove that the speaker can answer now. Do not confirm an audible answer just because the server reports it was sent.
+
+Normal native voice replies do not require successful `play.googleapis.com` logging. Auxiliary failures are diagnostic; rejection of the S3 voice connection affects readiness. Do not replace working S3 certificates only to remove an auxiliary event.
+
+## Transcripts
+
+A fresh installation enables panel transcripts with **24-hour retention**. Disable saving or change retention under **Settings**. Audio recordings stay off by default. Rerunning the installer preserves your existing privacy choices. See [privacy and data flow](privacy.md).
 
 ## Speech
 
@@ -31,3 +53,10 @@ Select a response language and a matching Piper voice together. Download, listen
 Native countdown timers are per speaker. Use a number and unit, e.g. “set a timer for two minutes”. Use a name for multiple timers. Stopping a native timer requires the owner's active voice connection; stopping a timer on another speaker is not implemented. An unconfirmed cancellation remains unconfirmed and is not reported as physically completed. No Cast replacement alert is enabled by this release.
 
 Arbitration reduces duplicate answers but cannot guarantee that the physically closest microphone wins: firmware gain, acoustics and timing differ. Test adjacent rooms with real speech; report reproducible examples and sanitized diagnostics.
+### Refreshing Home Assistant devices by voice
+
+Say **“sync devices”** or **“refresh device list”** to refresh Spoofoogle’s shared catalog of entity names, devices and rooms. The command is handled locally and supports Polish and English. Replies use English when the speech language is English, otherwise Polish.
+
+The refresh usually takes seconds, depending on HA and the MCP connection. After 1.5 seconds the speaker can acknowledge that work continues in the background; the job has a 30-second budget. Say **“device sync status”** to check the result. Concurrent requests share one job, and repeated requests within 10 seconds reuse its result. Failed refreshes preserve the previous catalog. Only identity and room metadata are cached, never current device states.
+
+This does not reload HA integrations, pair new hardware or expose entities to Assist. If an entity works in HA but cannot be controlled by voice, also check its **Assist exposure** in Home Assistant. The compatible MCP server must allow read-only WebSocket commands through `ha_call_service` (`get_states` and the entity, device and area registries).

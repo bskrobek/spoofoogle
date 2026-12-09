@@ -19,6 +19,10 @@ class Supervisor:
   self.root=Path(root);self.workers={};self.scan_version=None;self.retry_after={};self.max_workers=read_json(self.root/'deployment.json',{}).get('max_speakers',MAX_WORKERS)
   if self.max_workers is not None and (type(self.max_workers) is not int or self.max_workers<1):raise ValueError('Invalid speaker process limit')
  def start(self,key,mode):
+  from speaker_retirement import retired
+  if retired(self.root,key):raise ValueError('Ten profil został usunięty ze Spoofoogle.')
+  from provisioning_control import paused
+  if paused(self.root):raise ValueError('Obsługa jest wstrzymana na czas konfiguracji Google Home.')
   if mode not in ('test','setup','agent'):raise ValueError('Unsupported mode')
   if key in self.workers:raise ValueError('Speaker is already running')
   if self.max_workers is not None and len(self.workers)>=self.max_workers:raise ValueError('Speaker process limit reached')
@@ -118,6 +122,8 @@ class Supervisor:
     profile=read_json(profile_path(self.root,key),{})
     if profile.get('state')=='starting':profile['state']='active';atomic_json(profile_path(self.root,key),profile);self.retry_after.pop(key,None)
  def resume_requested(self):
+  from provisioning_control import paused
+  if paused(self.root):return
   from device_onboarding import transport_verified,target,key_for
   for path in storage(self.root,'device_profiles').glob('*.json'):
    profile=read_json(path,{})

@@ -42,6 +42,11 @@ def mcp_connection(root,secrets=None):
   if token:headers['Authorization']='Bearer '+token
  return {'url':item['url'],'headers':headers,'source':'existing_configuration'}
 
+def optional_mcp_connection(root,secrets=None):
+ if _read(Path(root)/'voice_device.json',{}).get('standalone') is True:return None
+ try:return mcp_connection(root,secrets)
+ except ValueError:return None
+
 def _fingerprint(value):return hashlib.sha256(json.dumps(value,sort_keys=True,separators=(',',':')).encode()).hexdigest()
 
 def public_state(root):
@@ -100,7 +105,7 @@ def save(root,data):
   if not key:raise ValueError('Najpierw podaj klucz OpenAI API.')
   if not current['dependencies_ready']:raise ValueError('Zainstaluj biblioteki OpenAI API i MCP na serwerze.')
   from openai_api_backend import check_connection
-  checked=check_connection(root,options=proposed,key=key,connection=mcp_connection(root,stored))
+  checked=check_connection(root,options=proposed,key=key,connection=optional_mcp_connection(root,stored))
  with config_lock(shared_root(root)):
   if public_state(root)['revision']!=expected:raise ValueError('Ustawienia AI zmieniły się podczas sprawdzania. Odśwież panel.')
   path=shared_root(root)/'assistant_backend.json';raw=_read(path,{})

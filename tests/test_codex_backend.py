@@ -14,6 +14,18 @@ class CodexBackendTests(unittest.TestCase):
             self.assertEqual(backend.home_mcp_args(config),[])
             self.assertFalse(config.exists())
 
+    def test_mcp_timeout_matches_catalog_and_leaves_voice_budget_headroom(self):
+        from ha_entity_catalog import MCP_TIMEOUT_SECONDS
+        from voice_agent_budget import VOICE_BUDGET_SECONDS
+        with tempfile.TemporaryDirectory() as directory:
+            config=Path(directory)/'config.toml'
+            config.write_text('[mcp_servers.home-assistant]\nurl="http://127.0.0.1/mcp"\n')
+            args=backend.home_mcp_args(config)
+        self.assertIn('mcp_servers.home-assistant.tool_timeout_sec=12',args)
+        self.assertEqual(MCP_TIMEOUT_SECONDS,12)
+        self.assertLess(MCP_TIMEOUT_SECONDS,VOICE_BUDGET_SECONDS)
+        self.assertEqual(VOICE_BUDGET_SECONDS,18)
+
     def test_codex_selection_never_calls_deepseek(self):
         import speech_pipeline
         with tempfile.TemporaryDirectory() as directory:

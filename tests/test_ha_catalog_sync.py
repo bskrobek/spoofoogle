@@ -1,0 +1,75 @@
+import json,tempfile,threading,time,unittest
+from pathlib import Path
+from unittest.mock import patch
+import ha_catalog_sync as sync
+import ha_entity_catalog as catalog
+
+class SyncTests(unittest.TestCase):
+    def test_commands_are_only_polish_and_english_and_exact(self):
+        self.assertEqual(set(sync.COMMANDS),{'pl','en'})
+        self.assertEqual(set(sync.STATUS_COMMANDS),{'pl','en'})
+        with patch.object(sync,'request_sync',return_value={'state':'ready'}) as request,patch.object(sync,'message',side_effect=lambda root,text:text):
+            for phrases in sync.COMMANDS.values():
+                for phrase in phrases:self.assertIn('Odświeżyłam',sync.handle(phrase,Path('/unused')))
+            self.assertEqual(request.call_count,sum(map(len,sync.COMMANDS.values())))
+            self.assertIsNone(sync.handle('turn on sync devices lamp',Path('/unused')))
+            self.assertIsNone(sync.handle('wyłącz urządzenia',Path('/unused')))
+
+    def test_status_commands_do_not_start_a_job(self):
+        with patch.object(sync,'status',return_value={'state':'idle'}),patch.object(sync,'request_sync') as request,patch.object(sync,'message',side_effect=lambda root,text:text):
+            for phrases in sync.STATUS_COMMANDS.values():
+                for phrase in phrases:self.assertIn('Nie uruchomiono',sync.handle(phrase,Path('/unused')))
+            request.assert_not_called()
+
+    def test_background_job_is_shared_deduplicated_and_has_a_cooldown(self):
+        entered=threading.Event();release=threading.Event()
+        def refresh(**kwargs):
+            entered.set();release.wait(3);return {'count':3}
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)/'app';root.mkdir()
+            with patch.object(catalog,'refresh',side_effect=refresh) as work:
+                started=time.monotonic()
+                first=sync.request_sync(root,wait=0)
+                self.assertLess(time.monotonic()-started,.5)
+                self.assertTrue(entered.wait(1))
+                self.assertEqual(first['state'],'running')
+                self.assertEqual(sync.request_sync(root,wait=0)['state'],'running')
+                self.assertEqual(work.call_count,1)
+                release.set()
+                for _ in range(100):
+                    if sync.status(root)['state']!='running':break
+                    time.sleep(.01)
+                self.assertEqual(sync.status(root)['state'],'ready')
+                self.assertEqual(sync.request_sync(root)['state'],'recent')
+                self.assertEqual(work.call_count,1)
+
+    def test_failed_sync_reports_error_without_removing_cached_metadata(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)/'app';root.mkdir();cache=root/'ha_entity_catalog.json'
+            cache.write_text('{"old":true}')
+            with patch.object(catalog,'refresh',side_effect=TimeoutError('private endpoint')):
+                value=sync.request_sync(root)
+            self.assertEqual(value['state'],'error')
+            self.assertEqual(value['error_type'],'TimeoutError')
+            self.assertNotIn('private endpoint',json.dumps(value))
+            self.assertEqual(cache.read_text(),'{"old":true}')
+
+    def test_worker_resolves_status_to_shared_configuration_root(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)/'app';root.mkdir()
+            (root/'assistant_backend.json').write_text('{}')
+            worker=Path(directory)/'worker';worker.mkdir()
+            (worker/'assistant_backend.json').symlink_to(root/'assistant_backend.json')
+            self.assertEqual(sync._status_path(root),sync._status_path(worker))
+
+    def test_responses_use_english_or_polish_fallback(self):
+        text='Odświeżyłam listę urządzeń z Home Assistanta.'
+        for code in ('pl','de','fr','es','it','nl'):
+            with patch.object(sync,'selected',return_value=code):
+                self.assertEqual(sync.message(Path('/unused'),text),text)
+        with patch.object(sync,'selected',return_value='en'):
+            self.assertEqual(sync.message(Path('/unused'),text),'I refreshed the Home Assistant device list.')
+        for phrase in ('synchronisiere die Geräte','synchronise les appareils','sincroniza los dispositivos','sincronizza i dispositivi','synchroniseer de apparaten'):
+            with patch.object(sync,'request_sync') as request:
+                self.assertIsNone(sync.handle(phrase,Path('/unused')))
+                request.assert_not_called()

@@ -62,6 +62,9 @@ def short_unresolved_action(question):
     return bool(words and re.fullmatch(r'wlacz|wylacz|ustaw|nastaw|otworz|zamknij|zapal|zgas|anuluj|zatrzymaj',words[0]))
 
 def answer(question, history=None, retry_transcription=None):
+    from ha_catalog_sync import handle as handle_sync
+    sync_response=handle_sync(question,ROOT)
+    if sync_response is not None:return sync_response
     from local_music import handle as handle_music
     music_response=handle_music(question,ROOT)
     if music_response is not None:return music_response
@@ -86,6 +89,8 @@ def answer(question, history=None, retry_transcription=None):
             if matches(candidate,load(ROOT)['conversation_end_phrases']):return ''
             if candidate!=question:
                 question=candidate
+                sync_response=handle_sync(question,ROOT)
+                if sync_response is not None:return sync_response
                 timer_response=handle_timer(question,root=ROOT)
                 if timer_response is not None:return timer_response
                 local_response=handle(question,history=history,root=ROOT)

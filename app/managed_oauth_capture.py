@@ -10,6 +10,8 @@ from registration_capture_server import Capture,handler,atomic_json
 from device_onboarding import key_for
 from panel_data import read_json
 
+CAPTURE_SECONDS = 300
+
 def verified_profile(root,key):
     import re
     if not re.fullmatch('[a-f0-9]{16}',key):raise ValueError('Invalid speaker key')
@@ -55,9 +57,9 @@ class ManagedCapture(Capture):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--key',required=True);parser.add_argument('--seconds',type=int,default=180)
+    parser.add_argument('--key',required=True);parser.add_argument('--seconds',type=int,default=CAPTURE_SECONDS)
     parser.add_argument('--prepare-only',action='store_true');args=parser.parse_args()
-    if not 10<=args.seconds<=180:raise ValueError('Capture window must be 10–180 seconds')
+    if not 10<=args.seconds<=CAPTURE_SECONDS:raise ValueError('Capture window must be 10–300 seconds')
     os.umask(0o077)
     root=Path(__file__).resolve().parent
     profile=verified_profile(root,args.key);directory=prepare_directory(root,args.key,profile)

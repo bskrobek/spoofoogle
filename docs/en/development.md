@@ -1,4 +1,4 @@
-﻿# Development and clean source exports
+# Development and clean source exports
 
 Use Python 3.12+ and a project venv. Run `.venv/bin/python tools/run_tests.py`: it exports allowlisted source into a disposable directory, uses an isolated HOME and blocks external networking/raw sockets and service mutations. Never run discovery or transport tests directly against a live installation.
 
@@ -11,11 +11,12 @@ npm run check:i18n
 node node_modules/playwright-core/cli.js install chromium
 .venv/bin/python tools/make_ui_fixture.py --output runtime/ui-test-fixtures.json
 npm run test:ui
+node tools/ui_onboarding_smoke.cjs runtime/ui-test-fixtures.json
 ```
 
 UI text uses `uiT`, `uiH` and `uiText`. Translate static labels and owned backend messages in app/locales/ui.en.json; do not translate device names, rooms, transcripts, custom context or entity IDs. `uiH` translates a static HTML skeleton before interpolating escaped data. Regenerate the bundle after catalog changes. Keep recognition/response language separate from the UI locale.
 
-The browser suite uses synthetic data and checks both locales, desktop/mobile, empty/discovered devices, blocked storage, stale speaker selection and unsaved form language switching. Downloaded models are tested separately from unit tests. Do not equate mocked transports with hardware acceptance.
+The browser suite uses synthetic data and checks both locales, desktop/mobile, empty/discovered devices, blocked storage, stale speaker selection and unsaved form language switching. The onboarding journey separately exercises AI sign-in, discovery/selection, skipping HA, local rooms, per-device response confirmation, reload/resume and old-profile removal in PL/EN at desktop/mobile sizes. Changed setup instructions must stay consistent in app.js, onboarding.js, owned backend messages and the English translation catalog. Downloaded models are tested separately from unit tests. Do not equate mocked transports with hardware acceptance.
 
 For a public release, export into a new directory:
 

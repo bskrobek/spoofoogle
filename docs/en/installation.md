@@ -1,4 +1,4 @@
-﻿# Installation
+# Installation
 
 Use a normal, unprivileged user on Ubuntu 24.04+ or Debian 13. The project directory must belong to that user. Python 3.12+ is required; Debian 12's default Python does not satisfy this. Use a separate interpreter with `--python /absolute/path/python3.12` rather than replacing the system Python. Runtime installation does not need Node.js.
 
@@ -16,9 +16,13 @@ After successful Spoofoogle preparation and voice testing, you can block the spe
    ```
    The script asks for speech language/model and a dashboard password. It uses sudo only for apt and installing systemd units. Python libraries and models live inside the project. Network detection generates configuration; ambiguous routes/interfaces must be resolved in Settings. It does not factory-reset or automatically enroll speakers.
 3. Open `http://SERVER_LAN_IP:8088` from the trusted LAN. Choose EN/PL and sign in. Browser language is saved only in that browser.
-4. Configure AI and HA as described in [configuration](configuration.md), then discover and prepare one speaker before adding others.
+4. Follow the automatically opened [first-run wizard](first-run.md): Google Home pairing → AI → scan/select speakers → optional HA and local rooms → prepare and confirm every speaker. Without HA, choose the standalone option for conversations and native timers.
 
-The default AI backend is Codex CLI. If no CLI is found, the installer downloads the pinned official package, verifies SHA-256, installs it under `~/.local/lib/mini-codex-VERSION` and creates `~/bin/codex`. An existing CLI is kept. Sign in through the panel after installation; authentication is not automated or copied. Configure the service user's Home Assistant MCP connection before preparing speakers.
+Fresh installations enable **panel transcripts with 24-hour retention**; audio recordings stay off. Change these options under **Settings**. The installer preserves an existing privacy configuration, including disabled transcripts.
+
+When the wizard requests a power restart, start the download window first, unplug the indicated speaker for 10 seconds, then reconnect it. **Open that same speaker in the Google Home app and change its volume**, then say “Hey Google” and ask a question during the countdown. The device download window lasts **up to 5 minutes** and ends earlier on successful capture. Confirm the audible response for each speaker; TLS files alone are not a successful test.
+
+The default AI backend is Codex CLI. If no CLI is found, the installer downloads the pinned official package, verifies SHA-256, installs it under `~/.local/lib/mini-codex-VERSION` and creates `~/bin/codex`. An existing CLI is kept. Sign in through the panel after installation; authentication is not automated or copied. Home Assistant is optional: prepare the speaker without HA, or configure the shared connection in AI → Home Assistant connection.
 
 OpenAI API is an experimental opt-in: `bash install.sh --ai-backend openai`. Physical-speaker voice operation has not been confirmed for that backend. On rerun, an existing backend selection is preserved; change it in the panel.
 
@@ -37,6 +41,14 @@ Prerequisites installed by apt: python3-venv, python3-dev, build-essential, ipro
 Models are selected from a bounded public catalog. Piper downloads use a fixed repository revision, sizes and checksums, followed by a synthesis check. Whisper downloads resolve an explicit repository revision and are loaded locally before publication. Downloaded model provenance is saved beside the weights. Read the selected Piper model card before redistributing it.
 
 Existing preferences and password are preserved on rerun. Change installed speech choices in the dashboard. Back up the entire installation privately before updating; a clean source release is not a settings backup. Stop workers before replacing runtime code, preserve local configuration/model/runtime directories, then restart services and repeat a voice test.
+
+## Restarting and configuring again
+
+Installed system services start with the host. After a reboot, sign in at the server's current LAN address and resume the wizard or dashboard; a configured speaker may wait for a new voice question. Reserve the host address in DHCP.
+
+**Run setup again** restarts wizard progress, not the software installation: credentials, device OAuth data and local rooms are retained, and new voice confirmations are required. Use the normal AI, Speakers, Speech and rooms, and Settings tabs to edit the same saved configuration without the wizard.
+
+Running `bash install.sh` again updates/prepares an existing directory and preserves its settings/password; it is not a factory reset. A genuinely fresh installation requires stopping the existing services, making a private backup and using a clean source directory. Verify unit paths before switching installations and avoid running two interceptors for the same speaker. Google Home pairing does not need to be removed merely to reinstall the dashboard.
 
 ## Service checks
 

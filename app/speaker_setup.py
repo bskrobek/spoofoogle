@@ -7,17 +7,23 @@ from speaker_ha_binding import BINDING_MESSAGES
 
 TERMINAL={'ready','error','cancelled','interrupted'}
 MESSAGES={
+ 'scanning':'Odświeżam wykrywanie głośnika w sieci.',
  'queued':'Przygotowanie zostało zlecone.', 'checking':'Sprawdzam urządzenie i zasoby instalacji.',
  'preparing_tls':'Sprawdzam i przygotowuję wspólne certyfikaty usług dla tej instalacji.',
  'binding':'Sprawdzam przypisanie do Home Assistant.', 'starting':'Uruchamiam lokalną obsługę urządzenia.',
  'awaiting_restart':'Brakuje własnej konfiguracji urządzenia. Rozpocznij etap pobrania przed jego restartem.',
  'starting_capture':'Przygotowuję ograniczone okno pobrania konfiguracji.',
- 'capturing':'Teraz odłącz głośnik na 10 sekund i podłącz ponownie. Pobieranie dotyczy tylko jego własnego OAuth.',
+ 'capturing':'Odłącz głośnik na 10 sekund i podłącz ponownie. Po uruchomieniu otwórz ten głośnik w aplikacji Google Home i zmień jego głośność. Następnie powiedz Hey Google i zadaj pytanie.',
  'awaiting_voice':'Powiedz Hey Google i zadaj krótkie pytanie przy tym głośniku.',
  'awaiting_confirmation':'Odpowiedź została wysłana. Potwierdź, czy była słyszalna i nie było błędu.',
  'activating':'Włączam stałą obsługę głośnika.', 'ready':'Konfiguracja i test głośnika zostały potwierdzone.',
  'cancelled':'Przygotowanie anulowane.', 'interrupted':'Przygotowanie zostało przerwane. Możesz uruchomić je ponownie.'}
 ERRORS={
+ 'needs_discovery':'Nie udało się ponownie wykryć tego głośnika. Sprawdź zasilanie i Google Home, ponów skanowanie i wybierz aktualny wpis.',
+ 'device_unreachable':'Głośnik nie odpowiada w LAN. Sprawdź zasilanie, konfigurację Google Home i aktualny adres IP, a następnie ponów skanowanie.',
+ 'capture_no_oauth':'Nie otrzymano żądania OAuth od głośnika. Sprawdź, czy po restarcie głośnik jest dostępny w Google Home i pod tym samym adresem IP.',
+ 'stop_before_mode_change':'Najpierw wyłącz obsługę głośnika, aby zmienić tryb HA.',
+ 'ha_mcp_missing':"Nie skonfigurowano połączenia z Home Assistant. Uzupełnij adres serwera MCP albo wybierz tryb bez Home Assistant.",
  'tls_bundle_required':'Uruchom automatyczne przygotowanie TLS w ustawieniach instalacji.',
  'tls_partial_installation':'Istnieje niekompletny zestaw TLS. Dotychczasowe pliki nie zostały zastąpione; sprawdź diagnostykę lub przywróć zestaw z kopii.',
  'tls_public_pin_mismatch':'Pobrany certyfikat CA ma inny odcisk. Przygotowanie zostało zatrzymane.',
@@ -75,6 +81,11 @@ def requirements(profile,root):
     except (ValueError,OSError,KeyError):result['invalid_config']=True
     return result
 
+def mcp_configured(root):
+    from ai_backend_settings import mcp_connection
+    try:return bool(mcp_connection(root).get('url'))
+    except (ValueError,OSError):return False
+
 def status(root,key,profile=None):
     job=read_json(folder(root,key)/'state.json',{})
     if job and job.get('phase') not in TERMINAL and time.time()-job.get('updated',0)>20 and not alive(job):
@@ -83,6 +94,7 @@ def status(root,key,profile=None):
     fields=('id','phase','message','updated','error_code','checks','remaining_seconds','google_requests','confirmed_at')
     value={k:job[k] for k in fields if k in job}
     value['busy']=bool(job and phase not in TERMINAL)
+    value['mcp_configured']=mcp_configured(root)
     value['actions']={'start':not value['busy'],'cancel':value['busy'],
                       'bootstrap':phase=='awaiting_restart' and not pending,
                       'confirm':phase=='awaiting_confirmation' and not pending}
@@ -94,10 +106,16 @@ def status(root,key,profile=None):
         if not job:
             value['phase']='existing' if value['configuration_ready'] else 'needs_preparation'
             value['message']='Konfiguracja rozruchowa jest zapisana.' if value['configuration_ready'] else 'Przygotuj własną konfigurację rozruchową tego urządzenia.'
+    if not value['busy'] and not value['mcp_configured']:
+        value['ha_notice']=ERRORS['ha_mcp_missing']
+        if value.get('error_code') in ('needs_ha','ha_mcp_missing'):value['message']=ERRORS['ha_mcp_missing']
     return value
 
-def start(root,speaker_id,allow_google):
+def start(root,speaker_id,allow_google,standalone=False):
+    if type(standalone) is not bool:raise ValueError('Nieprawidłowy tryb HA.')
     if type(allow_google) is not bool:raise ValueError('Nieprawidłowe ustawienie pobierania konfiguracji.')
+    from provisioning_control import paused
+    if paused(root):raise ValueError('Obsługa jest wstrzymana na czas konfiguracji Google Home.')
     from speaker_registry import resolve
     from device_onboarding import manager_ready
     speaker=resolve(speaker_id,root)
@@ -113,7 +131,7 @@ def start(root,speaker_id,allow_google):
         directory.mkdir(parents=True,exist_ok=True)
         (directory/'command.json').unlink(missing_ok=True)
         ident=uuid.uuid4().hex;now=time.time()
-        request={'id':ident,'key':key,'device_id':speaker['discovery_id'],'allow_google':allow_google,'created':now}
+        request={'id':ident,'key':key,'device_id':speaker['discovery_id'],'allow_google':allow_google,'standalone':standalone,'created':now}
         atomic_json(directory/'request.json',request)
         state={'id':ident,'phase':'queued','message':MESSAGES['queued'],'created':now,'updated':now,'pid':0}
         atomic_json(directory/'state.json',state)
@@ -140,8 +158,8 @@ def command(root,key,job_id,action):
 
 def api(data,root):
     if not isinstance(data,dict):raise ValueError('Nieprawidłowe żądanie przygotowania.')
-    if data.get('action')=='start' and set(data)=={'action','speaker_id','allow_google'}:
-        return {'setup':start(root,data['speaker_id'],data['allow_google'])}
+    if data.get('action')=='start' and {'action','speaker_id','allow_google'}<=set(data) and not set(data)-{'action','speaker_id','allow_google','standalone'}:
+        return {'setup':start(root,data['speaker_id'],data['allow_google'],data.get('standalone',False))}
     if set(data)=={'action','speaker_id','job_id'}:
         from speaker_registry import canonical_id
         return {'setup':command(root,canonical_id(data['speaker_id'],root),data['job_id'],data['action'])}

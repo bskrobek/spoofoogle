@@ -18,7 +18,7 @@ function walk(node){
  }
  for(const value of Object.values(node)){if(Array.isArray(value))value.forEach(walk);else if(value&&typeof value==='object'&&value.type)walk(value);}
 }
-walk(acorn.parse(fs.readFileSync(path.join(root,'app/panel/app.js'),'utf8'),{ecmaVersion:'latest'}));
+for(const file of ['app.js','onboarding.js'])walk(acorn.parse(fs.readFileSync(path.join(root,'app/panel',file),'utf8'),{ecmaVersion:'latest'}));
 for(const match of fs.readFileSync(path.join(root,'app/panel/index.html'),'utf8').matchAll(/data-i18n(?:-(?:title|aria-label|placeholder))?="([^"]*)"/g))add(match[1].replaceAll('&quot;','"').replaceAll('&amp;','&'));
 const missing=[...required].filter(key=>typeof catalog[key]!=='string'||!catalog[key]);
 if(missing.length){console.error(JSON.stringify({missing},null,2));process.exit(1);}

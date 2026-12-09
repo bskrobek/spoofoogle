@@ -22,6 +22,10 @@ class AgentLoopTests(unittest.IsolatedAsyncioTestCase):
   counts=stats()
   text=await api.run_turn(client,session,tools or [tool()],{'model':'gpt-6.2-sol','web_search':False},'Synthetic instructions',[{'role':'user','content':'Synthetic question'}],{'reasoning_effort':'low'},counts)
   return text,client,session,counts
+ async def test_general_answer_works_without_a_mcp_session_or_discovery_tools(self):
+  client=NS(responses=NS(create=AsyncMock(return_value=response(text='Four.'))))
+  text=await api.run_turn(client,None,[],{'model':'gpt-6.2-sol','web_search':False},'Synthetic instructions',[{'role':'user','content':'Two plus two?'}],{'reasoning_effort':'low'},stats())
+  self.assertEqual(text,'Four.');self.assertEqual(client.responses.create.call_args.kwargs['tools'],[])
  async def test_general_answer_does_not_call_mcp_or_keep_remote_history(self):
   text,client,session,counts=await self.run_agent([response(text='Cztery.')])
   self.assertEqual(text,'Cztery.');session.call_tool.assert_not_awaited()
@@ -69,6 +73,10 @@ class BackendConfigurationTests(unittest.TestCase):
   self.connection=patch.object(settings,'mcp_connection',return_value={'url':'http://127.0.0.1/private-synthetic-mcp','headers':{'Authorization':'Bearer synthetic-mcp-token'},'source':'test'})
   self.connection.start();self.addCleanup(self.connection.stop)
  def save(self,**changes):return settings.save(self.root,{'expected_revision':settings.public_state(self.root)['revision'],**changes})
+ def test_openai_can_be_saved_without_home_assistant(self):
+  with patch.object(settings,'mcp_connection',side_effect=ValueError),patch('openai_api_backend.check_connection',return_value={'ok':True}) as check:
+   value=self.save(backend='openai',api_key='sk-synthetic-openai-no-ha-12345',model='gpt-6.2-sol')
+  self.assertEqual(value['backend'],'openai');self.assertFalse(value['mcp_configured']);self.assertIsNone(check.call_args.kwargs['connection'])
  def test_key_and_mcp_secrets_never_appear_in_public_settings(self):
   key='sk-synthetic-openai-secret-123456'
   value=self.save(backend='codex',api_key=key,model='gpt-6.2-sol',web_search=True)

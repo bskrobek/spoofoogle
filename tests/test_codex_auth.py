@@ -106,7 +106,7 @@ class CleanProfileTests(unittest.TestCase):
   with tempfile.TemporaryDirectory() as directory:
    path=Path(directory)/'config.toml'
    path.write_text('[mcp_servers.home-assistant]\nurl="http://127.0.0.1/mcp"\n')
-   self.assertIn('mcp_servers.home-assistant.tool_timeout_sec=8',home_mcp_args(path))
+   self.assertIn('mcp_servers.home-assistant.tool_timeout_sec=12',home_mcp_args(path))
    path.write_text('[mcp_servers.home-assistant]\nurl="http://127.0.0.1/mcp"\nenabled=false\n')
    self.assertEqual(home_mcp_args(path),[])
 

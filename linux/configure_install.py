@@ -1,4 +1,4 @@
-﻿"""Create first-install preferences without importing models or overwriting data."""
+"""Create first-install preferences without importing models or overwriting data."""
 import argparse,getpass,json,os,sys
 from pathlib import Path
 PROJECT=Path(__file__).resolve().parents[1]
@@ -48,7 +48,7 @@ def choices(argv=None):
   from panel_server import password_record
   atomic_json(auth,password_record(password));auth.chmod(0o600)
  # Never create user credentials or home/device identities from examples.
- for name,value in [('assistant_backend.json',{'backend':args.ai_backend}),('timer_settings.json',{'enabled':True,'native_voice':True}),('privacy.json',{'save_transcripts':False,'save_recordings':False})]:
+ for name,value in [('assistant_backend.json',{'backend':args.ai_backend}),('timer_settings.json',{'enabled':True,'native_voice':True}),('privacy.json',{'save_transcripts':True,'save_recordings':False,'transcript_retention_minutes':1440})]:
   target=PROJECT/'app'/name
   if not target.exists():atomic_json(target,value)
  print(json.dumps({'speech_language':preferences['speech_language'],'whisper_model':preferences['whisper_model'],'piper_voice':preferences['piper_voice'],'configured':True}))

@@ -1,4 +1,4 @@
-﻿name: Source tests
+name: Source tests
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
@@ -33,4 +33,4 @@ jobs:
       - if: matrix.python == '3.12'
         run: .venv/bin/python tools/make_ui_fixture.py --output runtime/ui-test-fixtures.json
       - if: matrix.python == '3.12'
-        run: npm run test:ui
+        run: npm run test:ui && node tools/ui_onboarding_smoke.cjs runtime/ui-test-fixtures.json

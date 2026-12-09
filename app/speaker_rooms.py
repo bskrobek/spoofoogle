@@ -119,6 +119,7 @@ def save(speaker_id, area_id, expected, root, client=None):
                 bindings[profile['id']] = binding
                 atomic_json(bindings_path, bindings)
                 profile.update(room=room, agent_available=True)
+                profile.pop('standalone',None)
                 atomic_json(path, profile)
                 _materialize(root, speaker_id, profile=profile)
         return {'ok': True, 'speaker_id': speaker_id, 'room': room, 'area_id': area_id,

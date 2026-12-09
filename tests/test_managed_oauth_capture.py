@@ -22,6 +22,14 @@ class ManagedCaptureGuardTests(unittest.TestCase):
     def remaining(self):
         with patch.object(Path,'read_bytes',return_value=b'/srv/app/device_test_worker.py\0--key\0'+self.key.encode()+b'\0'):
             return self.capture.remaining()
+    def test_five_minute_window_allows_a_slow_restart_but_still_expires(self):
+        from managed_oauth_capture import CAPTURE_SECONDS,ManagedCapture
+        self.assertEqual(CAPTURE_SECONDS,300)
+        self.capture=ManagedCapture(self.root,self.key,self.profile,self.directory,123,CAPTURE_SECONDS)
+        self.capture.oauth_deadline=time.monotonic()+75
+        self.assertGreater(self.remaining(),60)
+        self.capture.oauth_deadline=time.monotonic()-1
+        self.assertEqual(self.remaining(),0)
     def test_only_live_isolated_expected_speaker_can_capture(self):
         self.assertGreater(self.remaining(),0)
         for change in ({'block_wan':False},{'running':False},{'pid':124},{'speaker_ip':'192.168.50.32'},{'updated':time.time()-30}):

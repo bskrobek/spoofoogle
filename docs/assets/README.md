@@ -1,6 +1,6 @@
 # README artwork
 
-Dashboard images are captures of the actual panel in Chromium with synthetic data. Timings are illustrative, not benchmarks. No real device names, network configuration, recordings, credentials or conversations are used.
+Dashboard images are captures of the actual panel in Chromium with synthetic data. Timings are illustrative, not benchmarks. Captures are examples, not an exact reference for every current setup card; the first-run guide describes the current preparation flow. No real device names, network configuration, recordings, credentials or conversations are used.
 
 To regenerate screenshots from a development checkout:
 

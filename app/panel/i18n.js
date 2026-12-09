@@ -53,7 +53,7 @@
   language=next;try{localStorage.setItem(storageKey,next);}catch{}
   apply();window.dispatchEvent(new CustomEvent('spoofoogle-language-change'));
  }
- window.SpoofoogleI18n={t,T,H,htmlString,setLanguage,get language(){return language;},get locale(){return language==='pl'?'pl-PL':'en-GB';}};
+ window.SpoofoogleI18n={t,T,H,htmlString,setLanguage,apply,get language(){return language;},get locale(){return language==='pl'?'pl-PL':'en-GB';}};
  document.querySelectorAll('[data-ui-language]').forEach(select=>select.addEventListener('change',()=>setLanguage(select.value)));
  window.addEventListener('storage',event=>{if(event.key===storageKey&&['pl','en'].includes(event.newValue)){language=event.newValue;apply();window.dispatchEvent(new CustomEvent('spoofoogle-language-change'));}});
  apply();

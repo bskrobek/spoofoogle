@@ -9,13 +9,13 @@ for(const item of [...fixtures.devices.speakers,...fixtures.devices.devices]){
  item.health={...item.health,state:'waiting_voice',issues:[{code:'voice_connection_missing',message:'Brak bieżącego połączenia głosowego z głośnikiem.',action:'diagnostics'}]};
 }
 (async()=>{
- const server=http.createServer((req,res)=>{const file={'/':'index.html','/app.js':'app.js','/i18n.js':'i18n.js','/i18n_catalog.js':'i18n_catalog.js','/styles.css':'styles.css','/favicon.svg':'favicon.svg','/logo-mark.png':'logo-mark.png'}[req.url];if(!file){res.writeHead(404).end();return;}res.setHeader('content-type',file.endsWith('.js')?'application/javascript':file.endsWith('.css')?'text/css':file.endsWith('.svg')?'image/svg+xml':file.endsWith('.png')?'image/png':'text/html');res.end(fs.readFileSync(path.join(base,file)));});
+ const server=http.createServer((req,res)=>{const file={'/':'index.html','/app.js':'app.js','/onboarding.js':'onboarding.js','/i18n.js':'i18n.js','/i18n_catalog.js':'i18n_catalog.js','/styles.css':'styles.css','/favicon.svg':'favicon.svg','/logo-mark.png':'logo-mark.png'}[req.url];if(!file){res.writeHead(404).end();return;}res.setHeader('content-type',file.endsWith('.js')?'application/javascript':file.endsWith('.css')?'text/css':file.endsWith('.svg')?'image/svg+xml':file.endsWith('.png')?'image/png':'text/html');res.end(fs.readFileSync(path.join(base,file)));});
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const browser=await chromium.launch({executablePath:process.env.MINI_TEST_CHROMIUM||undefined,headless:true});
  const results=[];
  try{
   for(const uiLanguage of ['pl','en'])for(const viewport of [{width:1440,height:1000},{width:390,height:844}])for(const mode of ['empty','devices','blocked-storage','stale-selection']){
-   const context=await browser.newContext({viewport,colorScheme:'light'});const page=await context.newPage();const errors=[];const routes=[];
+   const context=await browser.newContext({viewport,colorScheme:'light'});const page=await context.newPage();const errors=[];const routes=[];let mcpOverride=null;const mcpRequests=[];
    await page.addInitScript(language=>{try{localStorage.setItem('spoofoogle.ui-language',language);localStorage.setItem('spoofoogle.theme','light');}catch{}},uiLanguage);
    page.on('pageerror',error=>errors.push(error.message));page.on('dialog',async dialog=>{errors.push('Unexpected dialog: '+dialog.message());await dialog.dismiss();});
    if(mode==='blocked-storage')await page.addInitScript(()=>{Object.defineProperty(window,'localStorage',{get(){throw new DOMException('Blocked','SecurityError');}});});
@@ -24,8 +24,10 @@ for(const item of [...fixtures.devices.speakers,...fixtures.devices.devices]){
     if(url.pathname==='/api/session')data={configured:true,authenticated:true};
     else if(url.pathname==='/api/state'){
      if(url.searchParams.get('speaker')==='deleted-speaker'){status=400;data={error:'Nieznany głośnik.'};}
-     else data=fixtures[mode==='devices'?'devices':'empty'];
-    }else if(url.pathname==='/api/areas')data={areas:[],devices:[]};
+     else {data=fixtures[mode==='devices'?'devices':'empty'];if(mcpOverride)data={...data,ai_backend:mcpOverride};}
+    }else if(url.pathname==='/api/mcp'){mcpRequests.push(route.request().postDataJSON());mcpOverride={...fixtures[mode==='devices'?'devices':'empty'].ai_backend,mcp_configured:true,revision:'synthetic-mcp-revision'};data={ai_backend:mcpOverride};}
+    else if(url.pathname==='/api/mcp/check')data={mcp:{ok:true,message:'Połączenie z Home Assistant potwierdzone. Możesz pobrać pokoje i przygotować głośnik.'}};
+    else if(url.pathname==='/api/areas')data={areas:[],devices:[]};
     else if(url.pathname==='/api/logout')data={ok:true};
     else if(url.pathname.includes('models'))data={models:[]};
     else data={codex_auth:{state:'signed_out'}};
@@ -59,8 +61,40 @@ for(const item of [...fixtures.devices.speakers,...fixtures.devices.devices]){
      assert(pipeline.missing.includes(mode==='blocked-storage'||uiLanguage==='en'?'No data':'Brak danych'));
      assert(pipeline.missing.includes(mode==='blocked-storage'||uiLanguage==='en'?'Shared defaults':'Wspólne wartości domyślne'));
     }
+    if(name==='ai'&&mode==='devices'){
+     assert.equal(await page.locator('#ha-mcp-form').count(),1,'MCP has an independent form');
+     assert(await page.locator('#ha-mcp-url').isVisible(),'MCP settings visible with Codex');
+     await page.locator('#ha-mcp-url').fill('http://127.0.0.1:9583');
+     await page.locator('#ha-mcp-token').fill('synthetic-browser-mcp-token');
+     await page.locator('#ha-mcp-form button[type="submit"]').click();
+     await page.waitForFunction(()=>state.ai_backend?.revision==='synthetic-mcp-revision');
+     await page.locator('[data-mcp-check]').waitFor();
+     assert.equal(mcpRequests.length,1);assert.equal(mcpRequests[0].expected_revision,fixtures.devices.ai_backend.revision,'MCP form uses AI revision, not speaker settings revision');assert.equal(mcpRequests[0].token,'synthetic-browser-mcp-token');
+     assert.equal(await page.locator('#ha-mcp-token').inputValue(),'','MCP token cleared after save');
+     await page.locator('[data-mcp-check]').click();
+     await page.waitForFunction(()=>document.querySelector('#ha-mcp-feedback')?.textContent.length>0);
+     assert((await page.locator('#ha-mcp-feedback').innerText()).includes(uiLanguage==='en'?'verified':'potwierdzone'));
+     const rooms=await page.evaluate(()=>{const original=state.ai_backend;state.ai_backend={...original,mcp_configured:false};try{return areaForms();}finally{state.ai_backend=original;}});
+     assert(rooms.includes('href="#ai"'),'missing MCP rooms guidance links to connection settings');
+     assert(!rooms.includes('ha-area-create'),'HA room creation requires a connection');
+    }
     if(name==='timers'){const text=await page.locator('#main').innerText();assert(text.includes(mode==='blocked-storage'||uiLanguage==='en'?'Timer sound':'Dźwięk timera'));assert(!text.includes('Dzwonek na Mini'));assert(!text.includes('automatyczne wznowienie muzyki'));}
     if(name==='devices'&&mode==='devices'){
+     const mcp=await page.evaluate(()=>{
+      const original=state.speakers.find(s=>s.driver==='managed');
+      const render=configured=>{const node=document.createElement('div');node.innerHTML=speakerSetupCard({...original,status:'checked',setup:{...original.setup,busy:false,mcp_configured:configured}});return {text:node.textContent,alert:node.querySelector('[role="alert"]')?.textContent,disabled:node.querySelector('[data-setup-action="start"]').disabled,link:node.querySelector('[role="alert"] a')?.getAttribute('href')};};
+      const missing=render(false),configured=render(true);setupStandaloneChoices.set(original.speaker_id,false);const requiresHA=render(false);setupStandaloneChoices.delete(original.speaker_id);return {missing,configured,requiresHA};
+     });
+     assert.equal(mcp.missing.disabled,false,'explicit standalone mode permits preparation without MCP');
+     assert(mcp.requiresHA.alert.includes(uiLanguage==='en'?'Home Assistant is not connected':'Home Assistant nie jest połączony'));
+     assert(mcp.requiresHA.alert.includes(uiLanguage==='en'?'AI tab':'zakładce AI'),'MCP guidance identifies configuration location');
+     assert.equal(mcp.missing.alert,undefined,'standalone setup hides unrelated HA instructions');
+     assert.equal(mcp.requiresHA.disabled,true,'HA mode requires a configured MCP connection');
+     assert.equal(mcp.requiresHA.link,'#ai');
+     assert.equal(mcp.configured.alert,undefined,'configured MCP hides missing-configuration guidance');
+     assert.equal(mcp.configured.disabled,false,'configured MCP permits preparation');
+
+     for(const summary of await page.locator('.setup-details > summary').all())await summary.click();
      const text=await page.locator('#main').innerText();
      assert(text.includes(uiLanguage==='en'?'Waiting for voice connection':'Oczekuje na połączenie głosowe'));
      assert(text.includes(uiLanguage==='en'?'No current voice connection to the speaker.':'Brak bieżącego połączenia głosowego z głośnikiem.'));

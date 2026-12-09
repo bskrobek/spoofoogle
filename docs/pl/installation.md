@@ -1,4 +1,4 @@
-﻿# Instalacja
+# Instalacja
 
 Użyj zwykłego użytkownika Ubuntu 24.04+ lub Debiana 13. Katalog projektu musi należeć do niego. Wymagany jest Python 3.12+; domyślny Python Debiana 12 jest za stary. Można wskazać osobny interpreter przez `--python /pełna/ścieżka/python3.12`, bez zastępowania Pythona systemowego. Działająca aplikacja nie wymaga Node.js.
 
@@ -16,9 +16,13 @@ Po udanym przygotowaniu i teście głosowym w Spoofoogle możesz zablokować gł
    ```
    Skrypt pyta o język mowy, model i hasło panelu. Sudo jest potrzebne tylko do apt i instalacji usług systemd. Biblioteki Pythona oraz modele pozostają w katalogu projektu. Wykrywanie sieci tworzy konfigurację; niejednoznaczny interfejs lub trasę trzeba wybrać w Ustawieniach. Instalator nie resetuje ani nie dodaje automatycznie głośników.
 3. Otwórz `http://IP_SERWERA_LAN:8088`, wybierz PL/EN i zaloguj się. Język panelu zapisuje się w tej przeglądarce.
-4. Skonfiguruj AI i HA według [instrukcji](configuration.md), następnie wykryj i przygotuj najpierw jeden głośnik.
+4. Przejdź automatycznie otwarty [kreator pierwszej konfiguracji](first-run.md): Google Home → AI → skan i wybór głośników → opcjonalne HA i lokalne pokoje → przygotowanie i potwierdzenie każdego urządzenia. Bez HA wybierz tryb samodzielny do rozmów i natywnych timerów.
 
-Domyślnym backendem AI jest Codex CLI. Jeśli nie zostanie wykryty, instalator pobiera przypiętą oficjalną paczkę, sprawdza SHA-256, instaluje ją w `~/.local/lib/mini-codex-WERSJA` i tworzy `~/bin/codex`. Obecny CLI jest zachowywany. Po instalacji zaloguj się przez panel; logowanie nie jest automatyzowane ani kopiowane. Przed przygotowaniem głośników skonfiguruj połączenie Home Assistant MCP użytkownika usługi.
+Świeża instalacja włącza **transkrypcje w panelu z retencją 24 godzin**; nagrania dźwięku pozostają wyłączone. Zmienisz to w **Ustawieniach**. Instalator zachowuje istniejącą konfigurację prywatności, również wyłączone transkrypcje.
+
+Gdy kreator poprosi o restart, najpierw uruchom okno pobierania, odłącz wskazany głośnik na 10 sekund i podłącz ponownie. **W aplikacji Google Home otwórz ten sam głośnik i zmień jego głośność**, potem powiedz „Hey Google” i zadaj pytanie podczas odliczania. Okno pobierania trwa **do 5 minut** i kończy się wcześniej po zapisaniu danych. Potwierdź słyszalną odpowiedź każdego urządzenia; same pliki TLS nie oznaczają udanego testu.
+
+Domyślnym backendem AI jest Codex CLI. Jeśli nie zostanie wykryty, instalator pobiera przypiętą oficjalną paczkę, sprawdza SHA-256, instaluje ją w `~/.local/lib/mini-codex-WERSJA` i tworzy `~/bin/codex`. Obecny CLI jest zachowywany. Po instalacji zaloguj się przez panel; logowanie nie jest automatyzowane ani kopiowane. Home Assistant jest opcjonalny: przygotuj głośnik bez HA albo skonfiguruj wspólne połączenie w AI → Połączenie z Home Assistant.
 
 OpenAI API jest opcją eksperymentalną: `bash install.sh --ai-backend openai`. Obsługa głosowa z fizycznym głośnikiem nie została potwierdzona dla tego backendu. Ponowne uruchomienie instalatora zachowuje istniejący wybór backendu; zmieniaj go w panelu.
 
@@ -37,6 +41,14 @@ Apt instaluje: python3-venv, python3-dev, build-essential, iproute2, nftables, l
 Modele pochodzą z ograniczonego publicznego katalogu. Piper korzysta z przypiętej rewizji, rozmiarów i sum kontrolnych, a potem przechodzi próbę syntezy. Whisper pobiera konkretną rewizję i przechodzi próbę lokalnego załadowania. Obok modeli zapisywane jest pochodzenie. Przed rozpowszechnianiem głosu przeczytaj jego kartę modelu.
 
 Ponowne uruchomienie zachowuje ustawienia i hasło. Zmiany języka istniejącej instalacji zapisuj w panelu. Przed aktualizacją zrób prywatną kopię całej instalacji. Czysta paczka źródeł nie jest kopią ustawień. Przed wymianą kodu zatrzymaj procesy, zachowaj lokalną konfigurację, modele i runtime, potem uruchom usługi i powtórz test głosowy.
+
+## Restart i ponowna konfiguracja
+
+Zainstalowane usługi startują wraz z serwerem. Po restarcie zaloguj się pod aktualnym adresem LAN i wróć do kreatora lub panelu; skonfigurowany głośnik może czekać na nowe pytanie głosowe. Zarezerwuj adres serwera w DHCP.
+
+**Uruchom kreator ponownie** rozpoczyna nowe przejście kreatora, a nie reinstalację programu: dane logowania, OAuth urządzeń i lokalne pokoje pozostają zachowane; wymagane są nowe potwierdzenia odpowiedzi. Te same zapisane ustawienia zmienisz bez kreatora w AI, Głośnikach, Mowa i pokoje oraz Ustawieniach.
+
+Ponowne `bash install.sh` przygotowuje lub aktualizuje istniejący katalog i zachowuje ustawienia/hasło; nie jest resetem aplikacji. Świeża instalacja wymaga zatrzymania obecnych usług, prywatnej kopii zapasowej i czystego katalogu źródeł. Przed przełączeniem sprawdź ścieżki usług i nie uruchamiaj dwóch instancji przechwytujących te same głośniki. Sama reinstalacja panelu nie wymaga usuwania sparowania w Google Home.
 
 ## Usługi
 

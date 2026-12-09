@@ -1,4 +1,4 @@
-﻿import contextlib,importlib.util,io,json,os,tempfile,unittest
+import contextlib,importlib.util,io,json,os,tempfile,unittest
 from pathlib import Path
 from unittest.mock import patch
 
@@ -22,6 +22,19 @@ class FirstInstallBackendTests(unittest.TestCase):
    root=self.prepare(d);module=self.module(root)
    self.invoke(module,['--yes'])
    self.assertEqual(json.loads((root/'app/assistant_backend.json').read_text()),{'backend':'codex'})
+ def test_new_install_enables_panel_transcripts_with_one_day_retention_but_no_recordings(self):
+  from privacy import settings
+  with tempfile.TemporaryDirectory() as d:
+   root=self.prepare(d);module=self.module(root);self.invoke(module,['--yes'])
+   actual=settings(root/'app')
+   self.assertTrue(actual['save_transcripts']);self.assertFalse(actual['save_recordings'])
+   self.assertEqual(actual['transcript_retention_minutes'],1440)
+ def test_reinstall_preserves_explicitly_disabled_transcripts_and_retention(self):
+  with tempfile.TemporaryDirectory() as d:
+   root=self.prepare(d);module=self.module(root);self.invoke(module,['--yes'])
+   path=root/'app/privacy.json';configured={'save_transcripts':False,'save_recordings':False,'transcript_retention_minutes':60}
+   path.write_text(json.dumps(configured));self.invoke(module,['--yes'])
+   self.assertEqual(json.loads(path.read_text()),configured)
  def test_api_requires_explicit_selection_and_is_preserved_on_rerun(self):
   with tempfile.TemporaryDirectory() as d:
    root=self.prepare(d);module=self.module(root)
