@@ -19,7 +19,10 @@ def validate(data):
 
 
 def selected_model(root=ROOT):
-    configured=load(root).get('cli_model')
+    path=Path(root)/'assistant_backend.json'
+    try:shared=json.loads(path.read_text(encoding='utf-8-sig')).get('codex',{})
+    except (OSError,ValueError):shared={}
+    configured=shared['model'] if 'model' in shared else load(root).get('cli_model')
     if configured:return configured
     import tomllib
     path=Path.home()/'.codex/config.toml'

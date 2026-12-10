@@ -1,4 +1,4 @@
-"""Bounded mDNS discovery. No ARP, port sweep, pairing or device changes."""
+"""Bounded mDNS discovery and read-only version metadata; no pairing or changes."""
 import ipaddress,json,socket,threading,time
 from pathlib import Path
 from panel_data import ROOT,atomic_json
@@ -36,6 +36,8 @@ def scan(root=ROOT,duration=4):
         browser=ServiceBrowser(zeroconf,'_googlecast._tcp.local.',Listener())
         time.sleep(max(1,min(6,duration)))
         with lock:items=list(found.values())
+        from speaker_firmware import enrich
+        enrich(items)
         _LAST=time.monotonic()
         atomic_json(Path(root)/'panel_devices.json',{'scanned_at':time.time(),'devices':items})
         return len(items)

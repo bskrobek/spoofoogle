@@ -1,7 +1,17 @@
-﻿# Validation scope
+# Validation scope
 
-Automated source tests run in an isolated temporary tree without real HA, speaker traffic or service changes. Browser tests use synthetic fixtures. Model download and synthesis checks validate the selected downloaded artifacts, not physical speaker compatibility.
+## Automated checks
 
-A public source audit checks the export allowlist, manifest, common credential formats and an optional private identifier denylist. It does not replace a manual release review or establish firmware trust. Hardware readiness requires the guided test on the user's own device.
+The isolated Python runner creates a disposable source tree and HOME, blocks external networking/raw sockets and service mutations, and reports blocked operations separately from assertions. It exercises configuration, scoped speaker state, native timer logic, transport fixtures, API/MCP adapters, account snapshots and privacy filtering without real devices or cloud accounts.
 
-Installation-specific reports are deliberately excluded from this public document. See the release checklist and bilingual documentation for reproducible checks.
+Provider cases include OpenAI credit exhaustion, DeepSeek insufficient balance, billing quotas/spending limits, temporary request limits, separate credentials/models, key deletion without backend switching and no repeated home actions after uncertain dispatch. Mocked success is not a successful paid API request or a physical-speaker voice test.
+
+Browser checks use synthetic data in PL/EN and desktop/mobile sizes. They cover empty/discovered devices, stale selection, storage restrictions, edits during refresh/language changes, first-run steps, account/model forms, room controls, native timer guidance and specific error badges. The EN audit expands sections and wizard stages, while the backend guard checks literal user-facing errors/statuses against the catalog. A correctly labelled Polish voice phrase is user configuration, not an untranslated EN label.
+
+Downloaded-model load/synthesis checks validate the chosen artifacts, not speaker firmware compatibility. Public CI has no real HA account or speakers. Keep hardware model, firmware, selected backend and test outcome separate from automated counts; see [development](docs/en/development.md) / [praca nad kodem](docs/pl/development.md) for reproducible commands.
+
+## Source-release audit
+
+The source exporter uses an allowlist and creates a manifest/archive. The release audit checks manifest integrity, common credential formats and an optional private identifier denylist. It does not replace manual review, remove secrets from prior git history or establish firmware trust. Inspect the final source, docs and synthetic artwork before publication.
+
+Installation-specific logs, account/credit responses, device identities, personal rooms and private test reports are deliberately excluded from this public document. See the [release checklist](RELEASE_CHECKLIST.md).

@@ -81,6 +81,22 @@ class WizardTests(unittest.TestCase):
   self.assertTrue(discovery_identity_conflict({'id':'old-device','ip':'10.42.0.32'},self.root))
   self.assertFalse(discovery_identity_conflict({'id':'new-device','ip':'10.42.0.32'},self.root))
 
+ def test_clicking_a_previous_step_preserves_saved_choices(self):
+  self.step('ha',selected=[key_for('synthetic-speaker')],ha_choice='skip')
+  result=self.action('goto',target_step='ai')
+  self.assertEqual(result['step'],'ai');self.assertEqual(result['selected'],[key_for('synthetic-speaker')]);self.assertEqual(result['ha_choice'],'skip')
+ def test_clicking_a_future_or_unknown_step_cannot_skip_validation(self):
+  self.step('ai')
+  for target in ('ai','finish','unknown'):
+   with self.assertRaises(ValueError):self.action('goto',target_step=target)
+  self.assertEqual(wizard.status(self.root)['step'],'ai')
+ def test_finished_wizard_requires_restart_before_navigation(self):
+  self.step('finish',completed=True)
+  for action,data in [('goto',{'target_step':'ai'}),('back',{}),('next',{})]:
+   with self.assertRaises(ValueError):self.action(action,**data)
+  self.assertTrue(wizard.status(self.root)['completed'])
+  result=self.action('restart');self.assertFalse(result['completed']);self.assertEqual(result['step'],'google_home')
+
 class LocalRoomTests(unittest.TestCase):
  def setUp(self):
   self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup);self.root=Path(self.tmp.name)/'app';self.root.mkdir()

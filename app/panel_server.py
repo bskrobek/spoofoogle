@@ -187,11 +187,22 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(200,{'codex_auth':value})
             except ValueError as error:return self.reply(400,{'error':str(error)})
             except Exception:return self.reply(500,{'error':'Nie udało się wykonać operacji logowania Codexa.'})
+        if path=='/api/ai/key/delete':
+            try:
+                from ai_backend_settings import delete_key
+                return self.reply(200,{'ai_backend':delete_key(self.server.root,data)})
+            except ValueError as error:return self.reply(400,{'error':str(error)})
+        if path=='/api/ai/usage':
+            try:
+                if set(data)!={'provider'}:raise ValueError('Nieprawidłowe żądanie zużycia AI.')
+                from ai_account_usage import snapshot
+                return self.reply(200,snapshot(self.server.root,data['provider']))
+            except ValueError as error:return self.reply(400,{'error':str(error)})
         if path=='/api/ai/models':
             try:
-                if set(data)-{'api_key'}:raise ValueError('Nieprawidłowe żądanie listy modeli.')
+                if set(data)-{'api_key','provider'}:raise ValueError('Nieprawidłowe żądanie listy modeli.')
                 from api_model_catalog import available_models
-                return self.reply(200,available_models(self.server.root,key=data.get('api_key')))
+                return self.reply(200,available_models(self.server.root,key=data.get('api_key'),provider=data.get('provider')))
             except ValueError as error:return self.reply(400,{'error':str(error)})
         if path in ('/api/ai','/api/ai/check'):
             try:

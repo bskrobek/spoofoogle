@@ -59,6 +59,9 @@ def speakers(root,service_state=None):
   if state=='active' and 0<=time.time()-scan.get('scanned_at',0)<=300 and new.get('ip') and new['ip']!=item['ip']:state='address_changed'
   result.append({'speaker_id':key,'id':key,'discovery_id':device_id,'name':meta.get('name',item.get('name',item['model'])),'room':item.get('room',''),'ip':item['ip'],'mac':item.get('mac'),'model':item['model'],'generation':2 if item['model']=='Google Nest Mini' else 1,'driver':'managed','resume_on_startup':profile.get('desired_mode','agent' if raw in ('active','starting','restarting') else None)=='agent' if profile else False,'status':state,'status_label':STATUS_LABELS[state],'profile_ready':profile is not None,'standalone':bool(profile and profile.get('standalone')),'agent_available':bool(profile and profile.get('agent_available')),'configured':False,'port':8009,'report':profile.get('test',{}) if profile else {},'discovered_at':item.get('discovered_at'),'isolated_context':True})
  for item in result:
+  from speaker_firmware import public_metadata
+  discovery=primary_discovery if item['driver']=='primary' else discovered.get(item.get('discovery_id'),{})
+  item['firmware']=public_metadata(discovery.get('firmware',{}))
   from local_rooms import room_for
   local=room_for(item.get('discovery_id'),root)
   item['local_room_id']=local['id'] if local else None

@@ -1,62 +1,107 @@
 # Configuration
 
-For a new installation, start with the [first-run wizard](first-run.md). The same saved settings remain editable in the normal dashboard tabs; rerunning the wizard is optional.
+Start with the [first-run wizard](first-run.md). The wizard and normal tabs use the same saved configuration. **Initial setup** is in the top bar; rerunning it preserves credentials, rooms and device OAuth data, and requires fresh voice confirmations.
 
-## AI and optional Home Assistant
+## Dashboard sections and scope
 
-**Codex CLI** with your own ChatGPT sign-in is the default backend. The installer keeps an existing CLI or installs the pinned official package after checking SHA-256. Complete sign-in under **AI → Codex CLI**. No account credentials are bundled.
-
-**OpenAI API is an experimental alternative.** Save your key, choose an available model and use the panel's connection check. If HA is configured, the check also verifies MCP access/tool discovery; without HA it checks the AI connection. Automated adapter tests do not confirm physical-speaker voice operation, account balance or future billing. API usage is billed separately from ChatGPT.
-
-HA is optional for both backends. Without it, prepare the speaker with **Without Home Assistant for now** for conversations and native timers. Local rooms and speaker display names are available without HA. Each device still needs Google Home pairing, its own bootstrap/OAuth preparation and an audible voice test.
-
-For HA, use the shared **AI → Home Assistant connection** form. Save the full compatible HTTP MCP endpoint, including its secret path when applicable, and check the connection. The standard ha-mcp app/add-on uses a secret URL path and normally leaves the Bearer field empty; other HTTP servers may require a token. The HA dashboard URL is not the MCP endpoint. This form configures the local client and the service user's Codex CLI; no OpenAI API key is needed for Codex. See the [HA setup steps](first-run.md#connect-home-assistant) for Cast, Assist entity exposure and the required custom `ha_*` interface.
-
-To add HA to a standalone speaker later, stop that speaker, assign its actual HA area and start handling again. Saving an HA room switches it to HA mode. **Settings → Prefer local Home Assistant** selects the native Assist-first route for supported home commands; standalone mode does not use it.
-
-## Speakers, names and rooms
-
-Use **Speakers** to scan, prepare, run a voice test, start/stop handling or remove an inactive profile. For preparation, follow [the five-minute download and voice-test sequence](first-run.md#5-prepare-and-test-each-speaker), including changing **that speaker's volume in the Google Home app** after restart. TLS generation is automatic; it does not require manually preparing a certificate for every speaker.
-
-Discovery uses local Google Cast mDNS advertisements, not HA, and initially shows the name supplied by the speaker. UUID/MAC checks preserve device identity. A fresh scan lasts five minutes; preparation automatically attempts to rediscover an unprepared device if its earlier result is no longer usable. A factory reset can create a new UUID, so choose the current scanned entry.
-
-| Item | Source and behavior |
+| Location | Settings and scope |
 | --- | --- |
-| Speaker identity | Cast UUID with LAN/MAC validation; a matching name or IP is insufficient |
-| Display name | Initially Cast; an editable Spoofoogle label does not rename Google Home or an HA device |
-| Local room | Created in **Speech and rooms**, with a stable local ID; works without HA |
-| HA room | Read from HA, matched to the speaker's Cast UUID and stored with stable HA area/device IDs |
-| HA mapping | Explicitly map a local room, then apply its assignment to each intended speaker; names are not automatically matched |
+| **AI Assistant → Connections** | AI provider and model for the whole house, account balance/limits, and shared HA MCP connection |
+| **AI Assistant → Responses** | Effort and reply style for shared speaker defaults or one speaker |
+| **AI Assistant → Context** | Shared household instructions and additional context for one speaker |
+| **Speech and rooms → Voice** | Whisper, Piper, response/recognition language and listening behavior; shared defaults or one speaker |
+| **Speech and rooms → Commands** | Local command phrases, time units, number words and music aliases; shared defaults or one speaker |
+| **Speech and rooms → Rooms** | Shared local rooms, speaker display names and explicit HA mappings |
+| **Settings** | Network, shared speaker arbitration, local HA preference and transcript retention |
+| **Timers / Diagnostics** | Events for all speakers or the selected device |
 
-You can rename a local room without changing its ID or existing assignments. Mapping it does not rename the HA area. Writing a speaker's HA room requires a verified readback; stop that speaker before changing its HA assignment or HA mode. Without Google Cast in HA, standalone voice preparation still works; HA binding requires the integration.
+Scope labels identify shared settings, default speaker settings and device overrides. The speaker selector is hidden in global connection/room sections. Background refresh updates data while preserving edits, expanded details, focus and selected text. The dashboard has one dark theme. EN/PL is a browser preference, independent of speech.
 
-**All speakers** selects shared defaults in normal settings tabs; a specific speaker can have overrides. The installation wizard uses its own selected-device list and does not show the global speaker selector. Both routes save the same underlying configuration.
+## AI connections and models
 
-## Reading status
+Choose **Codex CLI**, **OpenAI API** or **DeepSeek API** in **AI Assistant → Connections**, select the model there and save. This choice applies to every speaker; conversations and context remain separate. Changing the dropdown alone does not activate the draft.
 
-A preparation card shows one setup status, the current instruction and the actions available at that step. Expand **Details and diagnostics** for TLS, this device's own OAuth/bootstrap data, public configuration and transport events.
+| Provider | Setup | Account information |
+| --- | --- | --- |
+| Codex CLI, installation default | Sign in with your own supported ChatGPT account; refresh the available model list | Quota windows, reset times and daily token data when supported by the installed CLI |
+| OpenAI API, experimental | Enter an OpenAI API key, refresh models, select one and save | Link to OpenAI billing; the normal project key does not expose a credit balance here |
+| DeepSeek API, experimental | Enter a separate DeepSeek key, refresh models, select one and save | Balance and currency returned by DeepSeek |
 
-A confirmed setup test is historical evidence. **Active** depends on current voice readiness; after a service/host restart a configured speaker may wait for a new voice connection or question. A running process or existing files alone do not prove that the speaker can answer now. Do not confirm an audible answer just because the server reports it was sent.
+Codex keeps an existing CLI or uses the installer’s pinned official package with SHA-256 verification. **Default Codex model** follows the CLI configuration. Saving a shared Codex model takes precedence over legacy per-speaker model overrides; upgrades leave old choices effective until a shared model is saved. The overview reads the effective configuration.
 
-Normal native voice replies do not require successful `play.googleapis.com` logging. Auxiliary failures are diagnostic; rejection of the S3 voice connection affects readiness. Do not replace working S3 certificates only to remove an auxiliary event.
+OpenAI and DeepSeek retain separate keys and model choices. An empty key field preserves the saved key; the browser never receives its value. **Delete API key** removes only that provider’s locally saved key, leaving the backend/model unchanged. It is disabled without a saved key. If the active API loses its key, add one or choose another backend yourself. Environment-provided keys must be changed on the server. Deleting a saved key does not revoke it at the provider.
 
-## Transcripts
+Model lists and access checks use the selected provider/key. A successful check confirms model access and optional MCP tool discovery, not available credit or an audible answer. **Connected** reflects the latest check or Codex sign-in, and a known API failure is shown separately. Codex sign-in alone is not a response test. API usage is billed separately from ChatGPT; complete a real voice test on your own speaker. Automated adapter checks do not establish physical-speaker compatibility for either API backend.
 
-A fresh installation enables panel transcripts with **24-hour retention**. Disable saving or change retention under **Settings**. Audio recordings stay off by default. Rerunning the installer preserves your existing privacy choices. See [privacy and data flow](privacy.md).
+### Response settings
 
-## Speech
+Effort and reply style stay in **Responses** and support speaker defaults/overrides. OpenAI uses the selected effort. DeepSeek maps Low to disabled thinking (`none`), Medium to `low`, and High to `high`. Higher effort can increase latency. Supported local timers/HA commands run before cloud AI; failed or uncertain home actions are not automatically replayed or moved to another provider.
 
-**Speech and rooms** separates recognition language, response language and dashboard language. Install the desired Whisper model before selecting it. `tiny/base` need less memory; larger models may improve recognition at higher latency. Automatic language detection can misidentify short commands. The recognition prompt is vocabulary guidance, not a command or transcript replacement.
+## DeepSeek API
 
-Select a response language and a matching Piper voice together. Download, listen to the browser sample, then save. Existing speaker overrides keep their settings. Changing language does not translate custom command phrases, room aliases or household context. Local command profiles follow the saved Whisper recognition language: PL uses Polish; EN, auto and other languages fall back to English. Add or replace timer, ringing-stop, conversation-end and HA sync phrases in **Speech and rooms → Local voice commands**. Profiles are kept separately by recognition language and use the normal shared/per-speaker scope. See [custom command examples and time units](voice-commands.md). HA Assist uses the configured speech language unless explicitly overridden in advanced local policy. Music rules have their own language selection.
+Get your own key from [DeepSeek Platform](https://platform.deepseek.com/), choose **DeepSeek API**, refresh the model list and save. The initial model is `deepseek-flash`; use the returned list for account availability. This adapter uses the [Responses API](https://api-docs.deepseek.com/guides/responses_api/) at `https://api.deepseek.com` with locally executed HA MCP tools. DeepSeek web search is not enabled in this integration. The OpenAI web-search option applies only to OpenAI.
 
-Native countdown timers are per speaker. Use a number and unit, e.g. “set a timer for two minutes”. Use a name for multiple timers. Stopping a native timer requires the owner's active voice connection; stopping a timer on another speaker is not implemented. An unconfirmed cancellation remains unconfirmed and is not reported as physically completed. No Cast replacement alert is enabled by this release.
+## Balance, limits and API errors
 
-Arbitration reduces duplicate answers but cannot guarantee that the physically closest microphone wins: firmware gain, acoustics and timing differ. Test adjacent rooms with real speech; report reproducible examples and sanitized diagnostics.
+Use **Refresh balance / limits** for the selected provider’s saved account. Reads have a 60-second cache and send no AI prompt or HA action. They do not use an unsaved draft key.
+
+- **DeepSeek:** available balance, currency and availability status. This endpoint does not return daily/weekly spend.
+- **Codex CLI:** actual quota-window lengths and reset times, commonly five hours and a week. They are not labelled as a daily quota. When supported, account tokens show today and the last seven days in UTC. These totals include other sessions on the same account. Older CLIs may expose limits without token activity.
+- **OpenAI:** a billing-dashboard link. Organization Costs/Usage requires a separate admin key; Spoofoogle does not request or store that key for this feature.
+
+Activity and Diagnostics distinguish **No API credit**, **Spending limit**, **API credit / quota**, **Request limit**, rejected keys, unavailable models, timeouts and provider outages. Matching spoken messages use PL/EN. A known provider error affects the connection display and is invalidated on a key change or cleared after a successful voice API answer. A model-access check does not clear a credit error. Older activity without an error code remains a generic API error. If an HA action was already dispatched, unconfirmed execution takes priority: check the device before repeating. See [troubleshooting](troubleshooting.md#api-billing-and-request-limits).
+
+## Home Assistant
+
+HA is optional for all three backends. Without it, prepare a speaker with **Without Home Assistant for now** for conversations and native timers. Each device still needs Google Home pairing, identity-bound bootstrap/OAuth preparation and an audible test.
+
+Configure the shared MCP form in **AI Assistant → Connections**. Use one compatible [ha-mcp server](https://github.com/homeassistant-ai/ha-mcp), exposing the custom `ha_*` interface listed in [README](../../README.md#what-you-need). The built-in HA MCP integration is not a drop-in replacement. The UI’s **Where do I find the HA-MCP URL?** shows both supported installation paths:
+
+| HA-MCP installation | Where to obtain the full endpoint |
+| --- | --- |
+| HA-MCP Server integration inside HA | Settings → Devices & services → HA-MCP → Configure; enable Local network access, submit, reopen and copy the local direct-access URL, usually port 9584 |
+| Home Assistant MCP Server app/add-on | Settings → Apps/Add-ons → Home Assistant MCP Server → start → Logs; copy the full MCP Server URL, usually port 9583 |
+
+Paste the complete URL including its secret path. The usual secret-URL variant leaves Bearer empty; other compatible servers may need a token. The HA dashboard URL or a bare host/port is not the endpoint. A blank saved-URL field preserves the existing address; changing the URL without a token removes the old token. Save and check access: **Connected** appears only after a successful check of the current connection. Changing credentials invalidates that check. Restart already running speaker handling after changing MCP.
+
+The same connection serves the local HA route, Codex CLI and both API adapters. After a successful MCP check, **Prefer local Home Assistant** is enabled if no choice was saved; an explicit opt-out is preserved. Without a verified connection it is not enabled automatically. Expose intended entities to HA Assist for the native local route; this does not restrict every MCP tool. [Full HA setup](first-run.md#connect-home-assistant).
+
+## Speakers, names, rooms and firmware
+
+Discovery reads Google Cast mDNS advertisements, initially using the name supplied by the speaker. It does not need HA. UUID/MAC validation preserves identity; a name or matching IP is insufficient. A scan result is fresh for five minutes. Preparation attempts fresh discovery for an unprepared device if needed. A factory reset can change UUID: choose the current entry and retire the inactive old profile.
+
+| Item | Behavior |
+| --- | --- |
+| Spoofoogle display name | An editable local label; does not rename Google Home/HA or change identity |
+| Local room | Stable local ID, available without HA; renaming retains assignments |
+| HA room | Read from HA using its stable area/device IDs and matched through the speaker’s Cast UUID |
+| Local-to-HA mapping | Explicit; names are not automatically matched, and mapping alone does not move every speaker |
+| Firmware/build | Read-only Cast metadata from the last network scan, cached when available; unknown means it could not be read |
+
+For HA binding, Google Cast must discover the speaker in HA. Stop handling before changing its HA room or HA mode, apply an assignment to each intended speaker and verify the saved result. Adding HA later does not require reinstalling. The firmware label reports versions; it does not download, flash or update firmware.
+
+Use [the preparation sequence](first-run.md#5-prepare-and-test-each-speaker): shared TLS is automatic; the device download window is up to five minutes. After restarting the indicated speaker, change its volume in Google Home and ask a question during the countdown. Confirm only an actually audible, correct reply.
+
+A successful setup test is historical. A running manager/process or existing TLS files do not establish current voice readiness. After a restart a configured speaker may wait for a new question/voice connection. Auxiliary `play.googleapis.com`/`www.googleapis.com` events remain diagnostic when native speech works; rejection of the S3 voice connection affects readiness.
+
+## Speech and local commands
+
+**Voice** separates Whisper recognition language/model from response language/Piper voice. Download and verify weights before saving their selection. A download alone does not switch models. Automatic recognition can misidentify short commands. Advanced recognition hints guide vocabulary; they do not replace a transcript.
+
+The saved Whisper language selects the local command profile: PL gets Polish defaults; EN, auto and other languages get English defaults. UI language never translates custom phrases, units, room aliases or household context. An English panel with Polish recognition intentionally shows Polish spoken examples, with an explicit recognition-language label. Change Whisper/profile settings to use different spoken commands. [Editable phrases, units and number words](voice-commands.md).
+
 ### Refreshing Home Assistant devices by voice
 
-Say **“sync devices”** or **“refresh device list”** to refresh Spoofoogle’s shared catalog of entity names, devices and rooms. The command is handled locally. Built-in PL/EN phrases follow the saved Whisper profile; custom phrases can use other languages. Replies use Polish for Polish response settings and English otherwise.
+Default PL/EN sync and status phrases follow the Whisper profile. “Sync devices” refreshes shared entity/device/room metadata, not current state, hardware pairing or HA integrations. Work can continue in the background after a short acknowledgement; the job has a 30-second budget. Concurrent requests share a job; a short repeat reuses its result. Failed refreshes preserve the old catalog. Check Assist exposure for newly added entities. [Command behavior](voice-commands.md).
 
-The refresh usually takes seconds, depending on HA and the MCP connection. After 1.5 seconds the speaker can acknowledge that work continues in the background; the job has a 30-second budget. Say **“device sync status”** to check the result. Concurrent requests share one job, and repeated requests within 10 seconds reuse its result. Failed refreshes preserve the previous catalog. Only identity and room metadata are cached, never current device states.
+## Native timers
 
-This does not reload HA integrations, pair new hardware or expose entities to Assist. If an entity works in HA but cannot be controlled by voice, also check its **Assist exposure** in Home Assistant. The compatible MCP server must allow read-only WebSocket commands through `ha_call_service` (`get_states` and the entity, device and area registries).
+Timers belong to a speaker; use names for independent timers. Create, list, cancel and stop by voice near the owner. Remote cross-speaker cancellation is not implemented. An unconfirmed cancellation remains unconfirmed.
+
+For a sound test, select a speaker in **Timers** and follow the displayed five-second voice command. Examples use its saved phrases and seconds unit. Stop the ringing with its displayed stop phrase. Native operations need the voice conversation; there is no one-click native sound test or panel timer creation. The old three-second local/Cast test is shown only for the legacy transport, not for native speakers. No Cast replacement alert is enabled. [Timer troubleshooting](troubleshooting.md#timer-sound-test).
+
+## Speaker selection and transcripts
+
+The shared arbitration mode is in **Settings → Which speaker responds?**; technical comparisons remain in **Diagnostics**. It is a household policy, not an individual speaker setting. This release does not change an existing mode or guarantee the closest microphone wins. Compare real utterances in adjacent rooms: gain, acoustics and timing differ.
+
+Fresh installations enable transcripts with **six-hour retention**; audio recording is off. Change saving/retention in **Settings**. Upgrades preserve existing privacy choices. [Data flow and credentials](privacy.md).

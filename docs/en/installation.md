@@ -18,19 +18,20 @@ After successful Spoofoogle preparation and voice testing, you can block the spe
 3. Open `http://SERVER_LAN_IP:8088` from the trusted LAN. Choose EN/PL and sign in. Browser language is saved only in that browser.
 4. Follow the automatically opened [first-run wizard](first-run.md): Google Home pairing → AI → scan/select speakers → optional HA and local rooms → prepare and confirm every speaker. Without HA, choose the standalone option for conversations and native timers.
 
-Fresh installations enable **panel transcripts with 24-hour retention**; audio recordings stay off. Change these options under **Settings**. The installer preserves an existing privacy configuration, including disabled transcripts.
+Fresh installations enable **panel transcripts with 6-hour retention**; audio recordings stay off. Change these options under **Settings**. The installer preserves an existing privacy configuration, including disabled transcripts.
 
 When the wizard requests a power restart, start the download window first, unplug the indicated speaker for 10 seconds, then reconnect it. **Open that same speaker in the Google Home app and change its volume**, then say “Hey Google” and ask a question during the countdown. The device download window lasts **up to 5 minutes** and ends earlier on successful capture. Confirm the audible response for each speaker; TLS files alone are not a successful test.
 
-The default AI backend is Codex CLI. If no CLI is found, the installer downloads the pinned official package, verifies SHA-256, installs it under `~/.local/lib/mini-codex-VERSION` and creates `~/bin/codex`. An existing CLI is kept. Sign in through the panel after installation; authentication is not automated or copied. Home Assistant is optional: prepare the speaker without HA, or configure the shared connection in AI → Home Assistant connection.
+The default AI backend is Codex CLI. If no CLI is found, the installer downloads the pinned official package, verifies SHA-256, installs it under `~/.local/lib/mini-codex-VERSION` and creates `~/bin/codex`. An existing CLI is kept. Sign in through the panel after installation; authentication is not automated or copied. Home Assistant is optional: prepare the speaker without HA, or configure the shared connection in AI Assistant → Connections → Home Assistant connection.
 
-OpenAI API is an experimental opt-in: `bash install.sh --ai-backend openai`. Physical-speaker voice operation has not been confirmed for that backend. On rerun, an existing backend selection is preserved; change it in the panel.
+OpenAI API and DeepSeek API are experimental opt-ins: `bash install.sh --ai-backend openai` or `bash install.sh --ai-backend deepseek`. Configure the selected provider’s own key/model in **AI Assistant → Connections** after installation. Codex CLI remains the default. Automated adapters are tested; a complete API voice success on a physical speaker still needs your own verification. Installer reruns preserve an existing backend selection; change it in the panel.
 
 ## Options
 
 ```bash
 bash install.sh --speech-language pl --whisper-language pl --whisper-model small
 bash install.sh --speech-language de --piper-voice de_DE-thorsten-medium
+bash install.sh --ai-backend deepseek
 bash install.sh --skip-system-deps --no-services
 ```
 

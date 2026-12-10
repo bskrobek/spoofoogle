@@ -1,11 +1,34 @@
 # Prywatność i przepływ danych
 
-Whisper lokalnie rozpoznaje dźwięk, a Piper lokalnie syntezuje odpowiedź. Wybrany backend AI otrzymuje rozpoznany tekst, kontekst rozmowy i skonfigurowane informacje domu/urządzenia potrzebne do obsługi. Żądania HA trafiają do wskazanego MCP. Chmurowe AI i wyszukiwanie podlegają zasadom dostawcy. Lokalna mowa nie oznacza działania całego systemu offline.
+## Przetwarzanie lokalne i AI w chmurze
 
-Przygotowanie może pobrać własne dane bootstrap/OAuth głośnika w ograniczonym oknie do pięciu minut. Zgoda jest domyślnie zaznaczona i można ją odznaczyć; pobranie uruchamia się dopiero w toku przygotowania urządzenia. Lokalny cache dotyczy konkretnego urządzenia i jest potrzebny dla ścieżki zgodności. Nie trafia do paczki źródłowej i nie wolno go udostępniać. Instalator nie zawiera cudzego konta Google, ChatGPT, API ani HA.
+Whisper lokalnie transkrybuje dźwięk, a Piper lokalnie syntezuje odpowiedzi. Wybrany backend chmurowy otrzymuje rozpoznany tekst, rozmowę głośnika oraz skonfigurowany kontekst domu/urządzenia potrzebny do obsługi. Codex CLI korzysta z własnego logowania ChatGPT; OpenAI API i DeepSeek API z osobnych kluczy dostawców. Odpowiednie dane wejściowe i wyniki narzędzi HA mogą trafiać do wybranego dostawcy. Lokalna mowa nie oznacza działania całego asystenta offline.
 
-Po świeżej instalacji transkrypcje w panelu są domyślnie włączone z retencją 24 godzin. Zapis można wyłączyć lub zmienić retencję w Ustawieniach. Ponowne uruchomienie instalatora zachowuje zapisane wybory prywatności i nie włącza wyłączonych transkrypcji. Wyłączenie ich zapisu nie zatrzymuje przekazywania tekstu potrzebnego do odpowiedzi wybranemu AI w chmurze. Nagrania dźwięku pozostają domyślnie wyłączone. Opcjonalne przechwytywanie ma retencję; podczas przetwarzania może istnieć tymczasowy dźwięk. Metryki i stan timerów są lokalnie w runtime/, a logi mają ograniczenia. Dodatkowe przechwytywanie diagnostyczne sprawdzisz w Ustawieniach i Diagnostyce.
+Żądania Home Assistant korzystają z zapisanego MCP. Lokalny tor HA nadal komunikuje się z HA; dla obsługiwanych komend może ominąć zapytanie do chmurowego AI. Wyszukiwanie WWW DeepSeek jest wyłączone w integracji. Opcjonalne wyszukiwanie OpenAI podlega jego zasadom. Retencja i rozliczenia po stronie dostawcy wynikają z jego warunków.
 
-Skrót hasła panelu jest w runtime/panel_auth.json. Sekrety API/MCP, również tajna ścieżka adresu MCP, są zapisane lokalnie z ograniczonymi uprawnieniami i nie wracają w odpowiedziach panelu. Codex ma własny magazyn logowania. Język panelu i wybór głośnika to preferencje przeglądarki, nie dane logowania AI.
+## Zapisane dane i ustawienia domyślne
 
-Kopia instalacji zawiera dane wrażliwe. Publiczne źródła eksportuj przez tools/build_source.py, sprawdź manifest i uruchom tools/audit_release.py. Sam .gitignore nie usuwa już zatwierdzonych danych ani nie oczyszcza archiwum. Ujawniony sekret trzeba unieważnić i usunąć z historii, nie tylko z bieżącego pliku.
+| Dane | Postępowanie |
+| --- | --- |
+| Transkrypcje panelu | Włączone po świeżej instalacji, retencja sześć godzin; zmiana/wyłączenie w Ustawieniach |
+| Nagrania audio | Domyślnie wyłączone; podczas przetwarzania może istnieć tymczasowy dźwięk |
+| Metryki operacyjne | Ograniczone lokalne logi: czasy, wyniki transportu i dozwolone kategorie/status/kody błędów API |
+| Ostatni błąd dostawcy | Prywatny lokalny status powiązany z odciskiem klucza; bez surowej treści błędu, klucza i pytania |
+| Stan timerów | Lokalny stan per głośnik; żądanie wysłania/anulowania nie dowodzi wykonania na urządzeniu |
+| Firmware/kompilacja | Odczytane metadane wersji zachowane przy głośniku; bez pobierania binarnego firmware |
+| Saldo/limity | Odczyt na żądanie zapisanego konta, cache w pamięci serwera 60 sekund; może obejmować aktywność całego konta Codex |
+| Język UI / wybrany głośnik | Preferencje przeglądarki, niezależne od języka mowy i danych logowania |
+
+Ponowny instalator zachowuje wybory prywatności, również wyłączone transkrypcje. Wyłączenie ich zapisu nie zatrzymuje wysyłania tekstu potrzebnego do odpowiedzi AI. Dodatkowe przechwytywanie diagnostyczne ma własne ustawienia; przed włączeniem sprawdź Ustawienia/Diagnostykę. Przykłady mówienia oraz nazwy urządzeń i pokojów pozostają konfiguracją użytkownika także w angielskim interfejsie.
+
+## Przygotowanie urządzenia i dane logowania
+
+Przygotowanie może pobrać własną konfigurację bootstrap/OAuth wybranego głośnika w oknie do pięciu minut. Zgoda jest domyślnie zaznaczona, można ją odznaczyć, a pobranie zaczyna się wyłącznie w toku przygotowania. Cache jest związany z tożsamością urządzenia i potrzebny do zgodności; nie jest przenoszony na nową tożsamość Cast ani dodawany do eksportu źródeł.
+
+Panel zapisuje lokalnie skrót hasła. Dane API/MCP, także tajna ścieżka URL, mają ograniczone uprawnienia plików i nie wracają w stanie panelu. Codex ma własny magazyn logowania. UI otrzymuje wyłącznie informacje o obecności/źródle klucza, a nie jego wartość. Usunięcie zapisanego klucza zachowuje backend i nie unieważnia klucza u dostawcy. Klucz ze środowiska zmienia się na serwerze.
+
+Odczyt konta nie wysyła pytania AI ani akcji HA. DeepSeek otrzymuje własny klucz do odczytu salda. Codex pyta zalogowane konto; wyniki mogą obejmować inne aplikacje tego konta. Link rozliczeń OpenAI otwiera stronę dostawcy; Spoofoogle nie zbiera klucza administracyjnego do organizacyjnych rozliczeń.
+
+## Udostępnianie i wydania źródeł
+
+Kopie instalacji zawierają wrażliwą konfigurację, logi i tożsamości urządzeń. Nie publikuj runtime/, logs, modeli, OAuth, nagrań, zrzutów ruchu, kluczy ani logowania Codexa. Użyj [czystego eksportu](development.md), sprawdź manifest i uruchom audyt. .gitignore nie oczyszcza istniejącego commita ani archiwum. Ujawnione dane logowania unieważnij u wystawcy i sprawdź opublikowaną historię. Publiczne źródła nie zawierają danych domu/kont ani wag modeli. [Bezpieczeństwo](../../SECURITY.md).

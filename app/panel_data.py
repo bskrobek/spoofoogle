@@ -125,7 +125,7 @@ def turns(root=ROOT,include_devices=True,limit=30):
             capture_source='legacy_log' if capture is not None else None
         elapsed=row.get('elapsed_seconds')
         result.append({'timestamp':end,'stream':row.get('stream'),'delivery':row.get('delivery'),
-            'route':route,'event':event,'ai_backend':ai.get('backend'),'ai_model':ai.get('model'),'ai_error':ai.get('success') is False and event!='voice_cancelled','transcript_status':transcription_status(row,transcript,event,policy,now),'arbitration_winner':row.get('arbitration_winner'),'quiet_end_reason':row.get('quiet_end_reason'),
+            'route':route,'event':event,'ai_backend':ai.get('backend'),'ai_model':ai.get('model'),'ai_error':ai.get('success') is False and event!='voice_cancelled','ai_error_code':ai.get('error_code') if event!='voice_cancelled' else None,'ai_http_status':ai.get('http_status'),'ai_action_unconfirmed':ai.get('action_unconfirmed') is True,'transcript_status':transcription_status(row,transcript,event,policy,now),'arbitration_winner':row.get('arbitration_winner'),'quiet_end_reason':row.get('quiet_end_reason'),
             **({'transcript':transcript['transcript'][:2000]} if transcript else {}),'ha_error':ha.get('error_code') if event!='voice_cancelled' and ha.get('route')!='fallback' else None,
             'ha_fallback_reason':ha.get('error_code') if ha.get('route')=='fallback' else None,'error_type':row.get('error_type'),
             'capture':capture,'capture_source':capture_source,'stt':round(timing.get('whisper',0)+timing.get('whisper_retry',0),3),'stt_retry':timing.get('whisper_retry',0),'stt_retry_used':bool(row.get('stt_retry_used')),
@@ -157,7 +157,7 @@ def get_settings(root=ROOT):
     from agent_preferences import selected_model
     model=selected_model(root) or 'Domyślny model Codexa'
     backend=read_json(root/'assistant_backend.json',{}).get('backend','unknown')
-    if backend=='openai':
+    if backend in ('openai','deepseek'):
         from ai_backend_settings import config as api_config
         model=api_config(root)['model']
     return {'device':{'name':device.get('name','Google Home Mini'),'room':device.get('room',''),

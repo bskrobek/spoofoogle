@@ -1,4 +1,4 @@
-﻿# Security
+# Security
 
 The dashboard is for a trusted private LAN. It uses password authentication, Origin/Host checks and network restrictions. HTTP does not encrypt passwords or sessions. For access over an untrusted network use a secure tunnel/VPN; there is no built-in HTTPS listener. Never forward port 8088 to the public Internet.
 
@@ -9,3 +9,11 @@ The Mini compatibility profile depends on a known revoked intermediate certifica
 Do not publish installation JSON, runtime/, logs, models, keys, HA/API tokens, Codex authentication, device OAuth/bootstrap data, audio or packet captures. Use the allowlisted source exporter and release audit. See [privacy](docs/en/privacy.md) / [prywatność](docs/pl/privacy.md).
 
 Before enabling public issue reporting, repository maintainers should enable GitHub private vulnerability reporting. Report security issues through that private channel when available. Do not post credentials or exploitable private deployment details in public issues. This source package does not advertise an unconfigured email/contact address.
+
+## AI, MCP and account status
+
+Codex CLI, OpenAI API and DeepSeek API are independent authentication paths. The selected cloud provider can receive recognized text, configured context and relevant HA tool data. A local-first route does not enforce an allowlist on every AI-accessible MCP tool; expose only a trusted compatible server and review its permissions.
+
+Treat the complete secret MCP URL as a credential. Stored API keys/URL tokens are not returned to the browser. Deleting a local key does not revoke it at its provider, and environment credentials must be changed on the host. Balance/limit metadata is for the authenticated LAN panel and can cover the entire account. Spoofoogle does not collect an OpenAI admin billing key for this feature.
+
+Error diagnostics store only allowlisted categories, status and known provider codes, not raw SDK bodies, authentication headers or prompts. Last-error files are credential-fingerprinted private runtime data; account snapshots are cached in server memory. Keep both out of public releases. An uncertain HA action must be checked before repeating; a provider billing failure after dispatch is not proof that the action did not run.

@@ -24,9 +24,9 @@ Actual dashboard with **synthetic demonstration data**. Screenshots are illustra
 
 [![How Spoofoogle works - open full-size diagram](docs/assets/how-it-works-en.svg)](docs/assets/how-it-works-en.svg)
 
-Speech recognition and synthesis run locally. Codex CLI uses cloud AI; OpenAI API is an optional experimental alternative. Native timer operations use the speaker's own timer protocol. The diagram shows the main path, not every transport step; replies do not use Cast TTS.
+Speech recognition and synthesis run locally. Cloud AI can use Codex CLI, OpenAI API or DeepSeek API; Codex CLI is the installation default. Native timer operations use the speaker's own timer protocol. The diagram shows the main path, not every transport step; replies do not use Cast TTS.
 
-The dashed boundary contains your Linux host and local network; cloud AI is outside it. The web dashboard handles configuration and diagnostics. Codex CLI accesses compatible Home Assistant tools over MCP.
+The dashed boundary contains your Linux host and local network; cloud AI is outside it. The web dashboard handles configuration and diagnostics. The selected AI client accesses compatible Home Assistant tools over MCP; HA is optional for conversations and native timers.
 
 ## What you need
 
@@ -35,7 +35,7 @@ The dashed boundary contains your Linux host and local network; cloud AI is outs
 - A dedicated or always-on Linux host: Ubuntu 24.04+ or Debian 13, Python 3.12+, systemd, and a private IPv4 LAN.
 - The host and speakers on the same local network, with mDNS and direct communication allowed. Guest/client isolation and routed VLANs require separate network work.
 - Optional, for HA home control and HA room binding: Home Assistant with the speakers discovered by Google Cast and assigned to rooms, plus a compatible HA MCP server exposing `ha_search`, `ha_get_state`, `ha_call_service`, `ha_get_device`, `ha_list_floors_areas`, `ha_set_device`, `ha_set_area_or_floor` and `ha_get_skill_guide`. The built-in HA MCP integration alone is not equivalent to this tool interface.
-- Codex CLI with your own supported ChatGPT sign-in (the default backend; installed automatically when missing). OpenAI API is an optional experimental backend with separate billing.
+- Codex CLI with your own supported ChatGPT sign-in (the default backend; installed automatically when missing). OpenAI API and DeepSeek API are optional experimental backends with separate billing.
 - Internet access for dependencies, model downloads, AI and the explicitly requested one-time device configuration download. Speech recognition and synthesis run locally. This is not a fully offline assistant.
 
 For initial testing, use an x86-64 CPU. RAM usage depends on the selected Whisper/Piper models and the number of simultaneous voice requests; the number of registered speakers alone does not determine memory requirements. ARM64 depends on available upstream wheels and CPU performance.
@@ -71,11 +71,21 @@ bash install.sh --speech-language de --whisper-model base
 
 [Detailed installation, unattended options and removal](docs/en/installation.md).
 
-## AI backend and test status
+## AI backends and account status
 
-**Codex CLI is the default backend**, based on the working speaker installation. The installer keeps an existing CLI or installs the pinned official package after checking its SHA-256 digest. Complete your own ChatGPT sign-in in the panel. Add the compatible HA MCP connection only if you want Home Assistant control; conversations and native timers can work without HA. No account credentials are bundled.
+Choose the provider **and model together in AI Assistant → Connections**. This selection is shared by the whole house; each speaker keeps its own conversation. **Responses** holds speaker-specific effort and reply style.
 
-**OpenAI API is experimental and opt-in.** Its adapter has automated tests, but complete voice operation with a physical speaker has not yet been confirmed. Select it deliberately with `--ai-backend openai` or in the panel, then test your own setup. This status is separate from the public protocol fixture's hardware compatibility limitation.
+| Backend | Configuration | Balance and limits |
+| --- | --- | --- |
+| **Codex CLI**, default | Sign in with your own supported ChatGPT account; select from the CLI model list | Actual quota windows/reset times, plus daily and last-seven-day token activity when supported |
+| **OpenAI API**, experimental | Save an OpenAI API key and choose an available model | OpenAI billing link; no balance read with a standard project key |
+| **DeepSeek API**, experimental | Save a separate DeepSeek key and choose an available model; initially `deepseek-flash` | On-demand account balance and currency |
+
+Provider/model settings and API keys are retained separately. **Delete API key** removes only that locally saved key and does not switch backends; the button is disabled without a saved key. HA MCP is optional for all three backends and is configured independently in Connections.
+
+**Connected** means Codex sign-in or a successful API access check, not an audible response or available credit. Billing errors, request limits and rejected keys have specific messages in activity, diagnostics, connection status and spoken replies. Balance/limit reads are cached for 60 seconds; Codex figures cover the whole account, not just Spoofoogle. [Configuration and account details](docs/en/configuration.md).
+
+The installer keeps an existing Codex CLI or installs a pinned official package after SHA-256 verification. API backends are opt-in (`--ai-backend openai` / `--ai-backend deepseek`) and billed separately from ChatGPT. Their automated adapter tests do not establish end-to-end voice compatibility with a physical speaker. Test your own account, model and device; no credentials are bundled.
 
 ## Languages and models
 
@@ -87,9 +97,17 @@ Customize timer creation/cancellation, ringing-stop, conversation-ending and HA 
 
 Language availability does not mean every command has been tested on hardware in every language. Basic timer grammar has automated coverage; HA interpretation depends on your HA configuration. Local command handling and AI availability have different failure modes; see [configuration](docs/en/configuration.md).
 
+## Dashboard and timers
+
+AI connections/models are shared; response settings and speech/command profiles support speaker defaults or overrides. **Speech and rooms** separates Voice, Commands and Rooms. Firmware/build labels are read-only metadata from the last network scan. Background updates preserve edits and reading position; the dashboard uses a dark theme.
+
+Native timers belong to their speaker. In **Timers**, select a device and follow the five-second **voice** sound test using its saved phrases. Panel creation and the old three-second Cast test are not offered for native speakers; cross-speaker native cancellation is not implemented. An unconfirmed HA action or timer cancellation is never presented as confirmed. [Timer and API troubleshooting](docs/en/troubleshooting.md).
+
+The panel language does not change Whisper or custom commands: an EN dashboard with PL recognition intentionally shows Polish spoken examples, with a recognition-language label.
+
 ## Safety and privacy
 
-New installations enable panel transcripts with **24-hour retention**; disable saving or change retention in **Settings**. Audio recording is off by default. Existing privacy choices are preserved on installer reruns.
+New installations enable panel transcripts with **6-hour retention**; disable saving or change retention in **Settings**. Audio recording is off by default. Existing privacy choices are preserved on installer reruns.
 
 Only use devices and a network you own or administer. The local transport needs scoped network capabilities; the worker does not run as root. Do not expose port 8088 to the Internet. Device OAuth, AI and MCP credentials stay in ignored local files; never publish an installation directory. See [SECURITY.md](SECURITY.md) and [privacy](docs/en/privacy.md).
 
@@ -101,17 +119,21 @@ python3.12 -m venv .venv
 .venv/bin/python tools/run_tests.py
 npm ci
 npm run check:i18n
+.venv/bin/python tools/check_backend_i18n.py
+.venv/bin/python tools/check_docs.py
 # Generate synthetic fixtures, then run browser checks:
 .venv/bin/python tools/make_ui_fixture.py --output runtime/ui-test-fixtures.json
 npm run test:ui
 node tools/ui_onboarding_smoke.cjs runtime/ui-test-fixtures.json
 node tools/ui_commands_smoke.cjs runtime/ui-test-fixtures.json
+node tools/ui_deepseek_smoke.cjs runtime/ui-test-fixtures.json
+node tools/ui_i18n_audit.cjs runtime/ui-test-fixtures.json
 ```
 
 The Python runner creates a disposable source copy and blocks external networking and service mutations. Browser tests use synthetic data. Chromium must be installed separately for Playwright. [Development and clean exports](docs/en/development.md).
 
 Original code: [MIT](LICENSE). Dependencies and voices retain their own licenses; see [third-party notices](THIRD_PARTY_NOTICES.md). No affiliation with Google.
 
-The public protocol fixture removes historical session/logging context and uses synthetic identifiers. Fresh-install guided preparation and native voice replies have been exercised with Gen1 and Gen2 using Codex CLI. This is scoped hardware evidence, not a guarantee for other firmware, networks or the OpenAI API backend. Complete a voice test on each of your devices.
+The public protocol fixture removes historical session/logging context and uses synthetic identifiers. Fresh-install guided preparation and native voice replies have been exercised with Gen1 and Gen2 using Codex CLI. This is scoped hardware evidence, not a guarantee for other firmware, networks or either API backend. Complete a voice test on each of your devices.
 
 Start with the [First-run wizard](docs/en/first-run.md).

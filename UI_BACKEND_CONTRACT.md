@@ -1,21 +1,47 @@
 # Dashboard/backend contract
 
-The backend is the source of truth. Settings POSTs include speaker_id and expected_revision; stale forms are rejected. Saving returns validated canonical values. The UI distinguishes unsaved edits, confirmed persistence, worker acknowledgement and physical voice readiness.
+## Persistence, refresh and scope
 
-GET refreshes do not overwrite unsaved forms or newer save results. Switching speakers requires resolving edits. Switching only the UI language preserves form values and does not send settings to the server.
+The backend is the source of truth. Speaker setting POSTs include `speaker_id` and `expected_revision`; shared AI/MCP operations use their own configuration revision. Stale forms are rejected, and successful writes return canonical state. The UI distinguishes unsaved edits, confirmed persistence, worker acknowledgement and physical voice readiness.
 
-Speech configuration has independent speech_language and whisper_language. A Piper voice must match response language. Downloads run separately from selection; a missing voice or changed Whisper model cannot be activated. The runtime build fingerprint includes speech language/model modules and the voice catalog.
+Background GET refreshes preserve unsaved forms, their original conflict-check revisions, focus, selection and expanded details. Switching speakers requires resolving edits. A UI-language change preserves drafts and sends no settings write. The panel has one dark theme.
 
-Worker acknowledgement means configuration was read, not that an HA action executed or a speaker played audio. Active speaker readiness needs current transport and voice evidence. Auxiliary API errors do not replace the status of the S3 voice connection.
+AI provider/model selection is shared in **AI Assistant → Connections**, including Codex CLI. OpenAI/DeepSeek keep independent model/key profiles. Responses contains scoped effort/style, and Context separates household instructions from speaker additions. A shared Codex model, once explicitly saved, takes precedence over legacy speaker model preferences. Upgrades do not silently create that new shared choice.
 
-English UI strings are generated from app/locales/ui.en.json. Device names, room names, transcripts, custom context and entity IDs remain user data. EN/PL locale affects presentation; it never changes the selected speech language.
+## AI credentials, account metadata and failures
 
-Installation setup and the normal tabs use the same AI/MCP, local-room, HA-room and speaker-preparation APIs. Wizard progress is separate from durable configuration: restarting clears working selections and requires new voice confirmation while retaining credentials and per-device OAuth data. A fresh dashboard opens setup until explicitly completed.
+`/api/ai` saves provider/model settings with a revision. `/api/ai/key/delete` accepts only provider/revision and removes that provider’s file-saved key without changing the backend/model. Its button is disabled without a saved key, including environment-only credentials. Stored keys and secret MCP URL/token values are never returned to the browser. Deletion is local, not provider-side revocation.
 
-Speaker preparation uses one current instruction plus expandable technical details. Each speaker has its own identity-bound bootstrap/OAuth data; no cache is transferred after a Cast UUID reset. The bounded restart/capture window is five minutes. The instructions identify the current speaker and ask the user to change its volume in the Google Home app, then ask a question. OAuth capture, TLS acceptance, response submission and the user's audible-response confirmation remain distinct states.
+`/api/ai/models` lists models for the chosen provider and saved/draft key without storing the draft. `/api/ai/check` checks saved model access and optional MCP tools; it does not generate an answer or verify credit. A successful check alone cannot clear a known billing failure. HA MCP has independent save/check operations, and changing its credentials invalidates its checked status.
 
-Fresh installations enable transcripts with one-day retention and leave recordings disabled. Installer reruns preserve an explicitly saved privacy policy. Transcript storage and cloud AI processing are independent choices.
+`/api/ai/usage` reads a saved account on demand, with a credential/account-scoped 60-second in-memory cache. DeepSeek exposes balance/currency; Codex exposes actual window durations/resets and optional UTC daily token buckets; OpenAI returns the billing-link capability. Account-wide activity must not be described as Spoofoogle-only usage. No admin billing key is requested, AI prompt sent or HA action executed by account reads.
 
-See [English documentation](docs/en/configuration.md) / [dokumentacja PL](docs/pl/configuration.md).
+Provider failures are reduced to allowlisted categories, HTTP status and known codes. OpenAI `credit_balance_exhausted`/DeepSeek 402 are insufficient balance; spending/quota errors remain distinct from rate limits. Last-provider status is private and credential-fingerprinted, with protection against a key changing during the request. Successful voice API answers clear it. Old turns without a code remain generic; never infer or backfill a billing cause into unrelated historical failures.
 
-Local command profiles are stored in the canonical speech preferences and obey shared/per-speaker scope and revision checks. The saved Whisper language selects the profile; PL uses Polish defaults and other settings use English defaults. UI/Piper language does not select command matching. User additions use literal full utterances and bounded duration/name templates, with validated time-unit/number aliases. The editor displays effective phrases/units/number words directly, without mode checkboxes: appending extends defaults, deletion persists an explicit replacement, and reset is a draft until saved. Unknown actions, conflicting meanings, invalid durations and arbitrary regular expressions are not accepted as commands. The native short-stop path remains owner/due-only. Older custom conversation endings are exposed as editable user data rather than silently discarded.
+The API adapters execute HA tools locally, validate arguments and do not replay uncertain writes or fall back to another provider. Once an action was dispatched, unconfirmed execution takes precedence over a later billing/response failure in spoken output and activity. Raw SDK messages, prompts, keys and headers do not belong in error metrics.
+
+## Speakers and setup
+
+Worker acknowledgement means configuration was read, not that an HA action executed or audio played. Manager/process status is separate from the count of confirmed voice connections. Current readiness needs transport/voice evidence; a past successful setup can wait for a new question after reboot. Auxiliary play/www API TLS events do not replace the S3 voice status.
+
+Discovery uses Cast mDNS identity, with UUID/MAC checks; display names and local room names are labels, not identity matching rules. Local rooms have stable IDs and optional explicit mappings to HA areas. Firmware/build metadata is a cached, read-only scan result, not a firmware binary or upgrade operation.
+
+The wizard and ordinary tabs share AI/MCP, room and preparation APIs. It opens until explicitly completed. While in progress, reached previous steps are clickable; future steps require validation. Completion locks step navigation until an explicit restart. Restart retains credentials, rooms and identity-bound OAuth data while clearing working selections and requiring new voice confirmations.
+
+Preparation shows one current instruction and expandable diagnostics. Shared TLS is automatic. Each speaker has its own bootstrap/OAuth configuration; no cache is transferred after a Cast UUID reset. The restart/capture window is up to five minutes: start it before power restart, then change that speaker’s volume in Google Home and ask a question. OAuth capture, TLS acceptance, response submission and audible-response confirmation are distinct states.
+
+## Speech, commands, timers and privacy
+
+Recognition language (`whisper_language`), response language (`speech_language`) and browser locale are independent. Piper must match the response language. Downloads run separately from selection; missing weights cannot be activated. The runtime build fingerprint includes speech, voice catalog and provider-error modules.
+
+Local command profiles obey shared/per-speaker scope and revision checks. Saved Whisper PL selects Polish defaults; EN/auto/other settings select English defaults. The editor displays effective phrases/units/number words directly: additions extend, deletion saves a replacement, and reset remains a draft until saved. Validate full-utterance literals, bounded duration/name templates and unit/number aliases; no arbitrary regular expressions. Old custom conversation endings are preserved. User phrases, room names, transcripts, custom context and entity IDs are data, not translatable UI labels.
+
+Native timers remain per speaker. Create/remove operations require that speaker’s voice conversation, and the short-stop path is owner/due-only. The native Timers page shows a five-second spoken test generated from actual configured phrases/seconds units, with an explicit recognition-language label. Do not offer the legacy three-second local/Cast test or panel-only native create/silence controls for this transport. Cross-speaker native cancellation is not implemented. Cancellation requests remain unconfirmed until supported evidence establishes otherwise.
+
+Fresh installations enable transcripts with six-hour retention and leave recordings disabled. Installer reruns preserve explicit privacy choices. Operational error metadata is bounded/allowlisted; account caches and private last-error status are excluded from source exports. Disabling transcript storage does not disable cloud text processing.
+
+## Localization checks
+
+English strings are generated from `app/locales/ui.en.json`; use `uiT`, `uiH` and `uiText`. Static strings, owned backend messages and dynamic status templates must be translated. Voice examples retain their recognition-profile language and are labelled, even in an EN panel. Check the generated catalog, backend messages and expanded EN pages/wizard states using the development commands.
+
+See [configuration EN](docs/en/configuration.md), [konfiguracja PL](docs/pl/configuration.md), [development EN](docs/en/development.md) and [praca nad kodem PL](docs/pl/development.md).

@@ -18,19 +18,20 @@ Po udanym przygotowaniu i teście głosowym w Spoofoogle możesz zablokować gł
 3. Otwórz `http://IP_SERWERA_LAN:8088`, wybierz PL/EN i zaloguj się. Język panelu zapisuje się w tej przeglądarce.
 4. Przejdź automatycznie otwarty [kreator pierwszej konfiguracji](first-run.md): Google Home → AI → skan i wybór głośników → opcjonalne HA i lokalne pokoje → przygotowanie i potwierdzenie każdego urządzenia. Bez HA wybierz tryb samodzielny do rozmów i natywnych timerów.
 
-Świeża instalacja włącza **transkrypcje w panelu z retencją 24 godzin**; nagrania dźwięku pozostają wyłączone. Zmienisz to w **Ustawieniach**. Instalator zachowuje istniejącą konfigurację prywatności, również wyłączone transkrypcje.
+Świeża instalacja włącza **transkrypcje w panelu z retencją 6 godzin**; nagrania dźwięku pozostają wyłączone. Zmienisz to w **Ustawieniach**. Instalator zachowuje istniejącą konfigurację prywatności, również wyłączone transkrypcje.
 
 Gdy kreator poprosi o restart, najpierw uruchom okno pobierania, odłącz wskazany głośnik na 10 sekund i podłącz ponownie. **W aplikacji Google Home otwórz ten sam głośnik i zmień jego głośność**, potem powiedz „Hey Google” i zadaj pytanie podczas odliczania. Okno pobierania trwa **do 5 minut** i kończy się wcześniej po zapisaniu danych. Potwierdź słyszalną odpowiedź każdego urządzenia; same pliki TLS nie oznaczają udanego testu.
 
-Domyślnym backendem AI jest Codex CLI. Jeśli nie zostanie wykryty, instalator pobiera przypiętą oficjalną paczkę, sprawdza SHA-256, instaluje ją w `~/.local/lib/mini-codex-WERSJA` i tworzy `~/bin/codex`. Obecny CLI jest zachowywany. Po instalacji zaloguj się przez panel; logowanie nie jest automatyzowane ani kopiowane. Home Assistant jest opcjonalny: przygotuj głośnik bez HA albo skonfiguruj wspólne połączenie w AI → Połączenie z Home Assistant.
+Domyślnym backendem AI jest Codex CLI. Jeśli nie zostanie wykryty, instalator pobiera przypiętą oficjalną paczkę, sprawdza SHA-256, instaluje ją w `~/.local/lib/mini-codex-WERSJA` i tworzy `~/bin/codex`. Obecny CLI jest zachowywany. Po instalacji zaloguj się przez panel; logowanie nie jest automatyzowane ani kopiowane. Home Assistant jest opcjonalny: przygotuj głośnik bez HA albo skonfiguruj wspólne połączenie w Asystent AI → Połączenia → Połączenie z Home Assistant.
 
-OpenAI API jest opcją eksperymentalną: `bash install.sh --ai-backend openai`. Obsługa głosowa z fizycznym głośnikiem nie została potwierdzona dla tego backendu. Ponowne uruchomienie instalatora zachowuje istniejący wybór backendu; zmieniaj go w panelu.
+OpenAI API i DeepSeek API są opcjami eksperymentalnymi: `bash install.sh --ai-backend openai` albo `bash install.sh --ai-backend deepseek`. Po instalacji skonfiguruj własny klucz/model dostawcy w **Asystent AI → Połączenia**. Domyślny pozostaje Codex CLI. Adaptery mają testy automatyczne; pełną udaną odpowiedź API na fizycznym głośniku trzeba sprawdzić we własnej instalacji. Ponowne uruchomienie instalatora zachowuje wybrany backend; zmieniaj go w panelu.
 
 ## Opcje
 
 ```bash
 bash install.sh --speech-language pl --whisper-language pl --whisper-model small
 bash install.sh --speech-language de --piper-voice de_DE-thorsten-medium
+bash install.sh --ai-backend deepseek
 bash install.sh --skip-system-deps --no-services
 ```
 

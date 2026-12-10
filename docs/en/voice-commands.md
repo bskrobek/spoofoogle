@@ -1,6 +1,6 @@
 # Customize local voice commands
 
-Open **Speech and rooms → Local voice commands**. Select **All speakers** for shared defaults or a specific speaker for an override. Saving applies to the next utterance. Adding phrases does not require retraining Whisper or changing the wake word.
+Open **Speech and rooms → Commands → Local commands**. Select **All speakers** for shared defaults or a specific speaker for an override. Saving applies to the next utterance. Adding phrases does not require retraining Whisper or changing the wake word.
 
 ## Which language is active?
 
@@ -52,3 +52,7 @@ Unit aliases must be single words. Number aliases are single words with integer 
 Older custom conversation-ending phrases appear in the editor and remain active. You can edit or replace them without disabling timer or sync commands. **Restore defaults** fills the current language’s phrase, unit and number-word fields as a draft; **Save local commands** applies it. Other language profiles and other speakers remain unchanged. The ordinary per-speaker inheritance controls still apply.
 
 Music commands already have their own editable **Music aliases** and language setting in the section above. Automatic music command language now follows the same Whisper-based PL/EN selection; a manually chosen music language is preserved. Music availability still depends on HA/device binding. HA's own intent handling and technical diagnostic probes are not redefined by these phrase lists.
+
+## Native timer sound test
+
+Select a speaker in Timers and use the displayed five-second spoken test. Its phrases and seconds unit come from this same command profile, including your replacements. The guide labels the recognition language: an English UI with Polish Whisper correctly shows Polish commands. If creation phrases or seconds units were removed, restore/add them here before testing. The native protocol requires a voice conversation; there is no panel-only native ring/stop action. Stop the ringing near the owner with its configured phrase. See [timer limitations](configuration.md#native-timers).

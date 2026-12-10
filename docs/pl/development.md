@@ -8,16 +8,28 @@ Praca nad panelem wymaga Node 22+:
 npm ci
 npm run build:i18n
 npm run check:i18n
+.venv/bin/python tools/check_backend_i18n.py
+.venv/bin/python tools/check_docs.py
 node node_modules/playwright-core/cli.js install chromium
 .venv/bin/python tools/make_ui_fixture.py --output runtime/ui-test-fixtures.json
 npm run test:ui
 node tools/ui_onboarding_smoke.cjs runtime/ui-test-fixtures.json
 node tools/ui_commands_smoke.cjs runtime/ui-test-fixtures.json
+node tools/ui_deepseek_smoke.cjs runtime/ui-test-fixtures.json
+node tools/ui_i18n_audit.cjs runtime/ui-test-fixtures.json
 ```
 
 Teksty UI używają `uiT`, `uiH` i `uiText`. Tłumacz etykiety i komunikaty backendu w app/locales/ui.en.json. Nie tłumacz nazw głośników, pokoi, transkrypcji, własnego kontekstu ani identyfikatorów encji. `uiH` tłumaczy statyczny szkielet HTML przed wstawieniem zabezpieczonych danych. Po zmianie katalogu przebuduj pakiet JS. Język mowy jest niezależny od języka panelu.
 
 Testy przeglądarkowe mają dane syntetyczne. Sprawdzają PL/EN, komputer/telefon, pustą listę i wykryte urządzenia, zablokowany storage, nieaktualny wybór głośnika oraz zmianę języka z niezapisanym formularzem. Osobny test kreatora sprawdza logowanie AI, wykrywanie i wybór, pominięcie HA, lokalne pokoje, potwierdzanie odpowiedzi każdego urządzenia, wznowienie po odświeżeniu i usuwanie starego profilu w PL/EN na komputerze/telefonie. Zmienione instrukcje konfiguracji muszą być spójne w app.js, onboarding.js, komunikatach backendu i angielskim katalogu tłumaczeń. Rzeczywiste modele testuje się osobno. Atrapy transportu nie potwierdzają zgodności firmware.
+
+## Testy API i tłumaczeń
+
+`ui_deepseek_smoke.cjs` sprawdza wybór dostawcy/modelu, osobne klucze, usuwanie klucza bez zmiany backendu, odczyt zapisanego konta, instrukcje natywnych timerów i opisy rozliczeń. `ui_i18n_audit.cjs` bada strony EN, rozwinięte sekcje i etapy kreatora oraz oznaczenie polskiej komendy jako danych profilu PL zamiast tłumaczenia jej na niewykonywalne polecenie. `check_backend_i18n.py` sprawdza literalne błędy i komunikaty stanu backendu w angielskim katalogu. Kontrole są w workflow CI; lokalna zmiana workflow nie publikuje projektu na GitHub.
+
+Testy dostawców używają atrap/lokalnego HTTP, m.in. OpenAI HTTP 429 `credit_balance_exhausted`, DeepSeek HTTP 402, limitów zapytań, osobnych kluczy i pierwszeństwa niepotwierdzonej akcji. Sprawdzaj brak automatycznych ponowień, powtórzeń akcji i zmiany dostawcy po wysłaniu polecenia. Metryki zawierają wyłącznie bezpieczne kategorie/status/kody, nigdy surowe wyjątki SDK ani klucze. Dane salda dotyczą konta i mają cache w pamięci; ostatnie błędy są prywatnymi danymi runtime.
+
+Backend/model AI są wspólne, effort/styl mają zakres głośnika. Sprawdzaj zachowanie dawnych modeli Codexa do jawnego zapisu wspólnego modelu oraz odczyt przez proces/sesję przy kolejnym pytaniu. public_state i UI muszą być spójne po usunięciu klucza aktywnego API: bez samoczynnego przełączenia na Codex.
 
 Eksportuj do nowego katalogu:
 

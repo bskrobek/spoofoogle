@@ -20,3 +20,5 @@ The logo was created with the built-in image generation tool and refined for con
 3. For the panel's `app/panel/logo-mark.png`, extract only the existing mint/teal S-shaped friendly voice spirit, small house and sound rays; remove the wordmark and dark canvas. Preserve the design, colors, face and proportions. Center the symbol with safe padding on a genuinely transparent square background, with no text or added elements. This variant was also made with the built-in image generation tool.
 
 Artwork is included with the project's MIT-licensed source. Third-party product names remain their respective owners' trademarks.
+
+The diagrams show the local Codex/API client separately from cloud AI and list all three providers. Demo speaker names, IPs, firmware labels, activity and successful setup states are constructed fixtures, not a capture of a household or proof of a particular firmware/backend. Screenshot capture serves the current onboarding bundle and marks the synthetic wizard complete to show the dashboard.

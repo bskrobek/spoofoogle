@@ -17,7 +17,7 @@ def ai_ready(root,ai=None,codex=None):
  if ai is None:
   from ai_backend_settings import public_state
   ai=public_state(root)
- if ai.get('backend')=='openai':return ai.get('api_key_configured') is True and ai.get('connection_check',{}).get('ok') is True
+ if ai.get('backend') in ('openai','deepseek'):return ai.get('api_key_configured') is True and ai.get('connection_check',{}).get('ok') is True
  if codex is None:
   from codex_auth import manager
   codex=manager(root).status()
@@ -50,11 +50,12 @@ def _locked(root):
     if os.name!='nt':fcntl.flock(lock,fcntl.LOCK_UN)
 
 def command(root,data):
- if not isinstance(data,dict) or set(data)-{'action','expected_revision','confirmed','selected','ha_choice'}:raise ValueError('Nieprawidłowe żądanie kreatora instalacji.')
+ if not isinstance(data,dict) or set(data)-{'action','expected_revision','confirmed','selected','ha_choice','target_step'}:raise ValueError('Nieprawidłowe żądanie kreatora instalacji.')
  with _locked(root):
   value=_load(root)
   if data.get('expected_revision')!=_revision(value):raise ValueError('Etap kreatora zmienił się. Odśwież panel.')
   action=data.get('action');step=value['step']
+  if value.get('completed') and action in ('back','next','goto'):raise ValueError('Konfiguracja jest zakończona. Uruchom kreator ponownie, aby zmienić etapy.')
   if not value.get('created'):value['created']=time.time()
   if action=='restart':value.update(step='google_home',completed=False,selected=[],ha_choice='pending',google_home_confirmed=False,created=time.time())
   elif action=='pause':
@@ -63,6 +64,10 @@ def command(root,data):
   elif action=='resume':
    from provisioning_control import resume
    resume(root)
+  elif action=='goto':
+   target=data.get('target_step')
+   if target not in STEPS or STEPS.index(target)>=STEPS.index(step):raise ValueError('Możesz wrócić tylko do wcześniejszego etapu. Dalej przejdziesz po sprawdzeniu wymagań.')
+   value['step']=target
   elif action=='back':value['step']=STEPS[max(0,STEPS.index(step)-1)];value['completed']=False
   elif action=='next':
    if step=='google_home':

@@ -1,62 +1,107 @@
 # Konfiguracja
 
-Po nowej instalacji zacznij od [kreatora pierwszej konfiguracji](first-run.md). Te same zapisane ustawienia zmienisz później w zwykłych zakładkach panelu; ponowne przejście kreatora jest opcjonalne.
+Zacznij od [kreatora pierwszej konfiguracji](first-run.md). Kreator i zwykłe zakładki używają tej samej zapisanej konfiguracji. **Konfiguracja początkowa** jest na górnej belce; ponowne przejście zachowuje dane logowania, pokoje i OAuth urządzeń oraz wymaga nowych potwierdzeń odpowiedzi głosowych.
 
-## AI i opcjonalne Home Assistant
+## Sekcje panelu i zakres ustawień
 
-Domyślny backend to **Codex CLI** z własnym logowaniem ChatGPT. Instalator zachowuje obecny CLI lub pobiera przypiętą oficjalną paczkę po sprawdzeniu SHA-256. Zaloguj się w **AI → Codex CLI**. Paczka nie zawiera danych logowania.
-
-**OpenAI API jest alternatywą eksperymentalną.** Zapisz klucz, wybierz dostępny model i użyj testu połączenia w panelu. Jeśli HA jest skonfigurowane, test sprawdza też dostęp i narzędzia MCP; bez HA sprawdza połączenie z AI. Testy adaptera nie potwierdzają działania fizycznego głośnika, salda konta ani przyszłych kosztów. API jest rozliczane oddzielnie od ChatGPT.
-
-HA jest opcjonalne dla obu backendów. Bez niego przygotuj głośnik z wyborem **Na razie bez Home Assistant** do rozmów i natywnych timerów. Lokalne pokoje i nazwy wyświetlane są dostępne bez HA. Każde urządzenie nadal wymaga sparowania w Google Home, własnego przygotowania bootstrap/OAuth oraz słyszalnego testu głosowego.
-
-Do HA służy wspólny formularz **AI → Połączenie z Home Assistant**. Zapisz pełny adres zgodnego serwera HTTP MCP, razem z tajną ścieżką, jeśli występuje, i sprawdź połączenie. Standardowy dodatek/aplikacja ha-mcp używa tajnej ścieżki URL i zwykle nie wymaga tokenu Bearer; inny serwer HTTP może go wymagać. Adres panelu HA nie jest adresem MCP. Formularz konfiguruje lokalnego klienta i Codex CLI użytkownika usługi; Codex nie wymaga klucza OpenAI API. [Instrukcja HA](first-run.md#połączenie-z-home-assistant) opisuje Cast, udostępnianie encji Assistowi i wymagany interfejs `ha_*`.
-
-Aby później podłączyć HA do samodzielnego głośnika, wyłącz jego obsługę, przypisz rzeczywisty pokój HA i uruchom ponownie. Zapis pokoju HA przełącza urządzenie na tryb HA. **Ustawienia → Preferuj lokalne Home Assistant** wybiera najpierw natywny Assist dla obsługiwanych poleceń domowych; tryb bez HA z niego nie korzysta.
-
-## Głośniki, nazwy i pokoje
-
-W zakładce **Głośniki** skanujesz, przygotowujesz, testujesz, włączasz/wyłączasz obsługę i usuwasz nieaktywny profil. Przy przygotowaniu wykonaj [sekwencję pobierania i testu z oknem pięciu minut](first-run.md#5-przygotuj-i-sprawdź-każdy-głośnik), w tym zmianę **głośności tego głośnika w aplikacji Google Home** po restarcie. Generowanie TLS odbywa się automatycznie; nie przygotowujesz ręcznie certyfikatu dla każdego urządzenia.
-
-Wykrywanie korzysta z lokalnych ogłoszeń mDNS Google Cast, a nie z HA. Początkowa nazwa pochodzi z głośnika. Tożsamość jest sprawdzana przez UUID/MAC. Wynik skanu jest świeży przez pięć minut; przygotowanie automatycznie próbuje ponownie wykryć nieprzygotowane urządzenie, gdy wcześniejszy wynik nie jest już użyteczny. Reset fabryczny może utworzyć nowy UUID, więc wybierz aktualny wpis.
-
-| Element | Źródło i działanie |
+| Miejsce | Ustawienia i zakres |
 | --- | --- |
-| Tożsamość głośnika | UUID Cast ze sprawdzeniem LAN/MAC; sama zgodność nazwy lub IP nie wystarcza |
-| Nazwa wyświetlana | Początkowo Cast; edytowalna etykieta Spoofoogle nie zmienia nazwy w Google Home ani HA |
-| Pokój lokalny | Tworzony w **Mowa i pokoje**, ma stałe lokalne ID i działa bez HA |
-| Pokój HA | Odczytywany z HA po dopasowaniu UUID Cast, zapisywany ze stałymi ID pokoju/urządzenia HA |
-| Mapowanie HA | Jawnie zmapuj pokój lokalny, potem zastosuj przypisanie do każdego głośnika; nazwy nie są dopasowywane automatycznie |
+| **Asystent AI → Połączenia** | Dostawca i model AI dla całego domu, saldo/limity konta i wspólne połączenie HA MCP |
+| **Asystent AI → Odpowiedzi** | Effort i styl odpowiedzi: domyślne dla głośników lub osobne dla urządzenia |
+| **Asystent AI → Kontekst** | Wspólne instrukcje domu oraz dodatkowy kontekst głośnika |
+| **Mowa i pokoje → Głos** | Whisper, Piper, języki rozpoznawania/odpowiedzi i nasłuch: domyślne lub dla urządzenia |
+| **Mowa i pokoje → Komendy** | Frazy lokalne, jednostki czasu, liczebniki i aliasy muzyki: domyślne lub dla urządzenia |
+| **Mowa i pokoje → Pokoje** | Wspólne pokoje lokalne, nazwy głośników i jawne mapowania HA |
+| **Ustawienia** | Sieć, wspólny wybór odpowiadającego głośnika, lokalne HA i retencja transkrypcji |
+| **Timery / Diagnostyka** | Zdarzenia wszystkich głośników lub wybranego urządzenia |
 
-Zmiana nazwy lokalnego pokoju zachowuje ID i istniejące przypisania. Mapowanie nie zmienia nazwy pokoju w HA. Zapis pokoju HA dla głośnika wymaga potwierdzenia odczytem; przed zmianą przypisania HA lub trybu HA wyłącz obsługę danego urządzenia. Bez Google Cast w HA przygotowanie głosu w trybie samodzielnym działa; integracja jest potrzebna do powiązania z HA.
+Etykiety określają ustawienia wspólne, domyślne i nadpisania urządzenia. Selektor głośnika jest ukryty w globalnych połączeniach i pokojach. Odświeżanie w tle aktualizuje dane, zachowując edycję, rozwinięte szczegóły, fokus i zaznaczony tekst. Panel ma jeden ciemny motyw. PL/EN jest preferencją przeglądarki, niezależną od języka mowy.
 
-**Wszystkie głośniki** wybierają wspólne wartości w zwykłych zakładkach ustawień; konkretne urządzenie może mieć nadpisania. Kreator ma własną listę wybranych urządzeń i nie pokazuje globalnego selektora głośnika. Obie drogi zapisują tę samą konfigurację.
+## Połączenia AI i modele
 
-## Odczytywanie statusu
+W **Asystent AI → Połączenia** wybierz **Codex CLI**, **OpenAI API** lub **DeepSeek API**, tam wybierz model i zapisz. Ten wybór dotyczy wszystkich głośników; rozmowy i kontekst pozostają osobne. Sama zmiana selektora nie aktywuje niezapisanego wyboru.
 
-Karta przygotowania pokazuje jeden status, bieżącą instrukcję i działania dostępne w danym etapie. **Szczegóły i diagnostyka** zawierają TLS, własne dane OAuth/bootstrap urządzenia, publiczną konfigurację oraz zdarzenia transportu.
+| Dostawca | Konfiguracja | Informacje o koncie |
+| --- | --- | --- |
+| Codex CLI, domyślny po instalacji | Zaloguj własne obsługiwane konto ChatGPT i odśwież listę dostępnych modeli | Okna limitów, terminy odnowienia i dzienne dane tokenów, jeśli obsługuje je zainstalowany CLI |
+| OpenAI API, eksperymentalny | Wpisz klucz OpenAI API, odśwież modele, wybierz model i zapisz | Link do rozliczeń OpenAI; zwykły klucz projektu nie udostępnia tu salda kredytów |
+| DeepSeek API, eksperymentalny | Wpisz osobny klucz DeepSeek, odśwież modele, wybierz model i zapisz | Saldo i waluta zwrócone przez DeepSeek |
 
-Potwierdzony test konfiguracji jest dowodem wcześniejszego działania. **Aktywny** zależy od bieżącej gotowości głosu; po restarcie usługi lub serwera skonfigurowany głośnik może czekać na nowe połączenie lub pytanie. Sam działający proces i gotowe pliki nie potwierdzają aktualnej możliwości odpowiedzi. Nie potwierdzaj słyszalnej odpowiedzi tylko dlatego, że serwer zgłasza jej wysłanie.
+Codex korzysta z istniejącego CLI lub przypiętej oficjalnej paczki instalatora po sprawdzeniu SHA-256. **Domyślny model Codexa** korzysta z konfiguracji CLI. Zapis wspólnego modelu ma pierwszeństwo przed dawnymi ustawieniami modelu poszczególnych głośników; aktualizacja zachowuje stare wybory do zapisania wspólnego modelu. Przegląd odczytuje rzeczywistą konfigurację.
 
-Natywne odpowiedzi głosowe nie wymagają poprawnego logowania `play.googleapis.com`. Problemy usług pomocniczych są diagnostyką; odrzucenie połączenia S3 wpływa na gotowość głosu. Nie zastępuj działających certyfikatów S3 tylko po to, aby usunąć pomocnicze zdarzenie.
+OpenAI i DeepSeek zachowują osobne klucze i wybory modeli. Puste pole klucza zachowuje zapisany klucz; przeglądarka nie otrzymuje jego wartości. **Usuń klucz API** usuwa tylko lokalnie zapisany klucz danego dostawcy, zachowując backend i model. Bez zapisanego klucza przycisk jest nieaktywny. Po usunięciu klucza aktywnego API dodaj nowy lub samodzielnie wybierz inny backend. Klucz ze środowiska zmienia się na serwerze. Usunięcie go z panelu nie unieważnia klucza u dostawcy.
 
-## Transkrypcje
+Lista modeli i test dostępu korzystają z wybranego dostawcy/klucza. Udany test potwierdza dostęp do modelu i opcjonalnie narzędzi MCP, a nie środki ani słyszalną odpowiedź. **Połączono** odzwierciedla ostatni test albo logowanie Codexa; znany błąd API jest pokazywany osobno. Samo logowanie Codexa nie jest testem odpowiedzi. API jest rozliczane oddzielnie od ChatGPT. Wykonaj próbę głosową na własnym urządzeniu; testy adapterów nie potwierdzają zgodności fizycznych głośników z backendami API.
 
-Po świeżej instalacji transkrypcje w panelu są włączone z **retencją 24 godzin**. Wyłączysz zapis lub zmienisz retencję w **Ustawieniach**. Nagrywanie dźwięku pozostaje domyślnie wyłączone. Ponowne uruchomienie instalatora zachowuje Twoje wybory prywatności. Więcej: [prywatność i przepływ danych](privacy.md).
+### Parametry odpowiedzi
 
-## Mowa
+Effort i styl pozostają w **Odpowiedziach**, z wartościami domyślnymi lub nadpisaniem głośnika. OpenAI używa wybranego effortu. DeepSeek mapuje Niski na wyłączenie rozumowania (`none`), Średni na `low`, Wysoki na `high`. Wyższy effort może zwiększyć opóźnienie. Obsługiwane lokalne komendy HA/timerów są wykonywane przed AI; nieudane lub niepotwierdzone akcje domowe nie są automatycznie powtarzane ani przenoszone do innego dostawcy.
 
-**Mowa i pokoje** rozdziela język rozpoznawania, odpowiedzi i panelu. Pobierz model Whispera przed wybraniem. `tiny/base` potrzebują mniej pamięci; większe modele mogą poprawić rozpoznawanie kosztem opóźnienia. Automatyczne wykrywanie może pomylić język krótkiego polecenia. Podpowiedź Whispera jest słownikiem, nie poleceniem ani automatyczną zamianą transkrypcji.
+## DeepSeek API
 
-Wybierz język odpowiedzi i pasujący głos Pipera, pobierz go, odsłuchaj próbkę w przeglądarce i zapisz. Własne nadpisania innych głośników pozostają w mocy. Zmiana języka nie tłumaczy własnych komend, aliasów pokojów ani kontekstu domu. Profile komend wynikają z zapisanego języka Whispera: PL używa polskiego, EN, auto i inne języki mają angielski wariant zapasowy. Frazy timerów, zatrzymywania dzwonka, kończenia rozmowy i synchronizacji HA dodasz lub zastąpisz w **Mowa i pokoje → Komendy lokalne**. Są zapisywane osobno dla języków rozpoznawania, we wspólnych ustawieniach lub dla głośnika. Więcej: [własne komendy i jednostki czasu](voice-commands.md). HA Assist domyślnie otrzymuje wybrany język mowy; zaawansowana polityka lokalna może go nadpisać. Reguły muzyczne mają osobny wybór języka.
+Utwórz własny klucz w [DeepSeek Platform](https://platform.deepseek.com/), wybierz **DeepSeek API**, odśwież modele i zapisz. Początkowy model to `deepseek-flash`; dostępność dla konta sprawdzaj przez zwróconą listę. Adapter używa [Responses API](https://api-docs.deepseek.com/guides/responses_api/) pod `https://api.deepseek.com`, z lokalnym wykonywaniem narzędzi HA MCP. Wyszukiwanie WWW DeepSeek nie jest włączone w tej integracji. Opcja wyszukiwania OpenAI dotyczy tylko OpenAI.
 
-Natywne timery są przypisane do głośnika. Podaj liczbę i jednostkę, np. „ustaw timer na dwie minuty”. Przy kilku timerach używaj nazw. Wyłączenie wymaga aktywnej sesji głosowej właściciela; zdalne wyłączanie timera innego głośnika nie jest zaimplementowane. Niepotwierdzone wyłączenie nie jest przedstawiane jako fizycznie wykonane. To wydanie nie włącza zastępczego dzwonka Cast.
+## Saldo, limity i błędy API
 
-Arbitraż ogranicza podwójne odpowiedzi, ale nie gwarantuje wygranej najbliższego mikrofonu: firmware, regulacja wzmocnienia, akustyka i czas zgłoszenia są różne. Sprawdzaj sąsiednie pokoje prawdziwymi wypowiedziami; zgłoszenia powinny zawierać odtwarzalne kroki i oczyszczoną diagnostykę.
+Przycisk **Odśwież saldo / limity** odczytuje zapisane konto wybranego dostawcy, z cache 60 sekund. Nie wysyła pytania AI ani akcji HA i nie korzysta z niezapisanego szkicu klucza.
+
+- **DeepSeek:** dostępne saldo, waluta i informacja o dostępności środków. Ten endpoint nie zwraca kosztów dziennych ani tygodniowych.
+- **Codex CLI:** rzeczywiste długości okien limitów i terminy odnowienia, zwykle pięć godzin i tydzień. Krótsze okno nie jest nazywane limitem dziennym. Gdy CLI to obsługuje, panel pokazuje tokeny dziś i z ostatnich siedmiu dni, według UTC. Dane obejmują inne sesje tego samego konta. Starszy CLI może udostępniać limity bez statystyk tokenów.
+- **OpenAI:** link do panelu rozliczeń. Organizacyjne Costs/Usage wymaga osobnego klucza administracyjnego; Spoofoogle o niego nie prosi i nie zapisuje go do tej funkcji.
+
+Aktywność i Diagnostyka rozróżniają **Brak środków API**, **Limit wydatków**, **Środki / limit API**, **Limit zapytań**, odrzucony klucz, niedostępny model, przekroczenie czasu i awarię dostawcy. Odpowiednie komunikaty głosowe są w PL/EN. Znany błąd wpływa na stan połączenia; zmiana klucza unieważnia ten status, a udana odpowiedź głosowego API go usuwa. Test dostępu do modelu nie usuwa błędu salda. Starszy wpis bez kodu pozostaje ogólnym błędem API. Po wysłaniu akcji HA pierwszeństwo ma brak potwierdzenia jej wykonania: przed ponowieniem sprawdź stan urządzenia. [Rozwiązywanie problemów](troubleshooting.md#środki-api-i-limity-zapytań).
+
+## Home Assistant
+
+HA jest opcjonalny dla wszystkich trzech backendów. Bez niego przygotuj głośnik z wyborem **Na razie bez Home Assistant**, do rozmów i natywnych timerów. Każde urządzenie nadal wymaga sparowania w Google Home, własnego bootstrap/OAuth i słyszalnego testu.
+
+Wspólny formularz MCP jest w **Asystent AI → Połączenia**. Używaj jednego zgodnego [serwera ha-mcp](https://github.com/homeassistant-ai/ha-mcp) z interfejsem `ha_*` opisanym w [README](../../README.pl.md#wymagania). Wbudowana integracja MCP w HA nie jest jego bezpośrednim zamiennikiem. Pomoc **Skąd wziąć adres HA-MCP?** opisuje oba warianty:
+
+| Instalacja HA-MCP | Skąd pobrać pełny endpoint |
+| --- | --- |
+| Integracja HA-MCP Server wewnątrz HA | Ustawienia → Urządzenia i usługi → HA-MCP → Konfiguruj; włącz Sieć lokalna, zatwierdź, otwórz ponownie i skopiuj lokalny URL direct access, zwykle port 9584 |
+| Aplikacja/dodatek Home Assistant MCP Server | Ustawienia → Aplikacje/Dodatki → Home Assistant MCP Server → uruchom → Logi; skopiuj pełny MCP Server URL, zwykle port 9583 |
+
+Wklej cały URL z tajną ścieżką. Typowy wariant z tajnym URL pozostawia Bearer pusty; inny zgodny serwer może wymagać tokenu. Adres panelu HA ani sam host/port nie są endpointem. Puste pole zapisanego URL zachowuje adres; zmiana adresu bez tokenu usuwa stary token. Zapisz i sprawdź dostęp: **Połączono** pojawia się po udanym teście bieżącego połączenia. Zmiana danych unieważnia test. Po zmianie MCP uruchom ponownie obsługę działających głośników.
+
+To samo połączenie służy lokalnemu HA, Codex CLI i obu adapterom API. Po udanym teście MCP **Preferuj lokalne Home Assistant** włącza się, jeśli nie zapisano wcześniej wyboru; jawne wyłączenie jest zachowane. Bez potwierdzonego połączenia nie włącza się automatycznie. Udostępnij wybrane encje Assistowi dla natywnej ścieżki lokalnej; to nie ogranicza wszystkich narzędzi MCP. [Pełna instrukcja HA](first-run.md#połączenie-z-home-assistant).
+
+## Głośniki, nazwy, pokoje i firmware
+
+Wykrywanie odczytuje ogłoszenia mDNS Google Cast i początkowo nazwę podaną przez głośnik. Nie wymaga HA. Tożsamość weryfikuje UUID/MAC; sama nazwa lub IP nie wystarcza. Skan jest świeży przez pięć minut. Przygotowanie może ponowić wykrywanie nieprzygotowanego urządzenia. Reset fabryczny może zmienić UUID: wybierz aktualny wpis i usuń nieaktywny stary profil.
+
+| Element | Działanie |
+| --- | --- |
+| Nazwa w Spoofoogle | Edytowalna etykieta lokalna; nie zmienia Google Home/HA ani tożsamości |
+| Pokój lokalny | Stały lokalny ID, dostępny bez HA; zmiana nazwy zachowuje przypisania |
+| Pokój HA | Stabilne ID obszaru/urządzenia z HA, dopasowanie przez UUID Cast głośnika |
+| Mapowanie do HA | Jawne; nazwy nie są automatycznie dopasowywane, a samo mapowanie nie przenosi wszystkich głośników |
+| Firmware/kompilacja | Odczytane metadane Cast z ostatniego skanu, zachowane w cache; brak danych oznacza nieudany odczyt |
+
+Przypisanie HA wymaga wykrycia głośnika przez Google Cast w HA. Wyłącz obsługę przed zmianą pokoju lub trybu HA, zastosuj przypisanie do każdego wybranego urządzenia i sprawdź zapis. Późniejsze dodanie HA nie wymaga reinstalacji. Informacja o firmware pokazuje wersję; nie pobiera, nie wgrywa ani nie aktualizuje firmware.
+
+Wykonaj [sekwencję przygotowania](first-run.md#5-przygotuj-i-sprawdź-każdy-głośnik): wspólny TLS jest automatyczny, a okno pobierania urządzenia trwa do pięciu minut. Po restarcie wskazanego głośnika zmień jego głośność w Google Home i zadaj pytanie podczas odliczania. Potwierdź wyłącznie faktycznie słyszalną, poprawną odpowiedź.
+
+Udany test konfiguracji jest dowodem historycznym. Sam proces menedżera albo pliki TLS nie potwierdzają bieżącej gotowości głosu. Po restarcie głośnik może czekać na nowe pytanie/połączenie głosowe. Pomocnicze zdarzenia `play.googleapis.com`/`www.googleapis.com` pozostają diagnostyczne, gdy natywna mowa działa; odrzucenie połączenia głosowego S3 wpływa na gotowość.
+
+## Mowa i lokalne komendy
+
+Sekcja **Głos** oddziela język/model rozpoznawania Whisper od języka odpowiedzi/głosu Piper. Pobierz i sprawdź model przed zapisaniem wyboru. Samo pobranie nie przełącza modelu. Automatyczne rozpoznawanie może pomylić język krótkiej komendy. Zaawansowane podpowiedzi Whispera kierują słownictwem, a nie zastępują transkrypcji.
+
+Zapisany język Whispera wybiera profil komend: PL ma domyślne polskie frazy, EN/auto/inne języki angielskie. Język UI nie tłumaczy własnych fraz, jednostek, aliasów pokojów ani kontekstu domu. Angielski panel z polskim rozpoznawaniem celowo pokazuje polskie przykłady mówienia, z oznaczeniem języka rozpoznawania. Inne komendy wybiera się w ustawieniach Whispera/profilu. [Edytowalne frazy, jednostki i liczebniki](voice-commands.md).
+
 ### Odświeżanie urządzeń Home Assistant głosem
 
-Powiedz **„zsynchronizuj urządzenia”** lub **„odśwież listę urządzeń”**, aby odświeżyć wspólny katalog nazw encji, urządzeń i pokoi w Spoofoogle. Komenda działa lokalnie. Domyślne frazy PL/EN wynikają z zapisanego profilu Whispera; własne mogą używać innych języków. Odpowiedź jest po polsku przy polskim języku odpowiedzi, w pozostałych przypadkach po angielsku.
+Domyślne frazy synchronizacji i statusu PL/EN zależą od profilu Whispera. „Zsynchronizuj urządzenia” odświeża wspólne metadane encji/urządzeń/pokojów, a nie bieżące stany, parowanie sprzętu ani integracje HA. Po krótkim potwierdzeniu praca może trwać w tle; zadanie ma budżet 30 sekund. Równoległe żądania współdzielą zadanie, a szybkie powtórzenie używa jego wyniku. Nieudana synchronizacja zachowuje stary katalog. Dla nowych encji sprawdź udostępnienie Assistowi. [Działanie komend](voice-commands.md).
 
-Odświeżanie zwykle trwa sekundy, zależnie od HA i połączenia MCP. Po 1,5 sekundy głośnik może potwierdzić kontynuację w tle; zadanie ma budżet 30 sekund. Wynik sprawdzisz komendą **„status synchronizacji urządzeń”**. Równoczesne wywołania korzystają z jednego zadania, a ponowienia przez 10 sekund z ostatniego wyniku. Nieudana próba zachowuje poprzedni katalog. Zapisywane są tylko nazwy, identyfikatory i pokoje, bez bieżących stanów urządzeń.
+## Timery natywne
 
-Synchronizacja nie przeładowuje integracji HA, nie paruje sprzętu ani nie udostępnia encji Assistowi. Jeśli urządzenie działa w HA, ale nie reaguje na głos, sprawdź też jego **udostępnienie w Assist**. Zgodny serwer MCP musi obsługiwać odczyt przez WebSocket w `ha_call_service`: `get_states` oraz rejestry encji, urządzeń i pokoi.
+Timer należy do głośnika; dla niezależnych timerów używaj nazw. Ustawianie, odczyt, anulowanie i zatrzymanie wykonuj głosem przy właścicielu. Wyłączenie timera innego głośnika nie jest zaimplementowane. Niepotwierdzone wyłączenie pozostaje niepotwierdzone.
+
+Do testu dzwonka wybierz głośnik w **Timerach** i wykonaj pokazaną komendę na pięć sekund. Przykład korzysta z zapisanych fraz i jednostki sekund. Zatrzymaj dzwonek pokazaną frazą. Natywne operacje wymagają rozmowy głosowej; nie ma testu jednym kliknięciem ani ustawiania natywnego timera z panelu. Dawny trzysekundowy test lokalny/Cast jest widoczny tylko dla starszego transportu. Nie włączamy zastępczego dzwonka Cast. [Problemy z timerami](troubleshooting.md#test-dzwonka-timera).
+
+## Wybór odpowiadającego głośnika i transkrypcje
+
+Wspólny tryb arbitrażu jest w **Ustawienia → Który głośnik odpowiada?**, a szczegółowe porównania w **Diagnostyce**. To reguła dla domu, nie pojedynczego profilu. Wydanie nie zmienia istniejącego trybu ani nie gwarantuje wygranej najbliższego mikrofonu. Porównuj prawdziwe wypowiedzi w sąsiednich pokojach: wzmocnienie, akustyka i czas zgłoszeń się różnią.
+
+Świeża instalacja włącza transkrypcje z **retencją sześciu godzin**; nagrania są wyłączone. Zapis i retencję zmienisz w **Ustawieniach**. Aktualizacja zachowuje wybory prywatności. [Przepływ danych i klucze](privacy.md).

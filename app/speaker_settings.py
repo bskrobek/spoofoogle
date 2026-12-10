@@ -89,7 +89,7 @@ def _materialize(root,key,profile=None):
  device['standalone']=key!='primary' and profile.get('standalone') is True
  device['name']=override.get('name',device.get('name','Mini'))
  if 'local_first' in override:policy['enabled']=override['local_first']
- else:policy['enabled']=read_json(base/'ha_local_assist.json',{}).get('enabled',True)
+ else:policy['enabled']=read_json(base/'ha_local_assist.json',{}).get('enabled',False)
  if key!='primary' and profile.get('standalone') is True:policy.update(enabled=False,device_id=None)
  _write(app/'voice_device.json',device);_write(app/'ha_local_assist.json',policy)
  workspace=app/'voice_agent';workspace.mkdir(exist_ok=True)

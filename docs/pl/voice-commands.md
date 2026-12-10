@@ -1,6 +1,6 @@
 # Własne komendy lokalne
 
-Otwórz **Mowa i pokoje → Komendy lokalne**. Wybierz **Wszystkie głośniki**, aby zmienić wspólne wartości, albo konkretny głośnik dla jego nadpisania. Zapis działa od następnej wypowiedzi. Dopisywanie fraz nie wymaga trenowania Whispera ani zmiany słowa wybudzającego.
+Otwórz **Mowa i pokoje → Komendy → Komendy lokalne**. Wybierz **Wszystkie głośniki**, aby zmienić wspólne wartości, albo konkretny głośnik dla jego nadpisania. Zapis działa od następnej wypowiedzi. Dopisywanie fraz nie wymaga trenowania Whispera ani zmiany słowa wybudzającego.
 
 ## Który język jest aktywny?
 
@@ -52,3 +52,7 @@ Alias jednostki musi być jednym słowem. Alias liczebnika to pojedyncze słowo 
 Wcześniejsze własne komendy kończące rozmowę pojawiają się w edytorze i pozostają aktywne. Możesz je zmieniać bez wyłączania komend timerów czy synchronizacji. **Przywróć domyślne** wypełnia pola fraz, jednostek i liczebników bieżącego języka jako szkic; dopiero **Zapisz komendy lokalne** stosuje zmianę. Pozostałe języki i głośniki zachowują swoje ustawienia. Nadal działają zwykłe opcje dziedziczenia ustawień głośnika.
 
 Muzyka ma już własne edytowalne **aliasy muzyczne** i wybór języka w sekcji powyżej. Automatyczny język komend muzycznych korzysta teraz z tego samego wyboru PL/EN według Whispera; ręcznie wybrany język pozostaje zachowany. Dostępność muzyki nadal zależy od HA i powiązania urządzenia. Te listy nie zmieniają mechanizmu intencji w HA ani technicznych prób diagnostycznych.
+
+## Test dzwonka natywnego timera
+
+Wybierz głośnik w Timerach i użyj pokazanego pięciosekundowego testu głosowego. Frazy i jednostka sekund pochodzą z tego samego profilu komend, także po własnych zmianach. Instrukcja oznacza język rozpoznawania: angielski panel z polskim Whisperem prawidłowo pokazuje polskie komendy. Jeśli usunięto frazy ustawiania lub jednostki sekund, przywróć/dodaj je przed testem. Natywny protokół wymaga rozmowy głosowej; nie ma samej akcji dzwonka/wyłączenia z panelu. Zatrzymuj dzwonek przy właścicielu jego skonfigurowaną frazą. [Ograniczenia timerów](configuration.md#timery-natywne).

@@ -23,7 +23,14 @@ Prawidłową kolejność opisuje [kreator pierwszej konfiguracji](first-run.md).
 | Polecenie HA przekracza czas | Sprawdź MCP oraz udostępnienie encji Assistowi dla lokalnego toru. Timeout nie dowodzi, że akcja nie została wykonana; przed ponowieniem sprawdź stan urządzenia. |
 | Odpowiadają dwa głośniki / wygrywa dalszy | Testuj jedną wypowiedź naraz i porównuj oczyszczone czasy arbitrażu oraz tożsamości urządzeń. Wzmocnienie firmware i akustyka wpływają na wynik. Stały priorytet pokoju jedynie przenosi problem. |
 | Wyłączenie timera jest niepotwierdzone | Mów przy głośniku będącym właścicielem timera. Natywne wyłączenie wymaga jego aktywnej sesji głosowej. Zdalne wyłączanie timera innego głośnika nie jest dostępne. |
-| W panelu nie ma transkrypcji | Świeża instalacja zapisuje je na 24 godziny; aktualizacja zachowuje wcześniejsze wybory. Sprawdź zapis, termin i retencję w Ustawieniach. Późniejsze włączenie zapisu nie odzyska tekstu, który wygasł lub nie był zapisany. |
+| W panelu nie ma transkrypcji | Świeża instalacja zapisuje je na 6 godzin; aktualizacja zachowuje wcześniejsze wybory. Sprawdź zapis, termin i retencję w Ustawieniach. Późniejsze włączenie zapisu nie odzyska tekstu, który wygasł lub nie był zapisany. |
+| Aktywność API pokazuje Brak środków API | Otwórz rozliczenia dostawcy. OpenAI `credit_balance_exhausted`/DeepSeek 402 różnią się od chwilowego limitu zapytań. Test listy/dostępu do modelu nie sprawdza środków. |
+| Brak modelu Codexa w Odpowiedziach | Dostawcę i model wybiera się razem w Asystent AI → Połączenia. Odpowiedzi zawierają effort/styl. |
+| Usuń klucz API jest nieaktywne | Nie ma klucza zapisanego w pliku dla dostawcy albo klucz pochodzi ze środowiska serwera. Usunięcie klucza nie zmienia backendu. |
+| Brak dziennego limitu Codexa lub danych tokenów | Długości okien pochodzą z CLI, zwykle pięć godzin/tydzień. Dzienne tokeny są opcjonalne, a dane konta obejmują inne sesje. |
+| Angielski panel pokazuje polski przykład timera | Sprawdź oznaczenie języka rozpoznawania. Polski Whisper korzysta z polskich fraz niezależnie od UI; własne komendy są danymi użytkownika. |
+| Wersja firmware jest nieznana | Ponów skan z urządzeniem dostępnym w LAN. To opcjonalne metadane tylko do odczytu, a nie instalator firmware. |
+| Długa strona sprawia wrażenie przeładowywania | Zwykłe odświeżanie zachowuje formularze, fokus, zaznaczenie i rozwinięte szczegóły. Jeśli je resetuje, podaj dokładną stronę/sekcję i kroki odtworzenia. |
 
 ## Czas OAuth i głośność w Google Home
 
@@ -40,3 +47,11 @@ journalctl -u mini-device-manager -u mini-panel -n 100 --no-pager
 ```
 
 Logi mogą zawierać lokalne adresy i tożsamości urządzeń. Przejrzyj i oczyść je przed udostępnieniem; nie dołączaj runtime/, danych logowania, bootstrap/OAuth, transkrypcji, nagrań ani przechwyconego ruchu do publicznych zgłoszeń. Podaj system/Python, Gen1/Gen2, firmware, jeśli znany, dokładne kroki i informację, czy głośnik naprawdę odpowiedział. Testy automatyczne nie potwierdzają zgodności niesprawdzonego firmware/urządzenia.
+
+### Środki API i limity zapytań
+
+**Brak środków API** oznacza jednoznaczną odpowiedź dostawcy o wyczerpanym saldzie (OpenAI `credit_balance_exhausted`, DeepSeek HTTP 402). **Limit wydatków** i **Środki / limit API** wskazują ograniczenia rozliczeń; **Limit zapytań** oznacza chwilowe ograniczenie liczby żądań. Sprawdź rozliczenia albo odczekaj zgodnie z komunikatem. Opisy są widoczne w aktywności, diagnostyce i stanie połączenia AI oraz w odpowiedzi głosowej. Ostatni błąd dostawcy znika po udanej odpowiedzi głosowego API albo zmianie klucza; test dostępu do modelu nie sprawdza środków. Starsze wpisy bez kodu pozostają ogólnym błędem API. Jeśli wysłano już akcję HA, pierwszeństwo ma ostrzeżenie o braku potwierdzenia — sprawdź stan urządzenia przed ponowieniem. Logi zachowują tylko dozwolone kategorie, status i kody, bez surowej treści odpowiedzi dostawcy.
+
+### Test dzwonka timera
+
+Gen1/Gen2 korzystają z natywnych timerów. Polecenia ustawienia i zatrzymania są wysyłane wewnątrz rozmowy głosowej, więc wybór głośnika nie udostępnia testu z panelu poza rozmową. Zakładka Timery pokazuje pięciosekundowy test głosowy z fraz i jednostki sekund skonfigurowanych dla tego głośnika. Obudź wybrany głośnik, wypowiedz pokazaną komendę, odczekaj do dzwonka i użyj pokazanej frazy zatrzymania. Dawny trzysekundowy test z panelu dotyczy starszego transportu lokalnego/Cast i nie jest oferowany dla głośników z timerami natywnymi.

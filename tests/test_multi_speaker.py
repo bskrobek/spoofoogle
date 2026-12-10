@@ -286,4 +286,15 @@ class MultiSpeakerTests(unittest.TestCase):
    self.assertEqual(json.loads(jobs[0].read_text())['action'],'restart_agent')
    with self.assertRaises(ValueError):request('restart_agent',profile['id'],self.root)
 
+
+ def test_firmware_metadata_comes_from_discovery_and_is_the_same_for_both_generations(self):
+  items=[{**d,'firmware':{'cast_version':'3.78.synthetic','build_number':'123456','checked_at':time.time(),'secret':'private-value'}} for d in self.devices]
+  atomic_json(self.root/'panel_devices.json',{'scanned_at':time.time(),'devices':items})
+  result=speakers(self.root,{})
+  for item in result:
+   if item['driver']=='managed':
+    self.assertEqual(item['firmware']['cast_version'],'3.78.synthetic')
+    self.assertEqual(item['firmware']['build_number'],'123456')
+    self.assertNotIn('secret',item['firmware'])
+
 if __name__=='__main__':unittest.main()

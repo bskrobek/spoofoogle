@@ -20,7 +20,7 @@ const assets=path.join(__dirname,'../app/panel');const seed=JSON.parse(fs.readFi
    else if(url.pathname==='/api/state')result=fixture;
    else if(url.pathname==='/api/onboarding'){
     const w=fixture.onboarding;if(body.expected_revision!==w.revision){status=400;result={error:'Stale wizard revision'};}
-    else{if(body.action==='pause')w.provisioning.paused=true;else if(body.action==='next'){
+    else{if(body.action==='goto'){assert(!w.completed);assert(['google_home','ai','discovery','ha','speakers','finish'].indexOf(body.target_step)<['google_home','ai','discovery','ha','speakers','finish'].indexOf(w.step));w.step=body.target_step;}else if(body.action==='pause')w.provisioning.paused=true;else if(body.action==='next'){
       const stages=['google_home','ai','discovery','ha','speakers','finish'];
       if(w.step==='google_home'){w.google_home_confirmed=true;w.provisioning.paused=false;}
       if(w.step==='discovery')w.selected=body.selected;
@@ -51,6 +51,8 @@ const assets=path.join(__dirname,'../app/panel');const seed=JSON.parse(fs.readFi
   });
   await page.goto('http://127.0.0.1:'+server.address().port+(width===390?'#devices':'#ai'));await page.locator('#app').waitFor({state:'visible'});
   await page.waitForFunction(()=>state?.onboarding?.provisioning?.paused===true);
+  if(width===1440){const difference=await page.locator('.topbar .ui-language-label').evaluate(label=>{const a=label.querySelector('span').getBoundingClientRect(),b=label.querySelector('select').getBoundingClientRect();return Math.abs((a.top+a.bottom-b.top-b.bottom)/2);});assert(difference<=1,'language label and selector are vertically centered');}
+
   assert.equal(new URL(page.url()).hash,'#setup');assert.equal(await page.locator('#speaker-scope').count(),0,'global speaker selector is hidden in installation setup');assert(await page.locator('[data-wizard-action="next"]').isDisabled());
   await page.locator('[data-wizard-google-confirmed]').check();await page.locator('[data-wizard-action="next"]').click();
   await page.waitForFunction(()=>state.onboarding.step==='ai');assert(await page.locator('[data-wizard-action="next"]').isDisabled());
@@ -61,6 +63,11 @@ const assets=path.join(__dirname,'../app/panel');const seed=JSON.parse(fs.readFi
   const selects=page.locator('[data-wizard-select]');assert.equal(await selects.count(),2);
   await selects.nth(1).uncheck();await selects.nth(0).uncheck();assert(await page.locator('[data-wizard-action="next"]').isDisabled(),'deselect all is preserved');
   await selects.nth(0).check();await selects.nth(1).check();await page.locator('[data-wizard-action="next"]').click();await page.waitForFunction(()=>state.onboarding.step==='ha');
+  assert(await page.locator('[data-wizard-target=speakers]').isDisabled());
+  await page.locator('[data-wizard-target=ai]').click();await page.waitForFunction(()=>state.onboarding.step==='ai');
+  await page.locator('[data-wizard-action=next]').click();await page.waitForFunction(()=>state.onboarding.step==='discovery');
+  await page.waitForFunction(()=>document.querySelectorAll('[data-wizard-select]:checked').length===state.speakers.length);
+  await page.locator('[data-wizard-action=next]').click();await page.waitForFunction(()=>state.onboarding.step==='ha');
   await page.locator('[name="wizard-ha-choice"][value="connect"]').check();assert(await page.locator('#ha-mcp-form').isVisible());
   await page.locator('[name="wizard-ha-choice"][value="skip"]').check();assert.equal(await page.locator('#ha-mcp-form').count(),0);
   await page.locator('#local-room-name').fill('Synthetic local study');await page.locator('#local-room-create button').click();await page.waitForFunction(()=>state.local_rooms.rooms.length===1);
@@ -72,7 +79,11 @@ const assets=path.join(__dirname,'../app/panel');const seed=JSON.parse(fs.readFi
   for(const d of fixture.speakers){await page.locator('[data-setup-action="start"][data-setup-speaker="'+d.speaker_id+'"]').click();await page.locator('[data-setup-action="confirm"][data-setup-speaker="'+d.speaker_id+'"]').waitFor();await page.locator('[data-setup-action="confirm"][data-setup-speaker="'+d.speaker_id+'"]').click();await page.waitForFunction(key=>state.onboarding.confirmed_speakers.includes(key),d.speaker_id);}
   await page.locator('[data-wizard-action="next"]').click();await page.waitForFunction(()=>state.onboarding.step==='finish');await page.locator('[data-wizard-action="finish"]').click();await page.waitForFunction(()=>state.onboarding.completed&&location.hash==='#overview');
   assert(!requests.some(r=>r.path==='/api/mcp/check'),'HA can be skipped');
-  await page.goto('http://127.0.0.1:'+server.address().port+'#devices');await page.waitForFunction(()=>state?.onboarding?.completed===true);assert.equal(new URL(page.url()).hash,'#devices','completed setup does not reopen');assert.equal(await page.locator('#speaker-scope').count(),1,'speaker selector remains in normal dashboard tabs');
+  await page.locator('.header-actions [data-page=setup]').click();await page.locator('.wizard-completion-actions').waitFor();
+  assert.equal(await page.locator('[data-wizard-target]:disabled').count(),6,'completed wizard cannot navigate until restarted');
+  const gap=await page.locator('.wizard-completion-actions').evaluate(el=>{const [a,b]=[...el.children].map(node=>node.getBoundingClientRect());return Math.abs(a.top-b.top)<2?b.left-a.right:b.top-a.bottom;});assert(gap>=10,'completion buttons have a visible gap');
+
+  await page.goto('http://127.0.0.1:'+server.address().port+'#devices');await page.waitForFunction(()=>state?.onboarding?.completed===true);assert.equal(new URL(page.url()).hash,'#devices','completed setup does not reopen');assert.equal(await page.locator('#speaker-scope').count(),0,'speaker cards have their own actions and do not need a global selector');
   first.status='checked';first.actions.disconnect=false;await page.evaluate(()=>refresh());await page.locator('nav [data-page="devices"]').click();await page.locator('[data-remove-speaker="'+first.speaker_id+'"]').click();
   assert(await page.locator('#detail-content').innerText().then(s=>s.includes(first.name)));assert(!requests.some(r=>r.path==='/api/speakers/remove'));
   await page.locator('#remove-speaker-form button').click();await page.waitForFunction(()=>state.speakers.length===1);assert.equal(fixture.speakers[0].speaker_id,second.speaker_id);assert.equal(fixture.speakers[0].status,'active');

@@ -12,7 +12,7 @@ fs.mkdirSync(output,{recursive:true});
 (async()=>{
  const server=http.createServer((req,res)=>{
   const name=req.url==='/'?'index.html':req.url.slice(1);
-  if(!['index.html','app.js','styles.css','i18n.js','i18n_catalog.js','favicon.svg','logo-mark.png'].includes(name)){res.writeHead(404).end();return;}
+  if(!['index.html','app.js','onboarding.js','styles.css','i18n.js','i18n_catalog.js','favicon.svg','logo-mark.png'].includes(name)){res.writeHead(404).end();return;}
   res.setHeader('content-type',name.endsWith('.js')?'application/javascript':name.endsWith('.css')?'text/css':name.endsWith('.svg')?'image/svg+xml':name.endsWith('.png')?'image/png':'text/html');
   res.end(fs.readFileSync(path.join(root,'app/panel',name)));
  });
@@ -20,8 +20,8 @@ fs.mkdirSync(output,{recursive:true});
  const browser=await chromium.launch({headless:true,executablePath:process.env.MINI_TEST_CHROMIUM||undefined});
  try{for(const language of ['en','pl']){
   const demo=structuredClone(input.devices);
-  demo.version='0.8.0-alpha.1';demo.timestamp=1800000000;
-  demo.speakers=demo.speakers.map((s,i)=>({...s,id:['demo-gen1','demo-gen2'][i],speaker_id:['demo-gen1','demo-gen2'][i],name:language==='en'?['Kitchen speaker','Living room speaker'][i]:['Głośnik w kuchni','Głośnik w salonie'][i],room:language==='en'?['Kitchen','Living room'][i]:['Kuchnia','Salon'][i],ip:['10.42.0.32','10.42.0.33'][i],configured:true,profile_ready:true,agent_available:true,resume_on_startup:true,status:'active',status_label:'Aktywny',status_severity:'green',health:{state:'ready',severity:'green',runtime_active:true,voice_connected:true,voice_response_submitted:true,configuration_ready:true,issues:[]},setup:{configuration_ready:true,busy:false,message:'Profil zapisany',requirements:{tls:true,private_config:true,public_config:true},actions:{}},actions:{check:true,disconnect:true,test:true,restart:true},report:{}}));
+  demo.version='0.8.0-alpha.1';demo.timestamp=1800000000;demo.onboarding={...demo.onboarding,completed:true,required:false,step:'finish'};
+  demo.speakers=demo.speakers.map((s,i)=>({...s,id:['demo-gen1','demo-gen2'][i],speaker_id:['demo-gen1','demo-gen2'][i],name:language==='en'?['Kitchen speaker','Living room speaker'][i]:['Głośnik w kuchni','Głośnik w salonie'][i],room:language==='en'?['Kitchen','Living room'][i]:['Kuchnia','Salon'][i],ip:['10.42.0.32','10.42.0.33'][i],configured:true,profile_ready:true,agent_available:true,native_timers:true,firmware:{cast_version:i===0?'3.78.demo':'1.68.demo',build_number:'123456',status:'ok'},resume_on_startup:true,status:'active',status_label:'Aktywny',status_severity:'green',health:{state:'ready',severity:'green',runtime_active:true,voice_connected:true,voice_response_submitted:true,configuration_ready:true,issues:[]},setup:{phase:'ready',configuration_ready:true,busy:false,message:'Konfiguracja i test głośnika zostały potwierdzone.',requirements:{tls:true,private_config:true,public_config:true},actions:{}},actions:{check:true,disconnect:true,test:true,restart:true},report:{}}));
   demo.devices=structuredClone(demo.speakers);demo.device_manager_ready=true;
   demo.settings.backend='codex';demo.settings.model='Domyślny model Codexa';demo.settings.local_first=true;
   Object.assign(demo.settings.speech,{whisper_model:'base',whisper_language:language,speech_language:language,piper_voice:language==='en'?'en_US-lessac-medium':'pl_PL-gosia-medium',whisper_prompt:'',room_aliases:{}});

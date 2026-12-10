@@ -24,9 +24,9 @@ Rzeczywisty panel z **syntetycznymi danymi demonstracyjnymi**. Zrzuty są ilustr
 
 [![Jak działa Spoofoogle - otwórz diagram w pełnym rozmiarze](docs/assets/how-it-works-pl.svg)](docs/assets/how-it-works-pl.svg)
 
-Rozpoznawanie i synteza mowy działają lokalnie. Codex CLI korzysta z AI w chmurze; opcjonalną alternatywą jest eksperymentalna obsługa OpenAI API. Timery natywne korzystają z protokołu timerów głośnika. Diagram pokazuje główny przepływ, bez wszystkich etapów transportu; odpowiedzi nie korzystają z Cast TTS.
+Rozpoznawanie i synteza mowy działają lokalnie. AI w chmurze może korzystać z Codex CLI, OpenAI API lub DeepSeek API; domyślny po instalacji jest Codex CLI. Timery natywne korzystają z protokołu timerów głośnika. Diagram pokazuje główny przepływ, bez wszystkich etapów transportu; odpowiedzi nie korzystają z Cast TTS.
 
-Przerywana ramka obejmuje Twój serwer Linux i sieć lokalną; AI w chmurze znajduje się poza nią. Panel WWW służy do konfiguracji i diagnostyki. Codex CLI korzysta ze zgodnych narzędzi Home Assistant przez MCP.
+Przerywana ramka obejmuje Twój serwer Linux i sieć lokalną; AI w chmurze znajduje się poza nią. Panel WWW służy do konfiguracji i diagnostyki. Wybrany klient AI korzysta ze zgodnych narzędzi Home Assistant przez MCP; HA jest opcjonalny do rozmów i natywnych timerów.
 
 ## Wymagania
 
@@ -35,7 +35,7 @@ Przerywana ramka obejmuje Twój serwer Linux i sieć lokalną; AI w chmurze znaj
 - Stale włączony host Linux: Ubuntu 24.04+ lub Debian 13, Python 3.12+, systemd i prywatna sieć IPv4 LAN.
 - Serwer i głośniki w tej samej sieci lokalnej, działające mDNS i bezpośrednia komunikacja. Sieć gościnna, izolacja klientów i routowane VLAN-y wymagają dodatkowej konfiguracji.
 - Opcjonalnie, do sterowania domem przez HA i powiązania pokoi HA: Home Assistant z głośnikami wykrytymi przez Google Cast i przypisanymi pokojami oraz zgodny serwer HA MCP udostępniający `ha_search`, `ha_get_state`, `ha_call_service`, `ha_get_device`, `ha_list_floors_areas`, `ha_set_device`, `ha_set_area_or_floor` i `ha_get_skill_guide`. Sama wbudowana integracja MCP w HA nie zapewnia tego samego zestawu narzędzi.
-- Codex CLI z własnym obsługiwanym logowaniem ChatGPT (domyślny backend; instalowany automatycznie, jeśli go brakuje). OpenAI API jest opcją eksperymentalną z osobnym rozliczeniem.
+- Codex CLI z własnym obsługiwanym logowaniem ChatGPT (domyślny backend; instalowany automatycznie, jeśli go brakuje). OpenAI API i DeepSeek API są opcjami eksperymentalnymi z osobnym rozliczeniem.
 - Internet do instalacji zależności, pobrania modeli, AI i jednorazowego pobrania własnej konfiguracji głośnika po wyraźnym uruchomieniu tego etapu. Whisper i Piper działają lokalnie. Cały asystent nie jest w pełni offline.
 
 Na początek zalecany jest procesor x86-64. Zużycie RAM zależy od wybranych modeli Whisper/Piper i liczby jednocześnie przetwarzanych wypowiedzi; sama liczba skonfigurowanych głośników nie określa wymaganej pamięci. ARM64 zależy od dostępności pakietów i wydajności CPU.
@@ -65,11 +65,21 @@ Kreator można uruchomić ponownie, a te same ustawienia zmieniać również w z
 
 [Szczegółowa instalacja, tryb bezobsługowy i usuwanie](docs/pl/installation.md).
 
-## Backend AI i zakres testów
+## Backend AI i stan konta
 
-**Domyślnym backendem jest Codex CLI**, oparty na działającej instalacji głośników. Instalator zachowuje obecny CLI lub pobiera przypiętą oficjalną paczkę i sprawdza jej SHA-256. Użytkownik loguje się na własne konto ChatGPT w panelu. Zgodne połączenie HA MCP dodaje, jeśli chce sterować Home Assistant; rozmowy i natywne timery mogą działać bez HA. Paczka nie zawiera danych logowania.
+Dostawcę **i model wybierasz razem w Asystent AI → Połączenia**. Ten wybór jest wspólny dla całego domu; głośniki zachowują osobne rozmowy. **Odpowiedzi** zawierają effort i styl z możliwością ustawienia osobno dla urządzeń.
 
-**OpenAI API jest opcją eksperymentalną, włączaną świadomie.** Adapter ma testy automatyczne, ale pełna obsługa głosowa z fizycznym głośnikiem nie została jeszcze potwierdzona. Można je wybrać przez `--ai-backend openai` lub w panelu, a następnie przetestować swoją konfigurację. To osobna kwestia od zgodności oczyszczonego publicznego szablonu protokołu z firmware.
+| Backend | Konfiguracja | Saldo i limity |
+| --- | --- | --- |
+| **Codex CLI**, domyślny | Zaloguj własne obsługiwane konto ChatGPT; wybierz model z listy CLI | Rzeczywiste okna limitów/odnowienia oraz tokeny dziś i z ostatnich siedmiu dni, jeśli CLI je udostępnia |
+| **OpenAI API**, eksperymentalny | Zapisz klucz OpenAI API i wybierz dostępny model | Link do rozliczeń OpenAI; bez odczytu salda zwykłym kluczem projektu |
+| **DeepSeek API**, eksperymentalny | Zapisz osobny klucz DeepSeek i wybierz dostępny model; początkowo `deepseek-flash` | Saldo i waluta konta odczytywane na żądanie |
+
+Modele i klucze API są zachowywane osobno dla dostawców. **Usuń klucz API** usuwa tylko lokalnie zapisany klucz i nie przełącza backendu; bez zapisanego klucza przycisk jest nieaktywny. HA MCP jest opcjonalny dla wszystkich trzech backendów i ma niezależny formularz w Połączeniach.
+
+**Połączono** oznacza logowanie Codexa albo udany test dostępu do API, a nie słyszalną odpowiedź czy dostępne środki. Błędy rozliczeń, limity zapytań i odrzucony klucz mają konkretne opisy w aktywności, diagnostyce, stanie połączenia i mowie. Odczyty salda/limitów mają cache 60 sekund; dane Codexa dotyczą całego konta, nie tylko Spoofoogle. [Konfiguracja i informacje o koncie](docs/pl/configuration.md).
+
+Instalator zachowuje obecny Codex CLI lub instaluje przypiętą oficjalną paczkę po sprawdzeniu SHA-256. Backend API wybiera się świadomie (`--ai-backend openai` / `--ai-backend deepseek`); rozliczenie jest oddzielne od ChatGPT. Automatyczne testy adapterów nie potwierdzają pełnej obsługi głosowej fizycznego głośnika. Sprawdź własne konto, model i urządzenie; paczka nie zawiera danych logowania.
 
 ## Języki i modele
 
@@ -81,9 +91,17 @@ Dostosujesz tworzenie/anulowanie timerów, zatrzymywanie dzwonka, kończenie roz
 
 Dostępność języka nie oznacza testów sprzętowych wszystkich poleceń w każdym języku. Podstawowe komendy timerów mają testy automatyczne; interpretacja HA zależy od konfiguracji HA. Więcej: [konfiguracja](docs/pl/configuration.md).
 
+## Panel i timery
+
+Połączenie/model AI są wspólne; ustawienia odpowiedzi, mowy i komend obsługują wartości domyślne lub nadpisania głośnika. **Mowa i pokoje** ma sekcje Głos, Komendy i Pokoje. Wersja firmware/kompilacji to odczytane metadane z ostatniego skanu. Odświeżanie w tle zachowuje edycję i miejsce czytania; panel ma ciemny motyw.
+
+Natywne timery należą do głośnika. W **Timerach** wybierz urządzenie i wykonaj pięciosekundowy **test głosowy** według zapisanych fraz. Ustawianie z panelu i dawny trzysekundowy test Cast nie są dostępne dla timerów natywnych; zdalne wyłączanie timera innego głośnika nie jest zaimplementowane. Niepotwierdzona akcja HA lub anulowanie timera nie są przedstawiane jako potwierdzone. [Problemy timerów i API](docs/pl/troubleshooting.md).
+
+Język panelu nie zmienia Whispera ani własnych komend: angielski panel z polskim rozpoznawaniem pokazuje polskie przykłady mówienia, z oznaczeniem języka rozpoznawania.
+
 ## Bezpieczeństwo i prywatność
 
-Po świeżej instalacji transkrypcje w panelu są włączone z **retencją 24 godzin**; zapis wyłączysz lub zmienisz retencję w **Ustawieniach**. Nagrania dźwięku są domyślnie wyłączone. Ponowna instalacja na istniejącym katalogu zachowuje wybory prywatności.
+Po świeżej instalacji transkrypcje w panelu są włączone z **retencją 6 godzin**; zapis wyłączysz lub zmienisz retencję w **Ustawieniach**. Nagrania dźwięku są domyślnie wyłączone. Ponowna instalacja na istniejącym katalogu zachowuje wybory prywatności.
 
 Korzystaj wyłącznie z własnych lub administrowanych urządzeń i sieci. Transport ma ograniczone uprawnienia sieciowe, a procesy nie działają jako root. Nie wystawiaj portu 8088 do Internetu. OAuth urządzeń oraz klucze AI/MCP pozostają w lokalnych ignorowanych plikach. Nigdy nie publikuj katalogu działającej instalacji. Zobacz [SECURITY.md](SECURITY.md) i [prywatność](docs/pl/privacy.md).
 
@@ -91,6 +109,6 @@ Kod projektu: [MIT](LICENSE). Zależności i modele mają osobne licencje: [info
 
 Testy i przygotowanie czystej paczki opisuje [dokumentacja dla współtwórców](docs/pl/development.md).
 
-Publiczny szablon protokołu ma usunięty historyczny kontekst sesji/logowania i syntetyczne identyfikatory. Na świeżej instalacji sprawdzono przygotowanie przez kreator i natywne odpowiedzi głosowe Gen1 i Gen2 z Codex CLI. To dowód działania w sprawdzonym zakresie, a nie gwarancja dla innych firmware, sieci czy backendu OpenAI API. Wykonaj test każdego własnego urządzenia.
+Publiczny szablon protokołu ma usunięty historyczny kontekst sesji/logowania i syntetyczne identyfikatory. Na świeżej instalacji sprawdzono przygotowanie przez kreator i natywne odpowiedzi głosowe Gen1 i Gen2 z Codex CLI. To dowód działania w sprawdzonym zakresie, a nie gwarancja dla innych firmware, sieci czy backendów API. Wykonaj test każdego własnego urządzenia.
 
 Zacznij od instrukcji [Kreator pierwszej konfiguracji](docs/pl/first-run.md).

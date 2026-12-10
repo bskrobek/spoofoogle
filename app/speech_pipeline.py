@@ -1,16 +1,14 @@
-"""Saved audio -> local Whisper -> DeepSeek -> local Paulina -> Cast.
+"""Local speech recognition, selected AI backend and speech synthesis.
 
 Does not change ARP, DNS, TLS or device configuration.
 """
 import argparse
 import ast
-import datetime
 import json
 import logging
 import os
 from pathlib import Path
 import time
-import urllib.request
 from speech_system_messages import message as system_message
 from speech_languages import transcription_language,instruction
 from speech_preferences import load as load_speech_preferences
@@ -18,13 +16,6 @@ from faster_whisper import WhisperModel
 from audio_input import read_audio
 
 ROOT = Path(__file__).parent
-
-
-def api_key():
-    configured = os.environ.get('DEEPSEEK_API_KEY')
-    if configured:
-        return configured
-    raise RuntimeError('Set DEEPSEEK_API_KEY to use the optional DeepSeek backend')
 
 
 def confident_general_question(question):
@@ -110,30 +101,10 @@ def answer(question, history=None, retry_transcription=None):
     return _deepseek_answer(question,history=history)
 
 
-def _deepseek_answer(question, history=None):
-    if not isinstance(question, str):
-        raise ValueError('question must be a string')
-    previous = []
-    if history is not None:
-        if not isinstance(history, (list, tuple)) or len(history) % 2:
-            raise ValueError('history must contain complete user/assistant pairs')
-        for index, message in enumerate(history):
-            expected = 'user' if index % 2 == 0 else 'assistant'
-            if (not isinstance(message, dict) or message.get('role') != expected
-                    or not isinstance(message.get('content'), str)):
-                raise ValueError('history must contain only user/assistant string messages in pairs')
-            previous.append({'role': expected, 'content': message['content']})
-    now = datetime.datetime.now().strftime('%H:%M')
-    body = json.dumps({'model': 'deepseek-chat', 'messages': [
-        {'role': 'system', 'content': instruction(ROOT)+' You are a home assistant. Answer in one short spoken sentence. '
-         'Odpowiedź będzie czytana na głos. Interpretuj drobne błędy transkrypcji według najbardziej prawdopodobnego znaczenia, '
-         'bez wytykania ich użytkownikowi. Bieżący czas: ' + now + '. Nie masz dostępu do bieżącej pogody.'},
-        *previous, {'role': 'user', 'content': question}], 'stream': False, 'max_tokens': 120}).encode()
-    request = urllib.request.Request('https://api.deepseek.com/chat/completions', data=body,
-                                    headers={'Authorization': 'Bearer ' + api_key(), 'Content-Type': 'application/json'})
-    with urllib.request.urlopen(request, timeout=25) as response:
-        result = json.loads(response.read())
-    return result['choices'][0]['message']['content'].strip()
+def _deepseek_answer(question,history=None):
+    from openai_api_backend import answer as api_answer,history_messages
+    history_messages(history)
+    return api_answer(question,history=history,backend='deepseek')
 
 
 def main():

@@ -23,7 +23,14 @@ For the normal setup sequence, use the [first-run guide](first-run.md). Expand *
 | HA action times out | Check MCP connectivity and entity exposure to Assist for the local route. A timeout does not prove that the action failed; check the device state before repeating an actuator command. |
 | Two speakers answer / farther speaker wins | Test one turn at a time; compare sanitized arbitration times and device identities. Firmware gain and acoustics affect selection. A permanent room priority merely shifts the problem. |
 | Timer cancellation unconfirmed | Speak near the timer's owning speaker. Native cancellation requires its active voice session. Remote cross-speaker cancellation is not available. |
-| No transcript in the panel | Fresh installs save transcripts for 24 hours; upgrades preserve older choices. Check transcript saving, expiry and retention in Settings. An expired/deleted transcript cannot be recovered by enabling storage later. |
+| No transcript in the panel | Fresh installs save transcripts for 6 hours; upgrades preserve older choices. Check transcript saving, expiry and retention in Settings. An expired/deleted transcript cannot be recovered by enabling storage later. |
+| API activity says No API credit | Open the provider billing page. OpenAI `credit_balance_exhausted`/DeepSeek 402 differ from temporary request limits. A model-list/access check does not verify credit. |
+| Codex model is missing from Responses | Choose provider and model together in AI Assistant → Connections. Responses contains effort/style. |
+| Delete API key is disabled | There is no file-saved key for that provider, or it comes from the server environment. Deleting a saved key does not change the selected backend. |
+| No daily Codex quota or token data | Displayed durations come from the CLI, commonly five hours/week. Daily token activity is optional; account totals include other sessions. |
+| English UI shows a Polish spoken timer example | Check the recognition-language label. PL Whisper uses PL phrases independently of UI language; custom commands are user data. |
+| Firmware version is unknown | Run a new scan with the device reachable on LAN. Metadata is best-effort/read-only; this is not a firmware installer. |
+| A long page seems to refresh | Normal polling preserves forms, focus, selection and expanded details. Report the exact page/section and reproduction if those reset. |
 
 ## OAuth timing and the Google Home volume control
 
@@ -40,3 +47,11 @@ journalctl -u mini-device-manager -u mini-panel -n 100 --no-pager
 ```
 
 Logs may contain local addresses and device identity. Review and redact before sharing; do not attach runtime/, credentials, bootstrap/OAuth files, transcripts, recordings or packet captures to a public issue. Include OS/Python, Gen1/Gen2, firmware if known, exact steps and whether the speaker actually answered. Automated tests are not proof of compatibility with an untested device/firmware.
+
+### API billing and request limits
+
+**No API credit** means the provider explicitly reported exhausted credit (OpenAI `credit_balance_exhausted`, DeepSeek HTTP 402). **Spending limit** and **API credit / quota** identify billing restrictions; **Request limit** means a temporary request-rate limit. Check provider billing or wait as indicated. These errors appear in activity/diagnostics and AI connection status, with a matching spoken reply. The latest provider error clears after a successful voice API response or a key change; a model-access check does not verify credit. Earlier activity without a saved error code remains a generic API error. After an HA action was dispatched, an unconfirmed-action warning takes priority; check the device before repeating. Logs retain only allowlisted categories/status/codes, never the raw provider message.
+
+### Timer sound test
+
+Gen1/Gen2 use native timers. Their create/stop commands are sent inside a voice conversation, so selecting a speaker does not enable an out-of-session panel sound test. The Timers page shows a five-second spoken test using that speaker’s configured command phrases and seconds unit. Wake the selected speaker, say the shown command, wait for the ring and use the shown stop phrase. The old three-second panel test belongs to the legacy local/Cast timer transport and is not offered for native speakers.

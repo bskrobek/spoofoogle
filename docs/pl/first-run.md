@@ -1,6 +1,6 @@
 # Kreator pierwszej konfiguracji
 
-Kreator otwiera się po pierwszym zalogowaniu do panelu i wraca do zapisanego etapu, dopóki jawnie go nie zakończysz. Same istniejące profile głośników nie oznaczają ukończenia. Wrócisz do niego przez **Konfiguracja instalacji** w menu. Postęp jest zapisywany na serwerze, więc odświeżenie przeglądarki nie rozpoczyna konfiguracji od nowa.
+Kreator otwiera się po pierwszym zalogowaniu do panelu i wraca do zapisanego etapu, dopóki jawnie go nie zakończysz. Same istniejące profile głośników nie oznaczają ukończenia. Wrócisz do niego przez **Konfiguracja początkowa** w menu. Postęp jest zapisywany na serwerze, więc odświeżenie przeglądarki nie rozpoczyna konfiguracji od nowa.
 
 ## 1. Sparuj głośniki w Google Home
 
@@ -10,7 +10,7 @@ Jeśli Spoofoogle już obsługuje urządzenia, kliknij **Wstrzymaj obsługę na 
 
 ## 2. Połącz AI
 
-Wybierz domyślny **Codex CLI** i zaloguj się na własne konto ChatGPT albo świadomie wybierz **OpenAI API**, zapisz klucz/model i sprawdź dostęp. Adapter API ma testy automatyczne; pełna obsługa głosowa fizycznego głośnika pozostaje niepotwierdzona. Home Assistant jest opcjonalny dla obu backendów.
+Wybierz razem dostawcę i model: **Codex CLI** (domyślny, własne logowanie ChatGPT), **OpenAI API** lub **DeepSeek API** (osobne klucze dostawców). Odśwież listę modeli i zapisz. Adaptery API są eksperymentalne; test dostępu nie sprawdza środków ani słyszalnej odpowiedzi. Home Assistant jest opcjonalny dla wszystkich trzech. Później te same pola są w **Asystent AI → Połączenia**, a effort/styl w **Odpowiedziach**. [Konta, saldo i limity](configuration.md).
 
 ## 3. Wykryj głośniki
 
@@ -44,7 +44,8 @@ Zakończenie jest dostępne po potwierdzonym teście każdego wybranego głośni
 
 | Ustawienie | Miejsce w panelu |
 | --- | --- |
-| Backend AI i wspólne połączenie HA MCP | **AI** |
+| Backend/model AI, saldo/limity i HA MCP | **Asystent AI → Połączenia** |
+| Effort, styl odpowiedzi i dodatkowy kontekst | **Asystent AI → Odpowiedzi / Kontekst** |
 | Przygotowanie, test, włączenie/wyłączenie i usunięcie profilu | **Głośniki** |
 | Lokalne pokoje, nazwy głośników i jawne mapowania HA | **Mowa i pokoje** |
 | Sieć, preferencja lokalnego HA, zapis i retencja transkrypcji | **Ustawienia** |
@@ -57,13 +58,15 @@ Kreator i te zakładki zapisują tę samą konfigurację. Przed zmianą trybu HA
 1. Dodaj w HA integrację [Google Cast](https://www.home-assistant.io/integrations/cast/), sprawdź wykrycie głośników i przypisz ich urządzenia do pomieszczeń. Integracja jest potrzebna do powiązania urządzeń i pokoi HA, a nie do samych rozmów bez HA.
 2. Dla natywnej obsługi lokalnych poleceń HA [udostępnij wybrane encje Assistowi](https://www.home-assistant.io/voice_control/voice_remote_expose_devices/). Ten tor korzysta z wbudowanego agenta rozmowy Assist przez to samo MCP. Spoofoogle zapewnia Whisper i Piper; nie wymaga drugiego toru rozpoznawania i syntezy w HA. Udostępnienie encji Assistowi nie jest ograniczeniem dostępu wszystkich narzędzi MCP.
 3. Zainstaluj i uruchom zgodny [Home Assistant MCP Server](https://github.com/homeassistant-ai/ha-mcp/blob/master/homeassistant-addon/DOCS.md#installation) albo wykorzystaj już działający serwer. Musi mieć narzędzia `ha_*` wymienione w [README](../../README.pl.md#wymagania); wbudowana integracja MCP w HA nie jest zamiennikiem.
-4. We wspólnym formularzu wklej **pełny MCP Server URL** z logów dodatku/aplikacji, również ze ścieżką `/private_…`, jeśli występuje. Nie wpisuj adresu panelu HA ani samego hosta z portem. Standardowy dodatek/aplikacja ha-mcp używa tajnej ścieżki URL; dla tego wariantu pozostaw token Bearer pusty. Inny serwer HTTP może wymagać tokenu. Pełny tajny URL traktuj jak dane logowania.
-5. Zapisz, sprawdź połączenie i odśwież pokoje. Ten sam zapis jest używany przez lokalnego klienta i Codex CLI użytkownika usługi. Pozostaw **Preferuj lokalne Home Assistant** w Ustawieniach włączone, aby obsługiwane polecenia domowe najpierw trafiały do lokalnego HA.
+4. W **Asystent AI → Połączenia** skopiuj pełny endpoint swojego HA-MCP: dla integracji HA włącz Sieć lokalna w Konfiguruj, otwórz ponownie i skopiuj URL direct access (zwykle port 9584); dla dodatku/aplikacji skopiuj **MCP Server URL** z Logów (zwykle port 9583). Zachowaj ścieżkę `/private_…`, jeśli występuje. Typowy wariant z tajnym URL pozostawia Bearer pusty. Nie wpisuj adresu panelu HA ani samego hosta/portu. Pełny tajny URL traktuj jak dane logowania. [Instrukcje endpointu](configuration.md#home-assistant).
+5. Zapisz, sprawdź połączenie i odśwież pokoje. To samo połączenie służy lokalnemu HA, Codex CLI i obu adapterom API. Potwierdzone połączenie włącza **Preferuj lokalne Home Assistant** tylko wtedy, gdy nie zapisano wyboru; jawne wyłączenie jest zachowane. Zielony status MCP dotyczy aktualnie sprawdzonych danych. Po zmianie MCP uruchom ponownie obsługę działających głośników.
 6. Jeśli głośnik był przygotowany bez HA, wyłącz jego obsługę, przypisz właściwy pokój HA bezpośrednio lub przez jawnie zmapowany pokój lokalny i uruchom ponownie. Zapis pokoju HA przełącza go na tryb HA.
 
 Lokalne pokoje mają własne stałe ID, a pomieszczenia i urządzenia HA zachowują swoje ID. Samo zmapowanie pokoju nie zmienia jego nazwy w HA ani nie przenosi automatycznie wszystkich głośników. Zastosuj przypisanie dla każdego wybranego urządzenia i sprawdź wynik zapisu.
 
 ## Ponowne uruchomienie kreatora
+
+W trakcie konfiguracji możesz klikać osiągnięte wcześniejsze etapy; dalsze wymagają sprawdzenia warunków. Po zakończeniu nawigacja etapów jest zablokowana do **Uruchom kreator ponownie**. Zwykła edycja ustawień w panelu pozostaje dostępna.
 
 **Uruchom kreator ponownie** jest dostępne podczas konfiguracji i po jej zakończeniu. Czyści roboczy wybór głośników, decyzję o HA i potwierdzenie Google Home; wymaga też nowych potwierdzeń głosowych. Zapisane dane AI/MCP, pokoje oraz własne dane OAuth urządzeń pozostają zachowane. Nowe zapisane wybory zastępują odpowiednie ustawienia; samo otwarcie lub restart kreatora nie kasuje instalacji ani nie resetuje sprzętu.
 

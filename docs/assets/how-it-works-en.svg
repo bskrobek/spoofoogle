@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="820" height="1320" viewBox="0 0 820 1320" role="img" aria-labelledby="title desc" xml:lang="en">
- <title id="title">How Spoofoogle works</title><desc id="desc">The boundary contains the Linux host and local network: speaker, Whisper, command routing, web dashboard, Home Assistant, local Codex CLI process and Piper. The dashboard configures and diagnoses the system. Codex accesses compatible Home Assistant tools through MCP and cloud AI outside the local network. Piper synthesizes the reply for the native S3 voice connection.</desc>
+ <title id="title">How Spoofoogle works</title><desc id="desc">The boundary contains the Linux host and local network: speaker, Whisper, command routing, web dashboard, Home Assistant, local Codex CLI or API client and Piper. The dashboard configures and diagnoses the system. The selected AI client accesses compatible Home Assistant tools through MCP and cloud AI outside the local network. Piper synthesizes the reply for the native S3 voice connection.</desc>
  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#b5e7c9"/></marker></defs>
  <style>text{font-family:system-ui,-apple-system,Segoe UI,sans-serif;fill:#edf5ef}.name{font-size:23px;font-weight:650}.detail{font-size:18px;fill:#bad1c1}.label{font-size:18px;fill:#c4dfcd}.boundary-label{font-size:22px;font-weight:600;fill:#c4dfcd}.note{font-size:18px;fill:#a8beb0}.arrow{fill:none;stroke:#b5e7c9;stroke-width:2.5;stroke-linejoin:round;marker-end:url(#arrow)}.configuration{stroke-dasharray:6 5}.cloud-link{stroke:#83b9d5}</style>
  <rect width="820" height="1320" rx="24" fill="#101c16"/>
@@ -10,10 +10,10 @@
  <g><rect x="220" y="380" width="360" height="86" rx="17" fill="#1c3229" stroke="#638c72" stroke-width="2" /><text x="400" y="415" text-anchor="middle" class="name">Command routing</text><text x="400" y="444" text-anchor="middle" class="detail">Supported local actions first</text></g>
  <g><rect x="36" y="535" width="340" height="86" rx="17" fill="#1c3229" stroke="#638c72" stroke-width="2" /><text x="206" y="570" text-anchor="middle" class="name">Web dashboard · PL / EN</text><text x="206" y="599" text-anchor="middle" class="detail">Configuration and diagnostics</text></g>
  <g><rect x="36" y="710" width="340" height="86" rx="17" fill="#1c3229" stroke="#638c72" stroke-width="2" /><text x="206" y="745" text-anchor="middle" class="name">Home Assistant / timers</text><text x="206" y="774" text-anchor="middle" class="detail">Optional HA · native timers</text></g>
- <g><rect x="426" y="710" width="340" height="86" rx="17" fill="#1c3229" stroke="#638c72" stroke-width="2" /><text x="596" y="745" text-anchor="middle" class="name">Codex CLI</text><text x="596" y="774" text-anchor="middle" class="detail">Assistant · local CLI process</text></g>
+ <g><rect x="426" y="710" width="340" height="86" rx="17" fill="#1c3229" stroke="#638c72" stroke-width="2" /><text x="596" y="745" text-anchor="middle" class="name">Codex CLI / API</text><text x="596" y="774" text-anchor="middle" class="detail">Local client for selected AI</text></g>
  <g><rect x="220" y="910" width="360" height="86" rx="17" fill="#1c3229" stroke="#638c72" stroke-width="2" /><text x="400" y="945" text-anchor="middle" class="name">Piper</text><text x="400" y="974" text-anchor="middle" class="detail">Speech synthesis · local</text></g>
  <text x="596" y="1090" text-anchor="middle" class="boundary-label">Outside your local network</text>
- <g><rect x="426" y="1120" width="340" height="86" rx="17" fill="#243443" stroke="#83b9d5" stroke-width="2" stroke-dasharray="7 5"/><text x="596" y="1155" text-anchor="middle" class="name">Cloud AI</text><text x="596" y="1184" text-anchor="middle" class="detail">Internet connection</text></g>
+ <g><rect x="426" y="1120" width="340" height="86" rx="17" fill="#243443" stroke="#83b9d5" stroke-width="2" stroke-dasharray="7 5"/><text x="596" y="1155" text-anchor="middle" class="name">Cloud AI</text><text x="596" y="1184" text-anchor="middle" class="detail">ChatGPT · OpenAI · DeepSeek</text></g>
  <path d="M400 176V235" class="arrow" /><text x="445" y="211" text-anchor="middle" class="label">Voice</text>
  <path d="M400 321V380" class="arrow" />
  <path d="M220 423H24V753H36" class="arrow" /><path d="M580 423H596V710" class="arrow" />
@@ -25,5 +25,5 @@
  <path d="M580 953H780V133H580" class="arrow" />
  <text x="748" y="300" text-anchor="middle" class="label" transform="rotate(90 748 300)">Native S3 voice response</text>
  <text x="410" y="1250" text-anchor="middle" class="note">Optional MCP: Home Assistant tools</text>
- <text x="410" y="1278" text-anchor="middle" class="note">OpenAI API: optional experimental backend</text><text x="410" y="1306" text-anchor="middle" class="note">Native timers use the speaker&apos;s own timer protocol.</text>
+ <text x="410" y="1278" text-anchor="middle" class="note">Codex CLI: default · OpenAI / DeepSeek API: experimental</text><text x="410" y="1306" text-anchor="middle" class="note">Native timers use the speaker&apos;s own timer protocol.</text>
  </svg>

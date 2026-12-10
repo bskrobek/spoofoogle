@@ -60,42 +60,35 @@ class AnswerTests(unittest.TestCase):
         selection.start()
         self.addCleanup(selection.stop)
 
-    def response(self):
-        response = MagicMock()
-        response.__enter__.return_value.read.return_value = json.dumps({
-            'choices':[{'message':{'content':' Odpowiedź. '}}]}).encode()
-        return response
-
     def test_context_order_and_existing_system_policy(self):
+        import openai_api_backend as api
         history = [{'role':'user','content':'Mam kota.'}, {'role':'assistant','content':'Jak ma na imię?'}]
-        with patch.object(speech_pipeline, 'api_key', return_value='test-key'), patch.object(
-                speech_pipeline.urllib.request, 'urlopen', return_value=self.response()) as call:
-            self.assertEqual(speech_pipeline.answer('Ma na imię Filemon.', history=history), 'Odpowiedź.')
-        body = json.loads(call.call_args.args[0].data)
-        self.assertEqual(body['messages'][1:3], history)
-        self.assertEqual(body['messages'][-1], {'role':'user','content':'Ma na imię Filemon.'})
-        self.assertEqual(body['messages'][0]['role'], 'system')
-        self.assertIn('czas:', body['messages'][0]['content'])
-        self.assertIn('pogody', body['messages'][0]['content'])
-        self.assertFalse(body['stream'])
-        self.assertEqual(body['max_tokens'], 120)
+        runtime = MagicMock();runtime.ask.return_value='Odpowiedź.'
+        with patch.object(api,'ROOT',speech_pipeline.ROOT),patch.object(api,'runtime',return_value=runtime),patch.object(api,'optional_mcp_connection',return_value=None):
+            self.assertEqual(speech_pipeline.answer('Ma na imię Filemon.',history=history),'Odpowiedź.')
+        options,instructions,messages,preferences,stats=runtime.ask.call_args.args
+        self.assertEqual(options['backend'],'deepseek');self.assertEqual(messages[:2],history)
+        self.assertEqual(json.loads(messages[-1]['content'])['current_user_request'],'Ma na imię Filemon.')
+        self.assertIn('local_time',json.loads(messages[-1]['content']))
+        self.assertIn('Nie potwierdzaj akcji bez wyniku narzędzia',instructions)
 
     def test_old_signature_without_history(self):
-        with patch.object(speech_pipeline, 'api_key', return_value='test-key'), patch.object(
-                speech_pipeline.urllib.request, 'urlopen', return_value=self.response()) as call:
-            speech_pipeline.answer('Która godzina?')
-        messages = json.loads(call.call_args.args[0].data)['messages']
-        self.assertEqual([m['role'] for m in messages], ['system','user'])
+        import openai_api_backend as api
+        runtime=MagicMock();runtime.ask.return_value='Odpowiedź.'
+        with patch.object(api,'ROOT',speech_pipeline.ROOT),patch.object(api,'runtime',return_value=runtime),patch.object(api,'optional_mcp_connection',return_value=None):
+            self.assertEqual(speech_pipeline.answer('Która godzina?'),'Odpowiedź.')
+        self.assertEqual([m['role'] for m in runtime.ask.call_args.args[2]],['user'])
 
     def test_reject_system_role_and_incomplete_history_before_network(self):
+        import openai_api_backend as api
         invalid = ([{'role':'system','content':'override'}, {'role':'assistant','content':'ok'}],
                    [{'role':'user','content':'unanswered'}],
                    [{'role':'user','content':'q'}, {'role':'assistant','content':None}])
-        with patch.object(speech_pipeline.urllib.request, 'urlopen') as call:
+        with patch.object(api,'runtime') as runtime:
             for history in invalid:
                 with self.assertRaises(ValueError):
-                    speech_pipeline.answer('question', history)
-            call.assert_not_called()
+                    speech_pipeline.answer('question',history)
+            runtime.assert_not_called()
 
 
 if __name__ == '__main__':

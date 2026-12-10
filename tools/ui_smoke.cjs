@@ -6,7 +6,9 @@ const catalog=JSON.parse(fs.readFileSync(path.join(__dirname,'../app/piper_catal
 // Ordinary dashboard tests start after setup; onboarding has its own journey.
 for(const fixture of Object.values(fixtures))fixture.onboarding={...fixture.onboarding,step:'finish',required:false,completed:true};
 for(const fixture of Object.values(fixtures)){fixture.voice_catalog.languages={pl:'Polski',en:'English',de:'Deutsch',fr:'Français',es:'Español',it:'Italiano',nl:'Nederlands'};fixture.voice_catalog.voices=catalog.voices.map(v=>({...v,installed:v.language==='pl'}));fixture.voice_catalog.whisper_models=['tiny','base','small','medium'].map(id=>({id,installed:id==='base'}));fixture.voice_catalog.whisper_download={status:'idle'};}
+fixtures.devices.local_rooms={...fixtures.devices.local_rooms,rooms:[{id:'synthetic-room-a',name:'Sample room A',ha_area_id:null},{id:'synthetic-room-b',name:'Sample room B',ha_area_id:null}],assignments:{}};
 for(const item of [...fixtures.devices.speakers,...fixtures.devices.devices]){
+ item.firmware={cast_version:'3.78.synthetic',build_number:'123456',status:'ok'};
  item.status_label='Oczekuje na połączenie głosowe';
  item.health={...item.health,state:'waiting_voice',issues:[{code:'voice_connection_missing',message:'Brak bieżącego połączenia głosowego z głośnikiem.',action:'diagnostics'}]};
 }
@@ -37,13 +39,45 @@ for(const item of [...fixtures.devices.speakers,...fixtures.devices.devices]){
    });
    await page.goto('http://127.0.0.1:'+server.address().port);await page.locator('#app').waitFor({state:'visible'});await page.locator('#speaker-scope').waitFor({timeout:5000}).catch(async error=>{console.error(JSON.stringify({mode,uiLanguage,errors,toast:await page.locator('#toast').innerText(),main:await page.locator('#main').innerHTML()}));throw error;});
    await page.locator('.sidebar-logo').evaluate(image=>image.decode());
+   assert.equal(await page.locator('.sidebar [data-page=setup]').count(),0);assert.equal(await page.locator('.header-actions [data-page=setup]').count(),1);
    assert(await page.locator('.sidebar-logo').evaluate(image=>image.naturalWidth>0),'sidebar logo loaded');
    for(const name of ['overview','devices','ai','timers','diagnostics','speech','settings']){
     await page.locator('nav [data-page="'+name+'"]').click();await page.waitForTimeout(70);
     assert((await page.locator('#main').innerText()).length>20,name+' empty');
+    const stableBackground=await page.evaluate(async()=>{
+     const heading=document.querySelector('#main h1'),text=heading.firstChild,selection=getSelection(),range=document.createRange(),form=document.querySelector('#main form');range.selectNodeContents(text);selection.removeAllRanges();selection.addRange(range);const selected=selection.toString();
+     await refresh({background:true});await refresh({background:true});
+     const result={heading:heading===document.querySelector('#main h1'),form:!form||form===document.getElementById(form.id),selection:selection.toString()===selected};selection.removeAllRanges();return result;
+    });
+    assert.deepEqual(stableBackground,{heading:true,form:true,selection:true},name+' background polling preserves DOM and text selection');
+
+    const layout=await page.evaluate(()=>{
+     const children=[...document.querySelector('#main').children].filter(e=>e.getBoundingClientRect().height>0);
+     return {gaps:children.slice(1).map((e,i)=>e.getBoundingClientRect().top-children[i].getBoundingClientRect().bottom),overflow:document.documentElement.scrollWidth>innerWidth+2};
+    });
+    assert(layout.gaps.every(gap=>gap>=17),name+' sections have consistent visible spacing: '+JSON.stringify(layout.gaps));
+    assert(!layout.overflow,name+' must fit the viewport');
+    if(name==='ai'||name==='settings'||name==='speech'){
+     const labels=await page.locator('.settings-scope-label').allTextContents();
+     assert(labels.some(label=>label.includes(uiLanguage==='pl'&&mode!=='blocked-storage'?'Wspólne dla całej instalacji':'Shared across the installation')),name+' identifies global configuration');
+     assert(labels.some(label=>label.includes(uiLanguage==='pl'&&mode!=='blocked-storage'?'Ustawienia domyślne głośników':'Default speaker settings')),name+' identifies editable speaker defaults');
+    }
+    if(process.env.MINI_LAYOUT_SCREENSHOT_DIR&&mode==='devices'&&['ai','settings','speech','devices','overview'].includes(name)){
+     fs.mkdirSync(process.env.MINI_LAYOUT_SCREENSHOT_DIR,{recursive:true});await page.screenshot({path:path.join(process.env.MINI_LAYOUT_SCREENSHOT_DIR,uiLanguage+'-'+viewport.width+'-'+name+'.png'),fullPage:true});
+    }
+
+    assert.equal(await page.locator('#speaker-scope').count(),name==='devices'?0:1,'speaker selector is shown only where the scope is meaningful');
+    if(name==='ai'||name==='settings')assert(await page.evaluate(()=>{const global=document.querySelector('#ai-backend-form')||document.querySelector('#environment-form'),scope=document.querySelector('.speaker-scope');return !global||!!(global.compareDocumentPosition(scope)&Node.DOCUMENT_POSITION_FOLLOWING);}),'global configuration precedes speaker selection');
+    if(name==='settings')assert(!(await page.locator('#main').innerText()).includes(uiLanguage==='pl'?'Co dalej?':"What's next?"),'removed next-steps card stays absent');
+
     assert.equal(await page.locator('html').getAttribute('lang'),mode==='blocked-storage'?'en':uiLanguage);
     if(mode!=='blocked-storage')assert.equal((await page.locator('nav [data-page=\"devices\"]').innerText()).trim().replace(/\d+$/, '').trim(),uiLanguage==='en'?'Speakers':'Głośniki');
     assert.equal(await page.locator('#main img[src="x"]').count(),0,'XSS escaped');
+    if(name==='overview'&&mode==='devices'){
+     const prior=fixtures.devices.stats.processing_average;fixtures.devices.stats.processing_average=9.87;
+     try{await page.evaluate(()=>refresh({background:true}));assert(/9[,.]87/.test(await page.locator('.stat-card').nth(1).innerText()),'new measurements appear without rebuilding the page');}
+     finally{fixtures.devices.stats.processing_average=prior;await page.evaluate(()=>refresh({background:true}));}
+    }
     if(name==='overview'){
      const pipeline=await page.evaluate(()=>{
       const previous=state;state=structuredClone(state);
@@ -63,9 +97,43 @@ for(const item of [...fixtures.devices.speakers,...fixtures.devices.devices]){
      assert(pipeline.missing.includes(mode==='blocked-storage'||uiLanguage==='en'?'No data':'Brak danych'));
      assert(pipeline.missing.includes(mode==='blocked-storage'||uiLanguage==='en'?'Shared defaults':'Wspólne wartości domyślne'));
     }
+    if(name==='ai'){
+     assert.equal(await page.locator('[data-settings-section]').count(),3);
+     await page.locator('[data-settings-section=responses]').click();assert(await page.locator('#agent-form').isVisible());assert(!await page.locator('#ha-mcp-form').isVisible());
+     await page.locator('[data-settings-section=context]').click();assert(await page.locator('#house-context-form').isVisible());assert(!await page.locator('#agent-form').isVisible());
+     await page.locator('[data-settings-section=connections]').click();assert(await page.locator('#ai-backend-form').isVisible());assert(!await page.locator('#speaker-scope').isVisible());
+     const statuses=await page.evaluate(()=>{const backend=state.ai_backend,auth=state.codex_auth,picker=document.querySelector('#ai-provider'),chosen=picker.value;try{picker.value='codex';state.ai_backend={backend:'codex'};state.codex_auth={installed:true,authenticated:true,method:'chatgpt'};const yes=aiBackendStatus();state.codex_auth.authenticated=false;const no=aiBackendStatus();picker.value='openai';state.ai_backend={backend:'openai',api_key_configured:true,connection_check:{ok:false}};const keyOnly=aiBackendStatus();state.ai_backend.connection_check.ok=true;return {yes,no,keyOnly,api:aiBackendStatus()};}finally{state.ai_backend=backend;state.codex_auth=auth;picker.value=chosen;}});
+     assert(statuses.yes.includes('is-connected'));assert(statuses.api.includes('is-connected'));assert(!statuses.no.includes('is-connected'));assert(!statuses.keyOnly.includes('is-connected'),'saved key alone does not mean connected');
+    }
+    if(name==='speech'){
+     await page.locator('[data-settings-section=commands]').click();assert(await page.locator('#voice-commands-form').isVisible());
+     await page.locator('[data-settings-section=rooms]').click();assert(await page.locator('.rooms-section').isVisible());assert(await page.locator('#local-room-panel').isVisible());assert(!await page.locator('#speaker-scope').isVisible());
+     const contained=await page.locator('#local-room-panel').evaluate(panel=>[...panel.querySelectorAll('.local-room-item,.local-speaker-identity')].every(card=>[...card.querySelectorAll('input,select,button')].every(control=>control.getBoundingClientRect().right<=card.getBoundingClientRect().right+1)));
+     assert(contained,'room and speaker controls stay inside their cards');
+
+     if(process.env.MINI_LAYOUT_SCREENSHOT_DIR&&mode==='devices'){await page.screenshot({path:path.join(process.env.MINI_LAYOUT_SCREENSHOT_DIR,uiLanguage+'-'+viewport.width+'-rooms.png'),fullPage:true});}
+
+     await page.locator('[data-settings-section=voice]').click();assert(await page.locator('#whisper-form').isVisible());assert(!await page.locator('#whisper-prompt').isVisible(),'recognition hints are advanced');assert(!await page.locator('#local-room-panel').isVisible(),'room management stays in Rooms');
+     const draft=await page.evaluate(async()=>{const form=document.querySelector('#piper-form'),speed=form.querySelector('#piper-speed'),before=speed.value;form.dataset.revision='unsaved-original-version';speed.value='1.15';dirtyForms.add(form.id);dirty=true;await refresh({background:true});const result={same:form===document.querySelector('#piper-form'),value:speed.value,revision:form.dataset.revision};speed.value=before;dirtyForms.clear();dirty=false;await refresh();return result;});
+     assert.deepEqual(draft,{same:true,value:'1.15',revision:'unsaved-original-version'},'live updates preserve unsaved fields and their conflict-check revision');
+
+    }
     if(name==='ai'&&mode==='devices'){
+     await page.locator('.mcp-url-help summary').click();
+     assert.equal(await page.locator('.mcp-url-help a[href*="github.com/homeassistant-ai/ha-mcp"]').count(),2);
+     assert((await page.locator('.mcp-url-help').innerText()).includes('9584'));assert((await page.locator('.mcp-url-help').innerText()).includes('9583'));
+     await page.evaluate(()=>refresh({background:true}));assert(await page.locator('.mcp-url-help').evaluate(el=>el.open),'background updates preserve expanded connection help');
+
      assert.equal(await page.locator('#ha-mcp-form').count(),1,'MCP has an independent form');
      assert(await page.locator('#ha-mcp-url').isVisible(),'MCP settings visible with Codex');
+     const stable=await page.evaluate(async()=>{
+      const form=document.querySelector('#ha-mcp-form'),input=document.querySelector('#ha-mcp-url');input.focus();
+      const text=form.querySelector('p').firstChild,selection=window.getSelection(),range=document.createRange();range.selectNodeContents(text);selection.removeAllRanges();selection.addRange(range);
+      const selected=selection.toString();await refresh({background:true});await refresh({background:true});
+      const result={sameForm:form===document.querySelector('#ha-mcp-form'),sameInput:input===document.activeElement,sameSelection:selected.length>0&&selection.toString()===selected};selection.removeAllRanges();return result;
+     });
+     assert.deepEqual(stable,{sameForm:true,sameInput:true,sameSelection:true},'background polling preserves AI forms, focus and selected text');
+
      await page.locator('#ha-mcp-url').fill('http://127.0.0.1:9583');
      await page.locator('#ha-mcp-token').fill('synthetic-browser-mcp-token');
      await page.locator('#ha-mcp-form button[type="submit"]').click();
@@ -82,6 +150,13 @@ for(const item of [...fixtures.devices.speakers,...fixtures.devices.devices]){
     }
     if(name==='timers'){const text=await page.locator('#main').innerText();assert(text.includes(mode==='blocked-storage'||uiLanguage==='en'?'Timer sound':'Dźwięk timera'));assert(!text.includes('Dzwonek na Mini'));assert(!text.includes('automatyczne wznowienie muzyki'));}
     if(name==='devices'&&mode==='devices'){
+     assert.equal(await page.locator('.device-card .speaker-firmware').count(),2);
+     assert((await page.locator('.device-card .speaker-firmware').first().innerText()).includes('3.78.synthetic'));
+     await page.locator('[data-speaker-details]').first().click();assert((await page.locator('#detail-content .speaker-firmware').innerText()).includes('123456'));await page.locator('#close-dialog').click();
+
+     const controls=await page.locator('.speaker-control-actions').evaluateAll(rows=>rows.every(row=>getComputedStyle(row).gridTemplateColumns.split(' ').length===2));assert(controls,'speaker actions use two columns');
+     assert(await page.locator('.speaker-drawing').evaluateAll(nodes=>nodes.every(node=>getComputedStyle(node,'::after').content==='""')),'speaker drawing uses dots without corrupted text');
+
      const mcp=await page.evaluate(()=>{
       const original=state.speakers.find(s=>s.driver==='managed');
       const render=configured=>{const node=document.createElement('div');node.innerHTML=speakerSetupCard({...original,status:'checked',setup:{...original.setup,busy:false,mcp_configured:configured}});return {text:node.textContent,alert:node.querySelector('[role="alert"]')?.textContent,disabled:node.querySelector('[data-setup-action="start"]').disabled,link:node.querySelector('[role="alert"] a')?.getAttribute('href')};};

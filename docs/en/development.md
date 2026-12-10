@@ -8,16 +8,28 @@ UI development requires Node 22+:
 npm ci
 npm run build:i18n
 npm run check:i18n
+.venv/bin/python tools/check_backend_i18n.py
+.venv/bin/python tools/check_docs.py
 node node_modules/playwright-core/cli.js install chromium
 .venv/bin/python tools/make_ui_fixture.py --output runtime/ui-test-fixtures.json
 npm run test:ui
 node tools/ui_onboarding_smoke.cjs runtime/ui-test-fixtures.json
 node tools/ui_commands_smoke.cjs runtime/ui-test-fixtures.json
+node tools/ui_deepseek_smoke.cjs runtime/ui-test-fixtures.json
+node tools/ui_i18n_audit.cjs runtime/ui-test-fixtures.json
 ```
 
 UI text uses `uiT`, `uiH` and `uiText`. Translate static labels and owned backend messages in app/locales/ui.en.json; do not translate device names, rooms, transcripts, custom context or entity IDs. `uiH` translates a static HTML skeleton before interpolating escaped data. Regenerate the bundle after catalog changes. Keep recognition/response language separate from the UI locale.
 
 The browser suite uses synthetic data and checks both locales, desktop/mobile, empty/discovered devices, blocked storage, stale speaker selection and unsaved form language switching. The onboarding journey separately exercises AI sign-in, discovery/selection, skipping HA, local rooms, per-device response confirmation, reload/resume and old-profile removal in PL/EN at desktop/mobile sizes. Changed setup instructions must stay consistent in app.js, onboarding.js, owned backend messages and the English translation catalog. Downloaded models are tested separately from unit tests. Do not equate mocked transports with hardware acceptance.
+
+## API and translation regression checks
+
+`ui_deepseek_smoke.cjs` exercises provider/model selection, separate keys, key deletion without backend switching, saved-account reads, native timer instructions and billing labels. `ui_i18n_audit.cjs` examines EN pages, expanded sections and wizard stages, and verifies that a PL voice example is explicitly labelled as Polish rather than translated into an unusable command. `check_backend_i18n.py` checks literal backend errors and status messages against the English catalog. These checks are included in the CI workflow; local workflow edits are not a GitHub publication.
+
+Provider tests use mocked responses/local HTTP fixtures, including OpenAI HTTP 429 `credit_balance_exhausted`, DeepSeek HTTP 402, request limits, separate credentials and action-uncertainty precedence. Test no retries, action replay or provider fallback after dispatch. Only safe error categories/status/codes belong in metrics; never add raw SDK exception bodies or keys. Balance data is account-wide and cached in memory; last-error files are private runtime data.
+
+AI backend/model state is shared; effort/style remain scoped. Verify legacy Codex model behavior until an explicit shared model save, and worker/session pickup on the next turn. Keep public_state and the UI consistent with deletion of an active API key: no implicit switch to Codex.
 
 For a public release, export into a new directory:
 

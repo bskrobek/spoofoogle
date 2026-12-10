@@ -19,11 +19,27 @@ def secret(root):
  value=_read(secret_path(root),{})
  return value if isinstance(value,dict) else {}
 
-def credentials(root):return secret(root).get('api_key') or os.environ.get('OPENAI_API_KEY','')
+API_DEFAULTS={'openai':{'model':DEFAULT_MODEL,'web_search':True},'deepseek':{'model':'deepseek-flash','web_search':False}}
 
-def config(root):
- value=_read(shared_root(root)/'assistant_backend.json',{});options=value.get('openai',{})
- return {'backend':value.get('backend','codex'),'model':options.get('model',DEFAULT_MODEL),'web_search':options.get('web_search',True)}
+def api_provider(backend):return 'deepseek' if backend=='deepseek' else 'openai'
+
+def credential_name(backend):return 'deepseek_api_key' if api_provider(backend)=='deepseek' else 'api_key'
+
+def credentials(root,backend=None):
+ backend=backend or config(root)['backend'];provider=api_provider(backend)
+ return secret(root).get(credential_name(provider)) or os.environ.get('DEEPSEEK_API_KEY' if provider=='deepseek' else 'OPENAI_API_KEY','')
+
+def config(root,backend=None):
+ value=_read(shared_root(root)/'assistant_backend.json',{});backend=backend or value.get('backend','codex');provider=api_provider(backend);options=value.get(provider,{})
+ return {'backend':backend,'model':options.get('model',API_DEFAULTS[provider]['model']),'web_search':options.get('web_search',API_DEFAULTS[provider]['web_search']) if provider=='openai' else False}
+
+def check_path(root,backend):return shared_root(root).parent/('runtime/'+api_provider(backend)+'_connection_check.json')
+
+def connection_check(root,options,key,connection):
+ check=_read(check_path(root,options['backend']),{})
+ if check.get('fingerprint')!=_fingerprint([options['model'],key,connection]):return {'ok':False,'stale':bool(check),'checked_at':check.get('checked_at')}
+ return check
+
 
 def mcp_connection(root,secrets=None):
  value=secret(root) if secrets is None else secrets
@@ -49,17 +65,30 @@ def optional_mcp_connection(root,secrets=None):
 
 def _fingerprint(value):return hashlib.sha256(json.dumps(value,sort_keys=True,separators=(',',':')).encode()).hexdigest()
 
+def cli_model(root):
+ value=_read(shared_root(root)/'assistant_backend.json',{}).get('codex',{})
+ if 'model' in value:return value['model']
+ from agent_preferences import load
+ return load(shared_root(root)).get('cli_model','')
+
 def public_state(root):
- options=config(root);stored=secret(root);key=credentials(root)
+ options=config(root);stored=secret(root)
  try:connection=mcp_connection(root);mcp_ready=True;source=connection['source']
  except ValueError:connection={};mcp_ready=False;source=None
  dependencies=all(importlib.util.find_spec(name) is not None for name in ('openai','mcp','httpx'))
- revision=_fingerprint({'config':options,'secret':stored,'environment_key':key,'connection':connection})
- check=_read(shared_root(root).parent/'runtime/openai_connection_check.json',{})
- if check.get('fingerprint')!=_fingerprint([options['model'],key,connection]):
-  check={'ok':False,'stale':bool(check),'checked_at':check.get('checked_at')}
- return {**options,'revision':revision,'api_key_configured':bool(key),'api_key_source':'file' if stored.get('api_key') else 'environment' if key else None,
-  'mcp_configured':mcp_ready,'mcp_source':source,'dependencies_ready':dependencies,'connection_check':check}
+ profiles={};environment_keys={}
+ for provider in API_DEFAULTS:
+  profile=config(root,provider);key=credentials(root,provider);environment_keys[provider]=key
+  from api_provider_errors import last_error
+  profiles[provider]={**profile,'last_error':last_error(root,provider),'api_key_saved':bool(stored.get(credential_name(provider))),'api_key_configured':bool(key),'api_key_source':'file' if stored.get(credential_name(provider)) else 'environment' if key else None,'connection_check':connection_check(root,profile,key,connection)}
+ revision=_fingerprint({'config':options,'providers':{k:config(root,k) for k in API_DEFAULTS},'secret':stored,'environment_keys':environment_keys,'connection':connection,'cli_model':cli_model(root)})
+ active=profiles[api_provider(options['backend'])]
+ mcp_check=_read(shared_root(root).parent/'runtime/mcp_connection_check.json',{})
+ if not mcp_ready or mcp_check.get('fingerprint')!=_fingerprint(connection):mcp_check={}
+ mcp_check={k:mcp_check[k] for k in ('ok','checked_at') if k in mcp_check}
+ return {**options,'cli_model':cli_model(root),'providers':profiles,'mcp_connection_check':mcp_check,'revision':revision,'api_key_configured':active['api_key_configured'],'api_key_source':active['api_key_source'],
+  'mcp_configured':mcp_ready,'mcp_source':source,'dependencies_ready':dependencies,'connection_check':active['connection_check']}
+
 
 def _write(path,value,private=False):
  path=Path(path);path.parent.mkdir(parents=True,exist_ok=True);pending=path.with_name(path.name+'.pending-'+uuid.uuid4().hex)
@@ -72,7 +101,7 @@ def _write(path,value,private=False):
 
 def save(root,data):
  from speaker_settings import config_lock
- if not isinstance(data,dict) or set(data)-{'expected_revision','backend','model','web_search','api_key','clear_api_key','mcp_url','mcp_token'}:raise ValueError('Nieprawidłowe ustawienia backendu AI.')
+ if not isinstance(data,dict) or set(data)-{'expected_revision','backend','api_provider','cli_model','model','web_search','api_key','clear_api_key','mcp_url','mcp_token'}:raise ValueError('Nieprawidłowe ustawienia backendu AI.')
  expected=data.get('expected_revision')
  if not isinstance(expected,str):raise ValueError('Odśwież ustawienia AI przed zapisem.')
  for field in ('web_search','clear_api_key'):
@@ -82,15 +111,26 @@ def save(root,data):
  with config_lock(shared_root(root)):
   current=public_state(root)
   if current['revision']!=expected:raise ValueError('Ustawienia AI zmieniły się. Odśwież panel przed zapisem.')
-  proposed=config(root);stored=secret(root)
-  for field in ('backend','model','web_search'):
+  backend=data.get('backend',config(root)['backend'])
+  if backend not in ('codex','openai','deepseek'):raise ValueError('Wybierz Codex CLI, OpenAI API lub DeepSeek API.')
+  if 'cli_model' in data:
+   from agent_preferences import validate
+   if backend!='codex':raise ValueError('Model Codex CLI dotyczy połączenia Codex CLI.')
+   validate({'cli_model':data['cli_model']})
+  provider=data.get('api_provider',api_provider(backend))
+  if not isinstance(provider,str) or provider not in API_DEFAULTS or backend!='codex' and provider!=backend:raise ValueError('Nieprawidłowy dostawca API.')
+  proposed={**config(root,provider),'backend':backend};stored=secret(root)
+  for field in ('model','web_search'):
    if field in data:proposed[field]=data[field]
-  if proposed['backend'] not in ('codex','openai'):raise ValueError('Wybierz Codex CLI lub OpenAI API.')
   if not isinstance(proposed['model'],str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}',proposed['model']):raise ValueError('Nieprawidłowa nazwa modelu API.')
-  if data.get('clear_api_key'):stored.pop('api_key',None)
+  if provider=='deepseek':
+   if not proposed['model'].startswith('deepseek-'):raise ValueError('Wybierz model DeepSeek z listy modeli tego dostawcy.')
+   proposed['web_search']=False
+  name=credential_name(provider)
+  if data.get('clear_api_key'):stored.pop(name,None)
   if data.get('api_key'):
-   if not data['api_key'].startswith('sk-') or len(data['api_key'])<20:raise ValueError('Nieprawidłowy format klucza OpenAI API.')
-   stored['api_key']=data['api_key']
+   if not data['api_key'].startswith('sk-') or len(data['api_key'])<20:raise ValueError('Nieprawidłowy format klucza API.')
+   stored[name]=data['api_key']
   if data.get('mcp_url'):
    try:url=urlsplit(data['mcp_url'])
    except ValueError:raise ValueError('Nieprawidłowy adres MCP.') from None
@@ -99,23 +139,37 @@ def save(root,data):
   elif data.get('mcp_token'):
    if not stored.get('mcp_url'):raise ValueError('Podaj adres MCP razem z tokenem.')
    stored['mcp_token']=data['mcp_token']
-  key=stored.get('api_key') or os.environ.get('OPENAI_API_KEY','')
+  key=stored.get(name) or os.environ.get('DEEPSEEK_API_KEY' if provider=='deepseek' else 'OPENAI_API_KEY','')
  checked=None
- if proposed['backend']=='openai':
-  if not key:raise ValueError('Najpierw podaj klucz OpenAI API.')
-  if not current['dependencies_ready']:raise ValueError('Zainstaluj biblioteki OpenAI API i MCP na serwerze.')
+ if backend in API_DEFAULTS:
+  if not key:raise ValueError('Najpierw podaj klucz API wybranego dostawcy.')
+  if not current['dependencies_ready']:raise ValueError('Zainstaluj biblioteki API i MCP na serwerze.')
   from openai_api_backend import check_connection
   checked=check_connection(root,options=proposed,key=key,connection=optional_mcp_connection(root,stored))
  with config_lock(shared_root(root)):
   if public_state(root)['revision']!=expected:raise ValueError('Ustawienia AI zmieniły się podczas sprawdzania. Odśwież panel.')
   path=shared_root(root)/'assistant_backend.json';raw=_read(path,{})
-  raw.update(backend=proposed['backend'],openai={k:proposed[k] for k in ('model','web_search')})
+  raw.update(backend=backend);raw[provider]={k:proposed[k] for k in ('model','web_search')}
+  if 'cli_model' in data:raw['codex']={**raw.get('codex',{}),'model':data['cli_model']}
   _write(secret_path(root),stored,private=True);_write(path,raw)
-  if checked:_write(shared_root(root).parent/'runtime/openai_connection_check.json',checked)
+  if checked:_write(check_path(root,provider),checked)
  return public_state(root)
+
 
 def check(root):
  from openai_api_backend import check_connection
  result=check_connection(root)
- _write(shared_root(root).parent/'runtime/openai_connection_check.json',result)
+ _write(check_path(root,config(root)['backend']),result)
+ return public_state(root)
+
+
+def delete_key(root,data):
+ from speaker_settings import config_lock
+ if not isinstance(data,dict) or set(data)!={'provider','expected_revision'} or data.get('provider') not in ('openai','deepseek'):raise ValueError('Nieprawidłowe żądanie usunięcia klucza API.')
+ with config_lock(shared_root(root)):
+  if public_state(root)['revision']!=data['expected_revision']:raise ValueError('Ustawienia AI zmieniły się. Odśwież panel przed zapisem.')
+  stored=secret(root);name=credential_name(data['provider'])
+  if not stored.get(name):raise ValueError('Brak zapisanego klucza API do usunięcia.')
+  stored.pop(name);_write(secret_path(root),stored,private=True)
+  check_path(root,data['provider']).unlink(missing_ok=True)
  return public_state(root)

@@ -1,6 +1,6 @@
 # First-run wizard
 
-The wizard opens after the first dashboard sign-in and resumes the saved step until you explicitly finish it. Existing speakers alone do not mark it complete. Open **Installation setup** in the sidebar to return at any time. Progress is stored on the server, so a browser refresh does not start over.
+The wizard opens after the first dashboard sign-in and resumes the saved step until you explicitly finish it. Existing speakers alone do not mark it complete. Open **Initial setup** in the top bar to return at any time. Progress is stored on the server, so a browser refresh does not start over.
 
 ## 1. Pair speakers in Google Home
 
@@ -10,7 +10,7 @@ If Spoofoogle is already handling speakers, use **Pause speaker handling for Goo
 
 ## 2. Connect AI
 
-Use **Codex CLI** with your own ChatGPT sign-in, or deliberately select **OpenAI API**, save your key/model and check access. Codex CLI is the default. OpenAI API has automated adapter tests; physical-speaker voice operation remains unconfirmed. Home Assistant is optional for both backends.
+Choose the provider and model together: **Codex CLI** (default, your own ChatGPT sign-in), **OpenAI API** or **DeepSeek API** (separate provider keys). Refresh the model list and save. API adapters are experimental; an access check does not verify credit or an audible answer. Home Assistant is optional for all three. Later, the same fields are in **AI Assistant → Connections**; effort/style are in **Responses**. [Account setup and balance/limits](configuration.md).
 
 ## 3. Discover speakers
 
@@ -44,7 +44,8 @@ Finish becomes available after every selected speaker passes a confirmed voice t
 
 | Setting | Dashboard location |
 | --- | --- |
-| AI backend and HA MCP connection | **AI** |
+| AI backend/model, balance/limits and HA MCP | **AI Assistant → Connections** |
+| Effort, reply style and additional context | **AI Assistant → Responses / Context** |
 | Prepare, test, start/stop or remove a speaker profile | **Speakers** |
 | Local room names, speaker display names and explicit HA mappings | **Speech and rooms** |
 | Network, local HA preference and transcript storage/retention | **Settings** |
@@ -57,13 +58,15 @@ These views and the wizard write the same configuration. Stop the speaker before
 1. In HA, add [Google Cast](https://www.home-assistant.io/integrations/cast/), verify that it discovers the speakers, and assign their devices to areas. This integration is required for HA device/room binding, not for standalone conversations.
 2. For the native local HA route, [expose the intended entities to Assist](https://www.home-assistant.io/voice_control/voice_remote_expose_devices/). This route uses the built-in Assist conversation agent through the same MCP connection. Spoofoogle supplies Whisper and Piper; a second HA speech pipeline is not required. Assist exposure is not an access restriction on every MCP tool.
 3. Install/start a compatible [Home Assistant MCP Server](https://github.com/homeassistant-ai/ha-mcp/blob/master/homeassistant-addon/DOCS.md#installation), or reuse your existing server. It must expose the custom `ha_*` tools listed in [README](../../README.md#what-you-need); the built-in HA MCP integration is not a drop-in replacement.
-4. In the shared connection form, paste the **full MCP Server URL** from the app/add-on logs, including its `/private_…` path when present. Do not use the HA dashboard URL or just a host/port. The standard ha-mcp app/add-on uses its secret URL path; leave Bearer token empty for that variant. Other HTTP servers may require a token. Treat the full secret URL as a credential.
-5. Save, check the connection and refresh rooms. The same saved connection is used by the local client and the service user’s Codex CLI. Keep **Prefer local Home Assistant** enabled in Settings to try local HA before AI for supported home commands.
+4. In **AI Assistant → Connections**, copy the full endpoint for your HA-MCP installation: for the HA integration, enable Local network access in Configure, reopen it and copy its direct-access URL (usually port 9584); for the app/add-on, copy **MCP Server URL** from Logs (usually port 9583). Include the `/private_…` path when present. [Endpoint instructions](configuration.md#home-assistant). Do not use the HA dashboard URL or just a host/port. The standard ha-mcp app/add-on uses its secret URL path; leave Bearer token empty for that variant. Other HTTP servers may require a token. Treat the full secret URL as a credential.
+5. Save, check the connection and refresh rooms. The same saved connection is used by local HA, Codex CLI and both API adapters. A verified connection enables **Prefer local Home Assistant** only if no choice was already saved; an explicit opt-out is retained. The green MCP status refers to the current checked credentials. Restart existing speaker handling after changing MCP.
 6. If a speaker was prepared without HA, stop its handling, assign the intended HA area (directly or through an explicitly mapped local room), then start it again. Saving an HA room switches it to HA mode.
 
 Local rooms have stable local IDs; HA areas and devices retain their HA IDs. Mapping a local room does not rename the HA area or move all its speakers automatically. Apply the mapping to each intended speaker and verify the saved assignment.
 
 ## Run the wizard again
+
+While setup is in progress, reached earlier steps are clickable; future steps still require validation. After completion, step navigation is locked until **Run setup again**. Ordinary dashboard edits remain available.
 
 **Run setup again** is available during setup and after completion. It resets the wizard’s temporary speaker selection, HA choice and Google Home confirmation and requires fresh voice confirmations. Saved AI/MCP credentials, rooms and each device’s own OAuth data are retained. Newly saved choices replace the corresponding settings; merely opening or restarting the wizard does not erase the installation or reset hardware.
 

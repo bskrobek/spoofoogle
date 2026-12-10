@@ -49,7 +49,7 @@ def main():
     # transport process itself needs LAN only when using this backend.
     from network_environment import load as load_network
     network=load_network(ROOT,require_legacy=True)
-    policy = EgressPolicy(lan=network['subnet'],api_host={'codex':'localhost','openai':'api.openai.com','deepseek':'api.deepseek.com'}[ai_backend],extra_api_hosts=('api.openai.com',))
+    policy = EgressPolicy(lan=network['subnet'],api_host={'codex':'localhost','openai':'api.openai.com','deepseek':'api.deepseek.com'}[ai_backend],extra_api_hosts=('api.openai.com','api.deepseek.com'))
     policy.install()
     header = (SOURCE / 'mic_flac_header.bin').read_bytes()
     if args.playback == 'native':

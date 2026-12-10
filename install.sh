@@ -21,7 +21,7 @@ while (($#)); do
    [[ $# -ge 2 ]] || { echo "Missing $1 value" >&2; exit 2; }; configure_args+=("$1" "$2"); shift 2 ;;
   --help|-h)
    echo 'bash install.sh [--speech-language en|pl|de|fr|es|it|nl] [--whisper-language auto|LANG]'
-   echo ' [--ai-backend codex|openai] (default: codex; OpenAI API is experimental)'
+   echo ' [--ai-backend codex|openai|deepseek] (default: codex; API backends are experimental)'
    echo ' [--whisper-model tiny|base|small|medium] [--piper-voice ID] [--python PATH]'
    echo ' [--yes] [--skip-system-deps] [--no-services] [--skip-models] [--dry-run]'
    echo 'Unattended first install: set SPOOFOOGLE_PANEL_PASSWORD in the environment.'

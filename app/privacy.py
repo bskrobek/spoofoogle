@@ -28,7 +28,7 @@ def settings(root=ROOT):
             'diagnostic_capture':configured.get('diagnostic_capture') is True,
             'save_transcripts':configured.get('save_transcripts') is True,
             'transcript_until':float(configured.get('transcript_until',0)),
-            'transcript_retention_minutes':max(1,min(43200,int(configured.get('transcript_retention_minutes',1440)))),
+            'transcript_retention_minutes':max(1,min(43200,int(configured.get('transcript_retention_minutes',360)))),
             'recording_retention_minutes':max(1,min(60,int(configured.get('recording_retention_minutes',15))))}
 
 
@@ -57,9 +57,15 @@ def metric(root,kind,report):
         'stt_diagnostic':('stream','sequence','comparison','seconds','full_audio_seconds','cropped_audio_seconds',
             'full_segments','comparison_segments','nonquiet_pcm_blocks','identical_nonquiet_pcm_extras'),
         'codex':('backend','transport','elapsed_seconds','answer_chars','tools','fresh_ha_read',
-                 'ha_read_seconds','success','model','api_requests','tool_calls','mcp_seconds','input_tokens','output_tokens','cached_input_tokens')}
+                 'ha_read_seconds','success','error_code','http_status','provider_error_code','action_unconfirmed','model','api_requests','tool_calls','mcp_seconds','input_tokens','output_tokens','cached_input_tokens')}
     if kind not in allowed: raise ValueError('Unknown metric category')
     safe={key:report[key] for key in allowed[kind] if key in report}
+    if kind=='codex':
+        from api_provider_errors import CODES,PROVIDER_CODES
+        if not isinstance(safe.get('error_code'),str) or safe['error_code'] not in CODES:safe.pop('error_code',None)
+        if not isinstance(safe.get('provider_error_code'),str) or safe['provider_error_code'] not in PROVIDER_CODES:safe.pop('provider_error_code',None)
+        if type(safe.get('http_status')) is not int or not 100<=safe['http_status']<=599:safe.pop('http_status',None)
+        if type(safe.get('action_unconfirmed')) is not bool:safe.pop('action_unconfirmed',None)
     if kind=='native':
         for field,names in {'endpoint':('vad_calls','vad_samples_processed','vad_window_samples','background_endpoint_seconds','background_reference_rms'),
                 'streamed_audio':('duration','pages','audio_messages','first_audio_submission_seconds')}.items():

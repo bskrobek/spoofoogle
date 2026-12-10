@@ -57,3 +57,42 @@ class MCPSettingsTests(unittest.TestCase):
   self.save()
   with patch('ha_entity_catalog.Client',side_effect=RuntimeError('synthetic-mcp-secret')):result=mcp.check(self.root)
   self.assertFalse(result['ok']);self.assertNotIn('synthetic-mcp-secret',json.dumps(result))
+
+ def test_saved_status_survives_reload_and_is_invalidated_by_connection_change(self):
+  self.save()
+  with patch.object(mcp,'_check',return_value={'ok':True,'message':'OK'}):mcp.check(self.root)
+  status=public_state(self.root)['mcp_connection_check']
+  self.assertTrue(status['ok']);self.assertGreater(status['checked_at'],0)
+  self.assertNotIn('fingerprint',status)
+  self.save(url='http://127.0.0.1:9584')
+  self.assertEqual(public_state(self.root)['mcp_connection_check'],{})
+ def test_failed_recheck_removes_connected_status(self):
+  self.save()
+  for ok in (True,False):
+   with patch.object(mcp,'_check',return_value={'ok':ok,'message':'test'}):mcp.check(self.root)
+   self.assertEqual(public_state(self.root)['mcp_connection_check']['ok'],ok)
+
+ def test_local_first_defaults_off_until_mcp_is_verified(self):
+  from speaker_settings import settings
+  self.save()
+  self.assertFalse(settings(self.root,'all')['local_first'])
+  with patch.object(mcp,'_check',return_value={'ok':False,'message':'test'}):mcp.check(self.root)
+  self.assertFalse(settings(self.root,'all')['local_first'])
+  with patch.object(mcp,'_check',return_value={'ok':True,'message':'test'}):mcp.check(self.root)
+  self.assertTrue(settings(self.root,'all')['local_first'])
+ def test_successful_mcp_check_preserves_explicit_local_first_opt_out(self):
+  from speaker_settings import save,settings
+  self.save();save(self.root,'all',{'local_first':False})
+  with patch.object(mcp,'_check',return_value={'ok':True,'message':'test'}):mcp.check(self.root)
+  self.assertFalse(settings(self.root,'all')['local_first'])
+
+ def test_empty_url_keeps_saved_connection_without_rewriting_secrets(self):
+  before=self.save();raw=self.path.read_bytes();saved=secret(self.root)
+  after=self.save(url='',token='')
+  self.assertEqual(after['revision'],before['revision']);self.assertEqual(self.path.read_bytes(),raw);self.assertEqual(secret(self.root),saved)
+ def test_empty_url_can_update_token_for_the_saved_server(self):
+  self.save();self.save(url='',token='synthetic-replacement-token')
+  self.assertEqual(secret(self.root)['mcp_url'],'http://127.0.0.1:9583');self.assertEqual(secret(self.root)['mcp_token'],'synthetic-replacement-token')
+ def test_empty_url_without_existing_connection_is_rejected(self):
+  with self.assertRaises(ValueError):self.save(url='',token='')
+  self.assertFalse(self.path.exists())

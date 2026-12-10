@@ -107,10 +107,12 @@ class PanelTests(unittest.TestCase):
             for name in infos:listener.add_service(zc,kind,name)
             return Mock()
         module=Mock(Zeroconf=Mock(return_value=zc),ServiceBrowser=browser,ServiceListener=object,IPVersion=Mock())
-        with patch.dict(sys.modules,{'zeroconf':module}),patch.object(panel_discovery,'_LAST',0),patch.object(panel_discovery.time,'sleep'):
+        with patch.dict(sys.modules,{'zeroconf':module}),patch.object(panel_discovery,'_LAST',0),patch.object(panel_discovery.time,'sleep'),patch('speaker_firmware.read',return_value={'cast_version':'3.78.synthetic','build_number':'123456','checked_at':1,'status':'ok'}) as firmware:
             self.assertEqual(panel_discovery.scan(self.root),1)
         discovered=json.loads((self.root/'panel_devices.json').read_text())['devices']
         self.assertEqual(discovered[0]['ip'],'192.168.50.53')
+        firmware.assert_called_once_with('192.168.50.53')
+        self.assertEqual(discovered[0]['firmware']['cast_version'],'3.78.synthetic')
         self.assertEqual(len(discovered),1)
 
     def test_successful_ai_fallback_is_not_reported_as_an_execution_error(self):

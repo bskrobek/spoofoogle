@@ -22,13 +22,13 @@ class FirstInstallBackendTests(unittest.TestCase):
    root=self.prepare(d);module=self.module(root)
    self.invoke(module,['--yes'])
    self.assertEqual(json.loads((root/'app/assistant_backend.json').read_text()),{'backend':'codex'})
- def test_new_install_enables_panel_transcripts_with_one_day_retention_but_no_recordings(self):
+ def test_new_install_enables_panel_transcripts_with_six_hour_retention_but_no_recordings(self):
   from privacy import settings
   with tempfile.TemporaryDirectory() as d:
    root=self.prepare(d);module=self.module(root);self.invoke(module,['--yes'])
    actual=settings(root/'app')
    self.assertTrue(actual['save_transcripts']);self.assertFalse(actual['save_recordings'])
-   self.assertEqual(actual['transcript_retention_minutes'],1440)
+   self.assertEqual(actual['transcript_retention_minutes'],360)
  def test_reinstall_preserves_explicitly_disabled_transcripts_and_retention(self):
   with tempfile.TemporaryDirectory() as d:
    root=self.prepare(d);module=self.module(root);self.invoke(module,['--yes'])
@@ -36,13 +36,14 @@ class FirstInstallBackendTests(unittest.TestCase):
    path.write_text(json.dumps(configured));self.invoke(module,['--yes'])
    self.assertEqual(json.loads(path.read_text()),configured)
  def test_api_requires_explicit_selection_and_is_preserved_on_rerun(self):
-  with tempfile.TemporaryDirectory() as d:
-   root=self.prepare(d);module=self.module(root)
-   self.invoke(module,['--yes','--ai-backend','openai'])
-   auth=(root/'runtime/panel_auth.json').read_bytes()
-   self.invoke(module,['--yes'])
-   self.assertEqual(json.loads((root/'app/assistant_backend.json').read_text())['backend'],'openai')
-   self.assertEqual((root/'runtime/panel_auth.json').read_bytes(),auth)
+  for backend in ('openai','deepseek'):
+   with self.subTest(backend=backend),tempfile.TemporaryDirectory() as d:
+    root=self.prepare(d);module=self.module(root)
+    self.invoke(module,['--yes','--ai-backend',backend])
+    auth=(root/'runtime/panel_auth.json').read_bytes()
+    self.invoke(module,['--yes'])
+    self.assertEqual(json.loads((root/'app/assistant_backend.json').read_text())['backend'],backend)
+    self.assertEqual((root/'runtime/panel_auth.json').read_bytes(),auth)
  def test_existing_codex_is_not_changed_by_install_options(self):
   with tempfile.TemporaryDirectory() as d:
    root=self.prepare(d);module=self.module(root)
@@ -63,6 +64,6 @@ class FirstInstallBackendTests(unittest.TestCase):
  def test_dry_run_reports_backend_without_creating_configuration(self):
   with tempfile.TemporaryDirectory() as d:
    root=self.prepare(d);module=self.module(root)
-   for option,expected in [([], 'codex'),(['--ai-backend','openai'],'openai')]:
+   for option,expected in [([], 'codex'),(['--ai-backend','openai'],'openai'),(['--ai-backend','deepseek'],'deepseek')]:
     report=self.invoke(module,['--dry-run',*option]);self.assertEqual(report['ai_backend'],expected);self.assertFalse(report['writes'])
    self.assertFalse((root/'runtime').exists());self.assertFalse((root/'app/assistant_backend.json').exists())

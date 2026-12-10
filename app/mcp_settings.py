@@ -55,12 +55,16 @@ def save(root,data):
  if not isinstance(data,dict) or set(data)-{'expected_revision','url','token'} or not isinstance(data.get('expected_revision'),str):raise ValueError('Nieprawidłowe ustawienia MCP.')
  url=data.get('url');token=data.get('token','')
  if any(not isinstance(v,str) or len(v)>2048 or any(ord(c)<32 for c in v) for v in (url,token)):raise ValueError('Nieprawidłowy adres lub token MCP.')
+ if not url:
+  from ai_backend_settings import mcp_connection
+  url=mcp_connection(root)['url']
  try:parsed=urlsplit(url);parsed.port
  except ValueError:raise ValueError('Nieprawidłowy adres HTTP serwera MCP.') from None
  if parsed.scheme not in ('http','https') or not parsed.hostname or parsed.username or parsed.password or parsed.fragment:raise ValueError('Nieprawidłowy adres HTTP serwera MCP.')
  path=Path.home()/'.codex/config.toml'
  with config_lock(shared_root(root)):
   if public_state(root)['revision']!=data['expected_revision']:raise ValueError('Ustawienia AI zmieniły się. Odśwież panel przed zapisem.')
+  if data.get('url')=='' and not token:return public_state(root)
   raw=path.read_text(encoding='utf-8') if path.exists() else ''
   stored=secret(root);same=stored.get('mcp_url')==url
   if not token and same:token=stored.get('mcp_token','')
@@ -79,6 +83,26 @@ def save(root,data):
  return public_state(root)
 
 def check(root):
+ import time
+ from ai_backend_settings import mcp_connection,_fingerprint
+ try:connection=mcp_connection(root)
+ except ValueError:connection={}
+ result=_check(root)
+ _write(shared_root(root).parent/'runtime/mcp_connection_check.json',
+        {**result,'checked_at':time.time(),'fingerprint':_fingerprint(connection)},private=True)
+ if result.get('ok'):_enable_local_default(root)
+ return result
+
+def _enable_local_default(root):
+ from speaker_settings import initialize,_base,settings,save
+ from panel_data import read_json
+ root=shared_root(root);initialize(root)
+ current=settings(root,'all')
+ if 'enabled' not in read_json(_base(root)/'ha_local_assist.json',{}):
+  try:save(root,'all',{'local_first':True,'expected_revision':current['revision']})
+  except ValueError:pass  # A newer explicit user choice takes precedence.
+
+def _check(root):
  from ha_entity_catalog import Client
  from ai_backend_settings import mcp_connection
  from ha_local_assist import unpack
