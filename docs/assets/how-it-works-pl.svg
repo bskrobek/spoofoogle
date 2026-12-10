@@ -25,5 +25,5 @@
  <path d="M580 953H780V133H580" class="arrow" />
  <text x="748" y="300" text-anchor="middle" class="label" transform="rotate(90 748 300)">Natywna odpowiedź głosowa S3</text>
  <text x="410" y="1250" text-anchor="middle" class="note">Opcjonalne MCP: narzędzia Home Assistant</text>
- <text x="410" y="1278" text-anchor="middle" class="note">Codex CLI: domyślny · OpenAI / DeepSeek API: eksperymentalne</text><text x="410" y="1306" text-anchor="middle" class="note">Timery natywne używają protokołu głośnika.</text>
+ <text x="410" y="1278" text-anchor="middle" class="note">Codex CLI: domyślny · OpenAI / DeepSeek API: opcjonalne</text><text x="410" y="1306" text-anchor="middle" class="note">Timery natywne używają protokołu głośnika.</text>
  </svg>

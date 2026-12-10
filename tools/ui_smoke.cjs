@@ -60,7 +60,7 @@ for(const item of [...fixtures.devices.speakers,...fixtures.devices.devices]){
     if(name==='ai'||name==='settings'||name==='speech'){
      const labels=await page.locator('.settings-scope-label').allTextContents();
      assert(labels.some(label=>label.includes(uiLanguage==='pl'&&mode!=='blocked-storage'?'Wspólne dla całej instalacji':'Shared across the installation')),name+' identifies global configuration');
-     assert(labels.some(label=>label.includes(uiLanguage==='pl'&&mode!=='blocked-storage'?'Ustawienia domyślne głośników':'Default speaker settings')),name+' identifies editable speaker defaults');
+     assert(labels.some(label=>label.includes(uiLanguage==='pl'&&mode!=='blocked-storage'?'Wspólne ustawienia głośników':'Shared speaker settings')),name+' identifies editable speaker defaults');
     }
     if(process.env.MINI_LAYOUT_SCREENSHOT_DIR&&mode==='devices'&&['ai','settings','speech','devices','overview'].includes(name)){
      fs.mkdirSync(process.env.MINI_LAYOUT_SCREENSHOT_DIR,{recursive:true});await page.screenshot({path:path.join(process.env.MINI_LAYOUT_SCREENSHOT_DIR,uiLanguage+'-'+viewport.width+'-'+name+'.png'),fullPage:true});

@@ -7,7 +7,7 @@ Prawidłową kolejność opisuje [kreator pierwszej konfiguracji](first-run.md).
 | Brak głośników w skanie | Ta sama podsieć L2, mDNS/UDP 5353, brak izolacji klientów, właściwy interfejs serwera oraz sparowanie i działające sterowanie w Google Home. Samo wykrywanie nie wymaga HA. |
 | Parowanie w Google Home nie działa przy uruchomionym Spoofoogle | Wstrzymaj obsługę przyciskiem kreatora i poczekaj na zatrzymanie przechwytywania. Przed parowaniem sprawdź inne serwery Spoofoogle i ograniczenia Internetu na routerze. |
 | Drugi głośnik nie przygotowuje się po skonfigurowaniu pierwszego | Pierwotny skan może mieć ponad pięć minut. Przygotowanie próbuje ponownie wykryć nieprzygotowane urządzenie; jeśli nadal się nie uda, ponów skan i wybierz aktualną tożsamość. Nie trzeba restartować całego kreatora. |
-| Po restarcie nie dociera OAuth | Uruchom pobieranie przed restartem. Po uruchomieniu **otwórz dokładnie ten głośnik w aplikacji Google Home i zmień jego głośność**, potem zadaj krótkie pytanie podczas pięciominutowego odliczania. Sprawdź też dostępność w LAN i aktualne IP. |
+| Po restarcie nie dociera OAuth | Uruchom pobieranie przed restartem i zadaj krótkie pytanie podczas pięciominutowego odliczania. Sprawdź dostępność w Google Home, LAN i aktualne IP. **Dla Gen1**, gdy żądania nadal brak, spróbuj zmienić głośność tego głośnika w Google Home przy otwartym oknie i ponów pytanie. To opcjonalne obejście problemu z bootstrap/OAuth, a nie operacja na certyfikatach TLS. |
 | Okno OAuth wygasło | Ponów przygotowanie/pobieranie dla tego głośnika. Późniejsze pytanie nie otwiera okna. Wystarczy restart zasilania; nie wykonuj resetu fabrycznego tylko z powodu tego błędu. |
 | TLS jest gotowy, ale brakuje danych urządzenia | To osobne kontrole. Kreator automatycznie przygotowuje wspólny TLS; brakujące własne dane bootstrap/OAuth głośnika wymagają dozwolonego jednorazowego pobrania. |
 | Głośnik odpowiedział, ale przygotowanie nadal czeka | Sprawdź, czy oczekuje na OAuth, czy na Twoje potwierdzenie słyszalnej odpowiedzi. Wysłanie głosu i pobranie OAuth to osobne etapy. Potwierdź wyłącznie odpowiedź rzeczywiście słyszalną i poprawną. |
@@ -34,7 +34,7 @@ Prawidłową kolejność opisuje [kreator pierwszej konfiguracji](first-run.md).
 
 ## Czas OAuth i głośność w Google Home
 
-Gen1 może uruchomić się i nawet zestawić tor głosowy, zanim nadejdzie oczekiwane żądanie OAuth. W zaobserwowanej konfiguracji żądanie dotarło po zmianie głośności tego głośnika w Google Home, a pomocnik zapisał odpowiedź HTTP 200. To praktyczny krok konfiguracji, nie dowód, że zmiana głośności zawsze wywołuje OAuth na każdym firmware.
+Gen1 może uruchomić się i nawet zestawić tor głosowy, zanim nadejdzie oczekiwane żądanie OAuth. W zaobserwowanej konfiguracji żądanie dotarło po zmianie głośności tego głośnika w Google Home, a pomocnik zapisał odpowiedź HTTP 200. Uzasadnia to opcjonalną wskazówkę dla Gen1, gdy po restarcie nie nadchodzi OAuth; nie czyni zmiany głośności obowiązkowym krokiem dla Gen1/Gen2. Chodzi o żądanie OAuth i odpowiedź konfiguracji urządzenia, a nie wystawianie lub generowanie certyfikatów TLS. Nie musi to pomagać na każdym firmware.
 
 Korzystaj z aktualnego pięciominutowego okna, nie z licznika poprzedniej próby. Pobieranie kończy się wcześniej po zapisaniu wymaganych danych; potem dokończ test głosowy i potwierdzenie słyszalnej odpowiedzi. Jeśli mimo dostępności LAN pobieranie stale się nie udaje, w zgłoszeniu podaj oczyszczony etap przygotowania, generację i czasy. Nie publikuj odpowiedzi OAuth.
 

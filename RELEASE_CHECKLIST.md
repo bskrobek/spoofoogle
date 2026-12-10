@@ -10,7 +10,7 @@
 - Verify balance/limit reads use the saved account with a 60-second cache, report actual Codex windows/optional UTC token activity and never imply account-wide data is Spoofoogle-only. Keep OpenAI billing access separate from its standard project key.
 - Check first sign-in, wizard reload/resume, previous-step navigation, locked completed steps and explicit rerun without losing durable configuration.
 - Exercise standalone voice/timers without HA and the optional MCP/HA room-binding route separately. Check both documented HA-MCP endpoint paths and that a verified connection enables local HA only when no preference exists.
-- On Gen1 and Gen2, verify five-minute restart/capture, the Google Home volume step and explicit audible-response confirmation. Record model/firmware and keep observed hardware evidence separate from mocked tests.
+- On Gen1 and Gen2, verify five-minute restart/capture and explicit audible-response confirmation. Describe the Google Home volume change only as an optional Gen1 workaround for a missing OAuth request, not a required step for every speaker. Record model/firmware and keep observed hardware evidence separate from mocked tests.
 - Verify Cast identity after a factory reset, inactive-profile removal, room display names/stable IDs, explicit HA mapping and no OAuth transfer between speakers.
 - Check read-only firmware/build metadata and its unavailable/cached states.
 - Verify native Timers offers actual-profile voice-test instructions, not an unavailable Cast test. Test separate timers and unconfirmed cancellation without claiming remote cross-speaker support.

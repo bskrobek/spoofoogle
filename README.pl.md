@@ -4,7 +4,9 @@
 
 > **Projekt w aktywnym rozwoju · eksperymentalna wersja alfa.** Funkcje, instalacja i konfiguracja mogą się zmieniać. Mogą występować błędy i niedopracowane ścieżki obsługi; zgodność z każdym głośnikiem i wersją firmware nie jest gwarantowana. Sprawdź działanie u siebie przed codziennym użytkowaniem. Zgłoszenia błędów i pomoc w rozwoju są mile widziane.
 
-Lokalny most asystenta głosowego dla Google Home Mini (Gen1) i Nest Mini (Gen2): rozpoznawanie Whisper, synteza Piper i sterowanie Home Assistant. Odpowiedzi korzystają z natywnego połączenia głosowego głośnika. Każde urządzenie ma osobną rozmowę i przypisany pokój.
+Lokalny most asystenta głosowego dla Google Home Mini (Gen1) i Nest Mini (Gen2), korzystający z wbudowanego **wybudzania „Hey Google”**, lokalnego Whispera, lokalnej syntezy Piper i opcjonalnego sterowania Home Assistant. Odpowiedzi korzystają z **natywnego połączenia głosowego**. Podtrzymywanie rozmowy pozwala zadawać kolejne pytania bez ponownego wybudzania, dopóki trwa okno nasłuchu kontynuacji. Każdy głośnik zachowuje własną rozmowę i przypisany pokój.
+
+**Natywne timery korzystają z protokołu głośnika i jego własnego dzwonka, zamiast dźwięku przesyłanego przez Cast.** Cast służy do odtwarzania muzyki i multimediów oraz wykrywania głośników; odpowiedzi głosowe i dzwonki natywnych timerów nie korzystają z Cast TTS. Projekt działa z oryginalnym firmware, bez instalowania własnego mechanizmu wybudzania.
 
 **Wydanie eksperymentalne.** Zgodność zależy od firmware. Mechanizm zgodności TLS zawiera znany unieważniony certyfikat pośredni. Wygenerowanie plików nie potwierdza, że głośnik je zaakceptuje. Każde urządzenie musi przejść test głosowy w konfiguratorze. Projekt nie jest alternatywnym firmware ani oficjalną integracją Google.
 
@@ -35,7 +37,7 @@ Przerywana ramka obejmuje Twój serwer Linux i sieć lokalną; AI w chmurze znaj
 - Stale włączony host Linux: Ubuntu 24.04+ lub Debian 13, Python 3.12+, systemd i prywatna sieć IPv4 LAN.
 - Serwer i głośniki w tej samej sieci lokalnej, działające mDNS i bezpośrednia komunikacja. Sieć gościnna, izolacja klientów i routowane VLAN-y wymagają dodatkowej konfiguracji.
 - Opcjonalnie, do sterowania domem przez HA i powiązania pokoi HA: Home Assistant z głośnikami wykrytymi przez Google Cast i przypisanymi pokojami oraz zgodny serwer HA MCP udostępniający `ha_search`, `ha_get_state`, `ha_call_service`, `ha_get_device`, `ha_list_floors_areas`, `ha_set_device`, `ha_set_area_or_floor` i `ha_get_skill_guide`. Sama wbudowana integracja MCP w HA nie zapewnia tego samego zestawu narzędzi.
-- Codex CLI z własnym obsługiwanym logowaniem ChatGPT (domyślny backend; instalowany automatycznie, jeśli go brakuje). OpenAI API i DeepSeek API są opcjami eksperymentalnymi z osobnym rozliczeniem.
+- Codex CLI z własnym obsługiwanym logowaniem ChatGPT (domyślny backend; instalowany automatycznie, jeśli go brakuje). OpenAI API i DeepSeek API są opcjami z osobnym rozliczeniem.
 - Internet do instalacji zależności, pobrania modeli, AI i jednorazowego pobrania własnej konfiguracji głośnika po wyraźnym uruchomieniu tego etapu. Whisper i Piper działają lokalnie. Cały asystent nie jest w pełni offline.
 
 Na początek zalecany jest procesor x86-64. Zużycie RAM zależy od wybranych modeli Whisper/Piper i liczby jednocześnie przetwarzanych wypowiedzi; sama liczba skonfigurowanych głośników nie określa wymaganej pamięci. ARM64 zależy od dostępności pakietów i wydajności CPU.
@@ -59,7 +61,9 @@ Wybierz język odpowiedzi i model Whispera, ustaw hasło panelu i otwórz `http:
 3. Połącz HA albo pomiń ten krok; lokalne pokoje działają bez HA.
 4. Przygotuj każdy głośnik, wykonaj restart i pobieranie według instrukcji, a potem potwierdź słyszalną odpowiedź.
 
-Okno pobierania danych urządzenia trwa **do 5 minut**. **Po restarcie otwórz ten głośnik w aplikacji Google Home i zmień jego głośność**, następnie powiedz „Hey Google” i zadaj pytanie podczas odliczania. Zgoda na jednorazowe pobranie jest domyślnie zaznaczona i można ją odznaczyć. TLS przygotowuje się automatycznie.
+Okno pobierania danych urządzenia trwa **do 5 minut**. Po restarcie powiedz „Hey Google” i zadaj pytanie podczas odliczania. Zgoda na jednorazowe pobranie jest domyślnie zaznaczona i można ją odznaczyć; wspólny TLS przygotowuje się automatycznie.
+
+> **Gen1 — po restarcie nie nadchodzi żądanie OAuth?** Spróbuj otworzyć ten głośnik w aplikacji Google Home i zmienić jego głośność, gdy okno pobierania nadal jest otwarte, a potem ponów pytanie. Pomogło to wywołać żądanie w zaobserwowanej konfiguracji Gen1. To opcjonalna wskazówka przy brakujących danych bootstrap/OAuth, a nie etap certyfikatów TLS ani wymóg każdego głośnika.
 
 Kreator można uruchomić ponownie, a te same ustawienia zmieniać również w zwykłych zakładkach panelu. Paczka nie zawiera prywatnej konfiguracji, danych logowania ani wag modeli.
 
@@ -72,8 +76,8 @@ Dostawcę **i model wybierasz razem w Asystent AI → Połączenia**. Ten wybór
 | Backend | Konfiguracja | Saldo i limity |
 | --- | --- | --- |
 | **Codex CLI**, domyślny | Zaloguj własne obsługiwane konto ChatGPT; wybierz model z listy CLI | Rzeczywiste okna limitów/odnowienia oraz tokeny dziś i z ostatnich siedmiu dni, jeśli CLI je udostępnia |
-| **OpenAI API**, eksperymentalny | Zapisz klucz OpenAI API i wybierz dostępny model | Link do rozliczeń OpenAI; bez odczytu salda zwykłym kluczem projektu |
-| **DeepSeek API**, eksperymentalny | Zapisz osobny klucz DeepSeek i wybierz dostępny model; początkowo `deepseek-flash` | Saldo i waluta konta odczytywane na żądanie |
+| **OpenAI API** | Zapisz klucz OpenAI API i wybierz dostępny model | Link do rozliczeń OpenAI; bez odczytu salda zwykłym kluczem projektu |
+| **DeepSeek API** | Zapisz osobny klucz DeepSeek i wybierz dostępny model; początkowo `deepseek-flash` | Saldo i waluta konta odczytywane na żądanie |
 
 Modele i klucze API są zachowywane osobno dla dostawców. **Usuń klucz API** usuwa tylko lokalnie zapisany klucz i nie przełącza backendu; bez zapisanego klucza przycisk jest nieaktywny. HA MCP jest opcjonalny dla wszystkich trzech backendów i ma niezależny formularz w Połączeniach.
 

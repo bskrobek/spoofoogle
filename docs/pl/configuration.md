@@ -80,7 +80,7 @@ Wykrywanie odczytuje ogłoszenia mDNS Google Cast i początkowo nazwę podaną p
 
 Przypisanie HA wymaga wykrycia głośnika przez Google Cast w HA. Wyłącz obsługę przed zmianą pokoju lub trybu HA, zastosuj przypisanie do każdego wybranego urządzenia i sprawdź zapis. Późniejsze dodanie HA nie wymaga reinstalacji. Informacja o firmware pokazuje wersję; nie pobiera, nie wgrywa ani nie aktualizuje firmware.
 
-Wykonaj [sekwencję przygotowania](first-run.md#5-przygotuj-i-sprawdź-każdy-głośnik): wspólny TLS jest automatyczny, a okno pobierania urządzenia trwa do pięciu minut. Po restarcie wskazanego głośnika zmień jego głośność w Google Home i zadaj pytanie podczas odliczania. Potwierdź wyłącznie faktycznie słyszalną, poprawną odpowiedź.
+Wykonaj [sekwencję przygotowania](first-run.md#5-przygotuj-i-sprawdź-każdy-głośnik): wspólny TLS jest automatyczny, a okno pobierania urządzenia trwa do pięciu minut. Po restarcie wskazanego głośnika zadaj pytanie podczas odliczania. Jeśli Gen1 nadal nie wysyła żądania OAuth, możesz spróbować zmienić jego głośność w Google Home przy otwartym przechwytywaniu i ponowić pytanie. To wskazówka przy brakujących danych bootstrap/OAuth Gen1, a nie etap certyfikatów TLS ani wymóg każdego głośnika. Potwierdź wyłącznie faktycznie słyszalną, poprawną odpowiedź.
 
 Udany test konfiguracji jest dowodem historycznym. Sam proces menedżera albo pliki TLS nie potwierdzają bieżącej gotowości głosu. Po restarcie głośnik może czekać na nowe pytanie/połączenie głosowe. Pomocnicze zdarzenia `play.googleapis.com`/`www.googleapis.com` pozostają diagnostyczne, gdy natywna mowa działa; odrzucenie połączenia głosowego S3 wpływa na gotowość.
 

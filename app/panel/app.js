@@ -203,7 +203,7 @@ $('#main').addEventListener('click',e=>{const button=e.target.closest('[data-set
 
 function settingsScopeLabel(global=false){
  if(global)return uiT('Wspólne dla całej instalacji');
- return selectedSpeaker==='all'?uiT('Ustawienia domyślne głośników'):uiText`Ustawienia głośnika: ${state.selected_speaker?.name||state.settings.device.name}`;
+ return selectedSpeaker==='all'?uiT('Wspólne ustawienia głośników'):uiText`Ustawienia głośnika: ${state.selected_speaker?.name||state.settings.device.name}`;
 }
 function annotateSettingsScope(main=$('#main')){
  const shared=['ha-mcp-form','ai-backend-form','environment-form','house-context-form'];
@@ -693,14 +693,16 @@ function updateWhisperStatus(){const select=$('#whisper-model');if(!select)retur
 $('#main').addEventListener('change',e=>{if(e.target.id==='whisper-model')updateWhisperStatus();if(e.target.id==='speech-language'){const select=$('#piper-voice'),code=e.target.value;select.innerHTML=state.voice_catalog.voices.filter(v=>v.language===code).map(v=>uiH`<option value="${esc(v.id)}">${esc(voiceLabel(v))}</option>`).join('');updateSpeechStatus();}});
 
 function pipelineRows(selected){
- const settings=state.settings||{},speech=settings.speech||{},missing=uiT('Brak danych');
+ const settings=state.settings||{},speech=settings.speech||{},ai=state.ai_backend||{},backend=ai.backend||settings.backend,missing=uiT('Brak danych');
+ const provider={codex:'Codex CLI',openai:'OpenAI API',deepseek:'DeepSeek API'}[backend]||missing;
+ const model=['openai','deepseek'].includes(backend)?(ai.providers?.[backend]?.model||ai.model):settings.model;
  const text=value=>typeof value==='string'&&value.trim()?value:missing;
  const language=code=>code==='auto'?uiT('Wykryj automatycznie'):code?(state.voice_catalog?.languages?.[code]||code):missing;
  const numeric=(value,suffix)=>typeof value==='number'&&Number.isFinite(value)?value.toLocaleString(window.SpoofoogleI18n.locale)+suffix:missing;
  return [
   ['mic',selected?text(selected.model):uiT('Głośniki w domu'),selected?(selected.room||uiT('Pokój nieprzypisany')):uiT('Osobny kontekst każdego urządzenia')],
   ['wave','Whisper · '+text(speech.whisper_model),uiT('Lokalnie')+' · '+language(speech.whisper_language)+' · beam '+numeric(speech.whisper_beam_size,'')],
-  ['spark',uiT(text(settings.model)),typeof settings.local_first==='boolean'?(settings.local_first?uiT('Lokalne HA przed AI'):uiT('Obsługa przez AI')):missing],
+  ['spark',provider+' · '+uiT(text(model)),typeof settings.local_first==='boolean'?(settings.local_first?uiT('Lokalne HA przed AI'):uiT('Obsługa przez AI')):missing],
   ['speaker','Piper · '+text(speech.piper_voice),language(speech.speech_language)+' · '+numeric(speech.piper_speed,'×')]
  ];
 }

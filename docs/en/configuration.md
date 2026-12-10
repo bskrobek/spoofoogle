@@ -15,7 +15,7 @@ Start with the [first-run wizard](first-run.md). The wizard and normal tabs use 
 | **Settings** | Network, shared speaker arbitration, local HA preference and transcript retention |
 | **Timers / Diagnostics** | Events for all speakers or the selected device |
 
-Scope labels identify shared settings, default speaker settings and device overrides. The speaker selector is hidden in global connection/room sections. Background refresh updates data while preserving edits, expanded details, focus and selected text. The dashboard has one dark theme. EN/PL is a browser preference, independent of speech.
+Scope labels identify installation-wide settings, **Shared speaker settings** (used when a speaker has no override) and device overrides. The speaker selector is hidden in global connection/room sections. Background refresh updates data while preserving edits, expanded details, focus and selected text. The dashboard has one dark theme. EN/PL is a browser preference, independent of speech.
 
 ## AI connections and models
 
@@ -80,7 +80,7 @@ Discovery reads Google Cast mDNS advertisements, initially using the name suppli
 
 For HA binding, Google Cast must discover the speaker in HA. Stop handling before changing its HA room or HA mode, apply an assignment to each intended speaker and verify the saved result. Adding HA later does not require reinstalling. The firmware label reports versions; it does not download, flash or update firmware.
 
-Use [the preparation sequence](first-run.md#5-prepare-and-test-each-speaker): shared TLS is automatic; the device download window is up to five minutes. After restarting the indicated speaker, change its volume in Google Home and ask a question during the countdown. Confirm only an actually audible, correct reply.
+Use [the preparation sequence](first-run.md#5-prepare-and-test-each-speaker): shared TLS is automatic; the device download window is up to five minutes. After restarting the indicated speaker, ask a question during the countdown. If Gen1 still sends no OAuth request, optionally try changing its volume in Google Home while capture is open, then ask again. This is a Gen1 troubleshooting tip for missing bootstrap/OAuth data, not a TLS certificate step or a requirement for every speaker. Confirm only an actually audible, correct reply.
 
 A successful setup test is historical. A running manager/process or existing TLS files do not establish current voice readiness. After a restart a configured speaker may wait for a new question/voice connection. Auxiliary `play.googleapis.com`/`www.googleapis.com` events remain diagnostic when native speech works; rejection of the S3 voice connection affects readiness.
 

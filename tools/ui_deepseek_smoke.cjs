@@ -24,6 +24,9 @@ const root=path.join(__dirname,'../app/panel'),fixtures=JSON.parse(fs.readFileSy
    await route.fulfill({contentType:'application/json',body:JSON.stringify(result)});
   });
   await page.goto('http://127.0.0.1:'+server.address().port+'/#ai');await page.locator('#ai-provider').waitFor();
+  const pipeline=await page.evaluate(()=>{const original=state;try{return ['codex','openai','deepseek'].map(backend=>{state={...original,settings:{...original.settings,model:'synthetic-codex-model',backend:'codex'},ai_backend:{...original.ai_backend,backend}};return [pipelineRows(null)[2][1],pipelineRows({model:'Google Nest Mini',room:'Demo'})[2][1]];});}finally{state=original;}});
+  assert.deepEqual(pipeline,[['Codex CLI · synthetic-codex-model','Codex CLI · synthetic-codex-model'],['OpenAI API · gpt-6.2-sol','OpenAI API · gpt-6.2-sol'],['DeepSeek API · deepseek-flash','DeepSeek API · deepseek-flash']]);
+
   await page.locator('#ai-provider').selectOption('openai');await page.locator('#openai-api-key').fill('sk-synthetic-openai-draft-123456');
   await page.locator('#ai-provider').selectOption('deepseek');assert.equal(await page.locator('#openai-api-key').inputValue(),'','switch must clear another provider’s draft key');
   assert(await page.locator('[data-delete-api-key]').isDisabled());assert.equal(await page.locator('[name=clear_api_key]').count(),0);

@@ -31,12 +31,12 @@ Prepare one selected speaker at a time:
 1. Click **Prepare speaker**. TLS files are checked/prepared automatically. The one-time download permission is checked by default; you may uncheck it. Missing device data still requires this download.
 2. If the wizard offers **Start download and restart device**, click it **before** unplugging the speaker. Wait for the instruction that the capture window is open.
 3. Unplug the indicated speaker for **10 seconds**, then reconnect it. The download window lasts **up to 5 minutes** and closes earlier when the required data is saved.
-4. **In the Google Home app, open this exact speaker and change its volume.** Then say **“Hey Google”** and ask a short question while the countdown is still running. In an observed Gen1 setup, OAuth arrived after interaction with the volume control; this is a useful setup step, not a guarantee for every firmware.
+4. Say **“Hey Google”** and ask a short question while the countdown is still running. **Gen1 troubleshooting:** if the panel still reports no OAuth request, try opening this exact speaker in the Google Home app and changing its volume, then ask again before the window closes. This helped trigger OAuth in an observed Gen1 setup; it is not a mandatory step for every device or a guarantee for every firmware. The request retrieves device bootstrap/OAuth data; TLS certificates are prepared separately.
 5. Follow the current instruction. When a response has been sent, choose **I heard a response without an error** only if it was actually audible and correct. Otherwise choose the negative result and investigate before continuing.
 
 The card shows one setup status and the current instruction. Expand **Details and diagnostics** for TLS, this device’s own bootstrap/OAuth files, public configuration and transport issues. A running process, completed file generation or HTTP 200 alone does not confirm audible speech.
 
-If the OAuth window closes without a request, repeat preparation for this speaker, start its download window, then follow the restart and Google Home volume steps. Speaking after the countdown has ended does not reopen capture. A power restart is sufficient for this step; a factory reset is not required.
+If the OAuth window closes without a request, repeat preparation for this speaker, start its download window, then restart and ask a question; if Gen1 still sends no OAuth request, try the optional Google Home volume tip above. Speaking after the countdown has ended does not reopen capture. A power restart is sufficient for this step; a factory reset is not required.
 
 ## 6. Finish or configure later
 

@@ -31,12 +31,12 @@ Przygotowuj wybrane urządzenia kolejno:
 1. Kliknij **Przygotuj głośnik**. Pliki TLS zostaną sprawdzone lub przygotowane automatycznie. Zgoda na jednorazowe pobranie danych jest domyślnie zaznaczona; można ją odznaczyć. Brakujące dane urządzenia nadal wymagają ich pobrania.
 2. Gdy pojawi się **Rozpocznij pobranie i restart urządzenia**, kliknij przycisk **przed** odłączeniem zasilania. Poczekaj na instrukcję potwierdzającą otwarcie okna pobierania.
 3. Odłącz wskazany głośnik na **10 sekund** i podłącz ponownie. Okno pobierania trwa **do 5 minut**; zamyka się wcześniej po zapisaniu wymaganych danych.
-4. **W aplikacji Google Home otwórz dokładnie ten głośnik i zmień jego głośność.** Następnie powiedz **„Hey Google”** i zadaj krótkie pytanie, gdy licznik nadal odlicza. W zaobserwowanej konfiguracji Gen1 OAuth dotarło po użyciu regulacji głośności; to przydatny krok konfiguracji, a nie gwarancja dla każdego firmware.
+4. Powiedz **„Hey Google”** i zadaj krótkie pytanie, gdy licznik nadal odlicza. **Wskazówka przy problemie z Gen1:** jeśli panel nadal pokazuje brak żądania OAuth, spróbuj otworzyć dokładnie ten głośnik w Google Home i zmienić jego głośność, a potem ponów pytanie przed końcem okna. Pomogło to wywołać OAuth w zaobserwowanej konfiguracji Gen1; nie jest to obowiązkowy krok każdego urządzenia ani gwarancja dla każdego firmware. Żądanie służy pobraniu danych bootstrap/OAuth; certyfikaty TLS są przygotowywane osobno.
 5. Wykonuj bieżącą instrukcję. Po wysłaniu odpowiedzi kliknij **Słyszałem odpowiedź bez błędu** tylko wtedy, gdy rzeczywiście była słyszalna i poprawna. W przeciwnym razie wybierz wynik negatywny i sprawdź problem przed kontynuacją.
 
 Karta pokazuje jeden status przygotowania i bieżącą instrukcję. **Szczegóły i diagnostyka** zawierają dane TLS, własne pliki bootstrap/OAuth urządzenia, publiczną konfigurację oraz problemy transportu. Uruchomiony proces, gotowe pliki czy HTTP 200 nie potwierdzają słyszalnej odpowiedzi.
 
-Jeśli okno OAuth zakończy się bez żądania, ponów przygotowanie tego głośnika, uruchom pobieranie i wykonaj restart oraz zmianę głośności w Google Home. Pytanie zadane po zakończeniu licznika nie otwiera ponownie okna. W tym kroku wystarczy restart zasilania; reset fabryczny nie jest potrzebny.
+Jeśli okno OAuth zakończy się bez żądania, ponów przygotowanie tego głośnika, uruchom pobieranie i wykonaj restart oraz zadaj pytanie; jeśli Gen1 nadal nie wysyła OAuth, wypróbuj powyższą opcjonalną wskazówkę ze zmianą głośności w Google Home. Pytanie zadane po zakończeniu licznika nie otwiera ponownie okna. W tym kroku wystarczy restart zasilania; reset fabryczny nie jest potrzebny.
 
 ## 6. Zakończ lub konfiguruj później
 

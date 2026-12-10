@@ -1229,7 +1229,7 @@
   "Ostatnie sprawdzenie: {0}": "Last checked: {0}",
   "Konfiguracja: Skanuj sieć → Przypisz pokój → Przygotuj głośnik. Kreator sprawdzi TLS, zapisze własną konfigurację urządzenia i przeprowadzi test przed włączeniem obsługi. Każdy aktywny głośnik ma osobny kontekst rozmowy, pokój HA i timery. Test głosowy kończy się po odpowiedzi; włączona obsługa działa do wyłączenia.": "Setup: Scan network → Assign room → Prepare speaker. The wizard checks TLS, saves the device’s own configuration and tests it before enabling the agent. Each speaker has separate conversation context, an HA room and timers. A voice test ends after the response; an enabled agent keeps running until stopped.",
   "Wspólne dla całej instalacji": "Shared across the installation",
-  "Ustawienia domyślne głośników": "Default speaker settings",
+  "Wspólne ustawienia głośników": "Shared speaker settings",
   "Ustawienia głośnika: {0}": "Speaker settings: {0}",
   "Dane wszystkich głośników.": "Data from all speakers.",
   "Edytujesz ustawienia domyślne. Głośniki bez własnych ustawień korzystają z tych wartości.": "You are editing defaults. Speakers without their own settings use these values.",

@@ -25,5 +25,5 @@
  <path d="M580 953H780V133H580" class="arrow" />
  <text x="748" y="300" text-anchor="middle" class="label" transform="rotate(90 748 300)">Native S3 voice response</text>
  <text x="410" y="1250" text-anchor="middle" class="note">Optional MCP: Home Assistant tools</text>
- <text x="410" y="1278" text-anchor="middle" class="note">Codex CLI: default · OpenAI / DeepSeek API: experimental</text><text x="410" y="1306" text-anchor="middle" class="note">Native timers use the speaker&apos;s own timer protocol.</text>
+ <text x="410" y="1278" text-anchor="middle" class="note">Codex CLI: default · OpenAI / DeepSeek API: optional</text><text x="410" y="1306" text-anchor="middle" class="note">Native timers use the speaker&apos;s own timer protocol.</text>
  </svg>

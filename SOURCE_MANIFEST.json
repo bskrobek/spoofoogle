@@ -326,8 +326,8 @@
   },
   {
     "path": "app/locales/ui.en.json",
-    "bytes": 139703,
-    "sha256": "2a9cd9160005589c59b92917a8a7eb317a2c649469ce3a34f7ef4b6a22e3cb52"
+    "bytes": 139701,
+    "sha256": "e8d45b1869c5c05e3f4f5e88e3b42287312587f2f4df1e49bab2971819685a7d"
   },
   {
     "path": "app/managed_oauth_capture.py",
@@ -411,8 +411,8 @@
   },
   {
     "path": "app/panel/app.js",
-    "bytes": 141414,
-    "sha256": "74b31d56f0c29c74edbcbc581e8614b3ae52d1701110fd1b0bd7bc8fc03a3578"
+    "bytes": 141692,
+    "sha256": "4bddb5f4bb8508c30481ac8adbac5c8d8897754a918dd9f8180ebf122a92a864"
   },
   {
     "path": "app/panel/favicon.svg",
@@ -426,8 +426,8 @@
   },
   {
     "path": "app/panel/i18n_catalog.js",
-    "bytes": 134186,
-    "sha256": "11c7d65914db3fe8e2db383c17cea136ec8cba8077ea6a178b1b412a6c55bacf"
+    "bytes": 134184,
+    "sha256": "d482720098f87a21a46ee8261b6b39d5c7dbbaff0f9f403baccdcf7ab335ecaf"
   },
   {
     "path": "app/panel/index.html",
@@ -786,13 +786,13 @@
   },
   {
     "path": "docs/assets/how-it-works-en.svg",
-    "bytes": 5105,
-    "sha256": "a9985d9441b19b9ae7f776f294d3c9db495c4563b4c9cd10094fda1bafa6cb5e"
+    "bytes": 5101,
+    "sha256": "fe396132aec64a8cd3938b83f1412ef5103c01c26901e8f0be8602fcadd9e9e9"
   },
   {
     "path": "docs/assets/how-it-works-pl.svg",
-    "bytes": 5113,
-    "sha256": "1ebca950e0542230e21ab991eaf56b2b87ff7b0fee14612cbf0107fc70109e56"
+    "bytes": 5108,
+    "sha256": "35a855cf3fa81a8db5182d7edfe586aace8663a2067a633d2e241e430e5a1d83"
   },
   {
     "path": "docs/assets/README.md",
@@ -846,8 +846,8 @@
   },
   {
     "path": "docs/en/configuration.md",
-    "bytes": 13074,
-    "sha256": "f863b4c87aa04496e1e8f14667a4942cf26bd6fac61733adeb32b81c65c67b0a"
+    "bytes": 13348,
+    "sha256": "e8b7b2ab9dc797731043c8ba9b70aa916a4ffbcdd3461ef8a0c4dc2f3093fb66"
   },
   {
     "path": "docs/en/development.md",
@@ -856,13 +856,13 @@
   },
   {
     "path": "docs/en/first-run.md",
-    "bytes": 8872,
-    "sha256": "923e457b3633caf1a9c234385f1dd2a418b46c18e115b3993053d7b91e41d6c9"
+    "bytes": 9123,
+    "sha256": "151361082f4b4d447b49857a0975f622b5cd513448c77308167490d1178b0c4a"
   },
   {
     "path": "docs/en/installation.md",
-    "bytes": 7438,
-    "sha256": "dd838d92cad4c7c748499b3a3215f516f8f49b095f9acc43fa30f096f1787c1b"
+    "bytes": 7714,
+    "sha256": "f487fd24f65ec6517fb3929d0bc3a9b457704eea83883f8b83c0f34f279f4d33"
   },
   {
     "path": "docs/en/privacy.md",
@@ -871,8 +871,8 @@
   },
   {
     "path": "docs/en/troubleshooting.md",
-    "bytes": 8711,
-    "sha256": "dc1ba61ae4a024b4b41305ab52b9b14852437d059f1ddc0c91bbe46dd24bc67d"
+    "bytes": 9041,
+    "sha256": "1f06d9f1001ad2720086d9027768a983c1c218c728ee336b39c8e5d3dba2a8e7"
   },
   {
     "path": "docs/en/voice-commands.md",
@@ -881,8 +881,8 @@
   },
   {
     "path": "docs/pl/configuration.md",
-    "bytes": 13540,
-    "sha256": "612dcde2217f4012f9ce1861cab8abe71517afb858a93c9a26231e338ccab7c1"
+    "bytes": 13779,
+    "sha256": "2c63f49c0eb451fb69e47cc14269e8ae8659da61b5c3f0e9e42e2cb1224e1f12"
   },
   {
     "path": "docs/pl/development.md",
@@ -891,13 +891,13 @@
   },
   {
     "path": "docs/pl/first-run.md",
-    "bytes": 9332,
-    "sha256": "f27a2afd9286f43d2b78847b0206ddbe907c16fb9860b4fd49d960bfab8cbb37"
+    "bytes": 9641,
+    "sha256": "1ae49ca843f9987f2871e1af638f66510412f0538238599c0f9b1e5b41de95d7"
   },
   {
     "path": "docs/pl/installation.md",
-    "bytes": 7490,
-    "sha256": "15e5aae9139fbe3a3821f8806256bf6d36621b74e96185e4d5eaef76d74a4ce2"
+    "bytes": 7791,
+    "sha256": "28aa3fd5ccf49893d6138e26274c04cb25179afad1a71323b364dc10c40eefe9"
   },
   {
     "path": "docs/pl/privacy.md",
@@ -906,8 +906,8 @@
   },
   {
     "path": "docs/pl/troubleshooting.md",
-    "bytes": 9413,
-    "sha256": "88434279cfb292aadaa77ccacf3da31931ad504c0666c38cd2b21e2d971038f7"
+    "bytes": 9737,
+    "sha256": "e4eccbecdd6332bc3064e9f29b0327ce3dc61ad8a58c8b62ef2ea0a95ff78746"
   },
   {
     "path": "docs/pl/voice-commands.md",
@@ -986,18 +986,18 @@
   },
   {
     "path": "README.md",
-    "bytes": 12824,
-    "sha256": "7807249293b2c16f397a609d86776bd3465b3bd87628464cdd360f85a69c0e13"
+    "bytes": 13571,
+    "sha256": "2a36384ec0e21f8ecc202af72de8f6d3f97dd17f08b674cc2824663e651be164"
   },
   {
     "path": "README.pl.md",
-    "bytes": 12603,
-    "sha256": "bf4fe44bbb8e1578044eb65c464bbb1e491ae5869f66f0e862bd3954154c73d9"
+    "bytes": 13453,
+    "sha256": "f17bee3f34deb207e42a94728bd27a1b0ed5d054310948d0abd10a2a7ac9e767"
   },
   {
     "path": "RELEASE_CHECKLIST.md",
-    "bytes": 3661,
-    "sha256": "5f1561eba0128955faffab59ebbcb90c61f730936c948efdbb2ebe0b44e82444"
+    "bytes": 3775,
+    "sha256": "4d22daaf86a89ee0d910b520fa694face18b5dae8ed2ced1c47c04988d50805f"
   },
   {
     "path": "SECURITY.md",
@@ -1586,8 +1586,8 @@
   },
   {
     "path": "tools/build_readme_diagram.cjs",
-    "bytes": 5750,
-    "sha256": "da38d60493f138f47ff6186446e918221b00f80d2facb5c83c935856e8d68b94"
+    "bytes": 5741,
+    "sha256": "b9d8cf9736672945c874c9c0e161223b47b7854ab91426cb92426dcd93ba5f02"
   },
   {
     "path": "tools/build_source.py",
@@ -1636,8 +1636,8 @@
   },
   {
     "path": "tools/ui_deepseek_smoke.cjs",
-    "bytes": 13151,
-    "sha256": "9bbf20f8fe14c538fb934337c036335806deb50b1737564ed9b9f4a545d77382"
+    "bytes": 13771,
+    "sha256": "fb22c239bae8dec2a012d8fe645f17eec9cb7aaea4b68cf305ca47d597f0bbc4"
   },
   {
     "path": "tools/ui_i18n_audit.cjs",
@@ -1651,12 +1651,12 @@
   },
   {
     "path": "tools/ui_smoke.cjs",
-    "bytes": 25388,
-    "sha256": "ae747c7e94fa67a847461620f9f2eb12ed00937b44aea2744d3618fa319a2b53"
+    "bytes": 25386,
+    "sha256": "4f250854976cb55d188bbe64135e593935711a0a08cd45856245c55d758037c5"
   },
   {
     "path": "UI_BACKEND_CONTRACT.md",
-    "bytes": 7251,
-    "sha256": "597efb30bc7f307d5c9252c25a3d3c5e432c5a7fcac66a47213705fd458d6167"
+    "bytes": 7399,
+    "sha256": "0ebab163807a0936161aef44a6e74df5b31f3b14797951e042c6d40823162903"
   }
 ]

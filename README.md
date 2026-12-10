@@ -4,7 +4,9 @@
 
 > **Under active development · experimental alpha.** Features, installation and configuration may change. Bugs and incomplete flows are possible, and compatibility with every speaker or firmware version is not guaranteed. Test your own setup before relying on it for everyday use. Bug reports and contributions are welcome.
 
-A local voice assistant bridge for Google Home Mini (Gen1) and Nest Mini (Gen2), with local Whisper speech recognition, local Piper speech synthesis and Home Assistant control. Responses use the speaker's native voice connection. Each speaker has its own conversation and room assignment.
+A local voice assistant bridge for Google Home Mini (Gen1) and Nest Mini (Gen2), using the speaker's built-in **'Hey Google' wake word**, local Whisper speech recognition, local Piper speech synthesis and optional Home Assistant control. Replies use the **native voice connection**, with follow-up questions without repeating the wake word while the continuation listening window is open. Each speaker keeps its own conversation and room assignment.
+
+**Native timers use the speaker's own timer protocol and built-in alert, rather than a Cast sound.** Cast handles music/media playback and speaker discovery; voice replies and native timer alerts do not use Cast TTS. This works with the original firmware, without installing a replacement wake-word detector.
 
 **Experimental release.** Compatibility depends on the speaker firmware. This project uses a TLS compatibility mechanism containing a known revoked intermediate certificate. Generating valid files does not establish that a speaker will accept them. Complete the guided voice test for each device. This is not a replacement firmware or an officially supported Google integration.
 
@@ -35,7 +37,7 @@ The dashed boundary contains your Linux host and local network; cloud AI is outs
 - A dedicated or always-on Linux host: Ubuntu 24.04+ or Debian 13, Python 3.12+, systemd, and a private IPv4 LAN.
 - The host and speakers on the same local network, with mDNS and direct communication allowed. Guest/client isolation and routed VLANs require separate network work.
 - Optional, for HA home control and HA room binding: Home Assistant with the speakers discovered by Google Cast and assigned to rooms, plus a compatible HA MCP server exposing `ha_search`, `ha_get_state`, `ha_call_service`, `ha_get_device`, `ha_list_floors_areas`, `ha_set_device`, `ha_set_area_or_floor` and `ha_get_skill_guide`. The built-in HA MCP integration alone is not equivalent to this tool interface.
-- Codex CLI with your own supported ChatGPT sign-in (the default backend; installed automatically when missing). OpenAI API and DeepSeek API are optional experimental backends with separate billing.
+- Codex CLI with your own supported ChatGPT sign-in (the default backend; installed automatically when missing). OpenAI API and DeepSeek API are optional backends with separate billing.
 - Internet access for dependencies, model downloads, AI and the explicitly requested one-time device configuration download. Speech recognition and synthesis run locally. This is not a fully offline assistant.
 
 For initial testing, use an x86-64 CPU. RAM usage depends on the selected Whisper/Piper models and the number of simultaneous voice requests; the number of registered speakers alone does not determine memory requirements. ARM64 depends on available upstream wheels and CPU performance.
@@ -59,7 +61,9 @@ Choose a response language and Whisper model, set a dashboard password, then ope
 3. Connect HA or skip it; local room names work without HA.
 4. Prepare each speaker, follow the restart/download steps, then confirm an audible response.
 
-The device download window lasts **up to 5 minutes**. **After restart, open that speaker in the Google Home app and change its volume**, then say “Hey Google” and ask a question during the countdown. One-time download permission is checked by default and can be unchecked. TLS preparation is automatic.
+The device download window lasts **up to 5 minutes**. After restart, say “Hey Google” and ask a question during the countdown. One-time download permission is checked by default and can be unchecked; shared TLS preparation is automatic.
+
+> **Gen1 tip — no OAuth request after restart?** Try opening that speaker in the Google Home app and changing its volume while the download window is still open, then ask again. This helped trigger the request in an observed Gen1 setup. It is an optional troubleshooting step for missing device bootstrap/OAuth data, not a TLS certificate step or a requirement for every speaker.
 
 You can run the wizard again or edit the same settings in the normal dashboard tabs. No personal configuration, credentials or model weights are included.
 
@@ -78,8 +82,8 @@ Choose the provider **and model together in AI Assistant → Connections**. This
 | Backend | Configuration | Balance and limits |
 | --- | --- | --- |
 | **Codex CLI**, default | Sign in with your own supported ChatGPT account; select from the CLI model list | Actual quota windows/reset times, plus daily and last-seven-day token activity when supported |
-| **OpenAI API**, experimental | Save an OpenAI API key and choose an available model | OpenAI billing link; no balance read with a standard project key |
-| **DeepSeek API**, experimental | Save a separate DeepSeek key and choose an available model; initially `deepseek-flash` | On-demand account balance and currency |
+| **OpenAI API** | Save an OpenAI API key and choose an available model | OpenAI billing link; no balance read with a standard project key |
+| **DeepSeek API** | Save a separate DeepSeek key and choose an available model; initially `deepseek-flash` | On-demand account balance and currency |
 
 Provider/model settings and API keys are retained separately. **Delete API key** removes only that locally saved key and does not switch backends; the button is disabled without a saved key. HA MCP is optional for all three backends and is configured independently in Connections.
 

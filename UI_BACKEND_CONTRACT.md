@@ -28,7 +28,7 @@ Discovery uses Cast mDNS identity, with UUID/MAC checks; display names and local
 
 The wizard and ordinary tabs share AI/MCP, room and preparation APIs. It opens until explicitly completed. While in progress, reached previous steps are clickable; future steps require validation. Completion locks step navigation until an explicit restart. Restart retains credentials, rooms and identity-bound OAuth data while clearing working selections and requiring new voice confirmations.
 
-Preparation shows one current instruction and expandable diagnostics. Shared TLS is automatic. Each speaker has its own bootstrap/OAuth configuration; no cache is transferred after a Cast UUID reset. The restart/capture window is up to five minutes: start it before power restart, then change that speaker’s volume in Google Home and ask a question. OAuth capture, TLS acceptance, response submission and audible-response confirmation are distinct states.
+Preparation shows one current instruction and expandable diagnostics. Shared TLS is automatic. Each speaker has its own bootstrap/OAuth configuration; no cache is transferred after a Cast UUID reset. The restart/capture window is up to five minutes: start it before power restart, then ask a question. If a Gen1 device sends no OAuth request, changing its volume in Google Home during the open window is an optional observed workaround, not a mandatory Gen1/Gen2 step or a TLS certificate operation. OAuth capture, TLS acceptance, response submission and audible-response confirmation are distinct states.
 
 ## Speech, commands, timers and privacy
 
