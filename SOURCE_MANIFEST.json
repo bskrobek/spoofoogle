@@ -11,8 +11,8 @@
   },
   {
     "path": ".github/workflows/release.yml",
-    "bytes": 2885,
-    "sha256": "48cf6cd28b96719cec38ba6a34d112b3f0a545645a4954e54d5f079c51e7f97c"
+    "bytes": 2680,
+    "sha256": "c26fbc25e3942d8e45cdcbfce565ba578d8e924df84b5c44e57634e9b3fee31a"
   },
   {
     "path": ".github/workflows/tests.yml",
@@ -1091,8 +1091,8 @@
   },
   {
     "path": "docs/en/development.md",
-    "bytes": 6657,
-    "sha256": "bd1fcdecf6b116edf08c8bfcf1619dfe67f57649e56ac50ca09ce9946b2e23f2"
+    "bytes": 8959,
+    "sha256": "535e4603ea0c1b2391e3533ce712d4c48a94f82d34e123fbcb6912d32045009d"
   },
   {
     "path": "docs/en/first-run.md",
@@ -1116,8 +1116,8 @@
   },
   {
     "path": "docs/en/updates.md",
-    "bytes": 8738,
-    "sha256": "d0e9817704804d515572f3382487970838d1d11110c4834224179d33837d64ba"
+    "bytes": 8960,
+    "sha256": "0f51b4123e7bc209853d5fc1966f6204e4d5f47d4cf74d429a42eece3d8ae160"
   },
   {
     "path": "docs/en/voice-commands.md",
@@ -1131,8 +1131,8 @@
   },
   {
     "path": "docs/pl/development.md",
-    "bytes": 6828,
-    "sha256": "37f56f4b243cc217fac1f267a0ccc15855ef52ae86460af8ca221d4917936b3f"
+    "bytes": 9243,
+    "sha256": "c90172055d9c8bb177ebabd5f4f9e87fba1e4e42ec63a726986b1593eacfc222"
   },
   {
     "path": "docs/pl/first-run.md",
@@ -1156,8 +1156,8 @@
   },
   {
     "path": "docs/pl/updates.md",
-    "bytes": 9127,
-    "sha256": "dd9652b623d824a31b2b3d3c8485756e46cf1d826738bddd191b51701f9cf860"
+    "bytes": 9340,
+    "sha256": "13feb64865689dc73deefce220e858c6f09332dedf756c59c7e179d5a742c4f6"
   },
   {
     "path": "docs/pl/voice-commands.md",
@@ -1236,18 +1236,18 @@
   },
   {
     "path": "README.md",
-    "bytes": 17288,
-    "sha256": "f5c1ac6e0a9771828363c96b0e34200d5874005c204fca909f9d0b6bd204123c"
+    "bytes": 17560,
+    "sha256": "e74530572ceab54cac52fae6350e39a2014a3eeb870f91ef542079c932639240"
   },
   {
     "path": "README.pl.md",
-    "bytes": 17138,
-    "sha256": "be0b58946152e6b527f827b07b6edc032ae9bad08d02e3ce01bdeab27b948b93"
+    "bytes": 17436,
+    "sha256": "9963d50d46bd36b7cca10bf44655dd4b0dc01035ab3a85481df980018d36631d"
   },
   {
     "path": "RELEASE_CHECKLIST.md",
-    "bytes": 5678,
-    "sha256": "702078a965a84195f27f84ab30a19aced4175a9b0d1b9ac9a512394bbcaa9308"
+    "bytes": 5907,
+    "sha256": "f5b588b4ce3294573f078c96e53ff02e569c0f3c89c3c185d440d65687621677"
   },
   {
     "path": "SECURITY.md",
@@ -1700,6 +1700,11 @@
     "sha256": "8ca9e735dff9ccbf9c52fd6ef48c3c2cb22d41fb1c4e19a4d9c9642a45093d04"
   },
   {
+    "path": "tests/test_release_branch_policy.py",
+    "bytes": 2472,
+    "sha256": "04ff117a8acad2bcb3f6ddc75642a8237a1af996e794c56ac10986fddf631f87"
+  },
+  {
     "path": "tests/test_release_privacy.py",
     "bytes": 1516,
     "sha256": "a01070e73947c7e7d0349fa35be684d7aace25b39adf30b64cc9c8ffd00c6105"
@@ -1948,6 +1953,11 @@
     "path": "tools/publish_release.py",
     "bytes": 3767,
     "sha256": "130cd75b265b9f8683e5fa3a6d2a76292ac47b9752613ce188e7691e47d7dd4c"
+  },
+  {
+    "path": "tools/resolve_release_tag.py",
+    "bytes": 1336,
+    "sha256": "1879f749421ff178143cded06f9ee4f31ecd7c736ba25dcbf578be44a3428aa7"
   },
   {
     "path": "tools/run_tests.py",

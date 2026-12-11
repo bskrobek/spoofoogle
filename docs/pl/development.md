@@ -1,5 +1,28 @@
 # Praca nad kodem i czysta paczka
 
+## Gałęzie i wydania
+
+`feature/*`, `fix/*` lub `chore/*` → pull request do `develop` → zatwierdzony pull request wydania do `main` → tag wersji → GitHub Release.
+
+- `main` zawiera zatwierdzony kod. Nie rozwijamy ani nie wysyłamy zmian bezpośrednio na tę gałąź. Jej najnowszy commit nie staje się automatycznie aktualizacją w panelu.
+- `develop` zbiera nadchodzące zmiany. Każde zadanie zaczyna się na osobnej gałęzi od `develop` i trafia tam przez PR po testach CI. Aktualizator nie oferuje kodu w trakcie prac.
+- Wydanie przygotuj na `release/WERSJA` od `develop`: uruchom `tools/prepare_release.py --version WERSJA`, sprawdź testy i prywatność, a potem otwórz PR do `main`. Po zatwierdzeniu i CI scal PR i oznacz ten commit na `main` tagiem wersji. Uruchom świadomie workflow wydania z `main`. Następnie scal `main` do `develop` przez PR, aby zachować zmiany numeru wersji.
+- Pilna poprawka może powstać na `fix/*` od `main`, przejść sprawdzony PR do `main` i dostać nową wersję/tag. Poprawkę trzeba też przenieść do `develop`.
+- Testowanie na prywatnym Ubuntu jest niezależne od scalania i publikacji. Nie commituj danych instalacji. Wysyłanie gałęzi, scalanie, tagi i Releases wymagają osobnego polecenia autora projektu.
+
+Rozpoczęcie zadania:
+
+```bash
+git fetch origin
+git switch develop
+git pull --ff-only origin develop
+git switch -c feature/krotka-nazwa-zadania
+```
+
+W GitHub **Settings → Rules → Rulesets** zabezpiecz `main`: wymagaj PR i udanych kontroli `ubuntu (3.12)` oraz `ubuntu (3.13)`, aktualnej gałęzi przed scaleniem, zablokuj wymuszony push i usuwanie gałęzi. Przy jednym autorze wymaganie zatwierdzenia przez inną osobę może blokować jego własne PR — włącz je dopiero, gdy jest drugi recenzent. Odpowiednio obejmij ochroną administratorów i uprawnienia omijania reguł. To ustawienia repozytorium: dokumentacja ani workflow nie włączają ich automatycznie. Dla `develop` również wymagaj CI i zablokuj wymuszony push/usuwanie.
+
+Workflow wydania odrzuca uruchomienie z gałęzi innej niż `main` oraz tag wskazujący commit spoza historii `origin/main`. Nie zastępuje to ochrony gałęzi w GitHub. Przed poleceniem nowej wersji sprawdź prerelease na osobnej instalacji; panel aktualizuje tylko opublikowane Releases, nie dowolne commity gałęzi. Zobacz [publikowanie wydania](updates.md#zgodność-i-publikowanie-wydań).
+
 Użyj Pythona 3.12+ i venv. `.venv/bin/python tools/run_tests.py` eksportuje do katalogu tymczasowego dozwolone źródła, izoluje HOME i blokuje połączenia zewnętrzne, surowe gniazda oraz zmiany usług. Nie uruchamiaj testów wykrywania/transportu bezpośrednio na działającej instalacji.
 
 Praca nad panelem wymaga Node 22+:

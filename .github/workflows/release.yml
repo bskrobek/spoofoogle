@@ -26,9 +26,7 @@ jobs:
         env:
           RELEASE_TAG: ${{ inputs.tag }}
         run: |
-          python -B -c "import os,sys;sys.path.insert(0,'app');from release_updates import version_key;t=os.environ['RELEASE_TAG'];assert t.startswith('v');version_key(t)"
-          git show-ref --verify "refs/tags/$RELEASE_TAG"
-          echo "commit=$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")" >> "$GITHUB_OUTPUT"
+          python -B tools/resolve_release_tag.py --tag "$RELEASE_TAG" --workflow-ref "$GITHUB_REF" >> "$GITHUB_OUTPUT"
   tests:
     needs: resolve
     uses: ./.github/workflows/tests.yml
