@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "language": "nl",
+  "domains": {
+    "light": [
+      "licht",
+      "lichten",
+      "lamp",
+      "lampen",
+      "verlichting"
+    ],
+    "climate": [
+      "thermostaat",
+      "verwarming",
+      "radiator"
+    ],
+    "cover": [
+      "rolluik",
+      "rolluiken",
+      "jaloezie",
+      "jaloezieën",
+      "gordijn",
+      "gordijnen"
+    ],
+    "media_player": [
+      "muziek",
+      "luidspreker",
+      "luidsprekers",
+      "televisie",
+      "afspelen"
+    ],
+    "sensor": [
+      "temperatuur",
+      "vochtigheid",
+      "sensor"
+    ],
+    "switch": [
+      "stekker",
+      "stopcontact",
+      "stopcontacten",
+      "schakelaar"
+    ]
+  },
+  "read_prefixes": [
+    "welke",
+    "wat",
+    "is",
+    "zijn",
+    "controleer",
+    "toon",
+    "hoeveel"
+  ],
+  "control_words": [
+    "zet",
+    "doe",
+    "schakel",
+    "stel",
+    "dim",
+    "open",
+    "sluit",
+    "start",
+    "stop",
+    "speel",
+    "verwijder",
+    "wijzig",
+    "vergrendel",
+    "ontgrendel",
+    "activeer",
+    "deactiveer"
+  ],
+  "politeness": [
+    "alsjeblieft"
+  ]
+}

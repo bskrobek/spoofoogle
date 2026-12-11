@@ -1,5 +1,28 @@
 # Development and clean source exports
 
+## Branch and release flow
+
+`feature/*`, `fix/*` or `chore/*` → pull request into `develop` → reviewed release pull request into `main` → version tag → GitHub Release.
+
+- `main` contains approved source. Do not develop or push changes directly there. Its newest commit is not automatically an updater release.
+- `develop` integrates upcoming work. Branch each task from it and merge through a pull request after CI. Work in progress is not offered by the updater.
+- For a release, branch `release/VERSION` from `develop`, run `tools/prepare_release.py --version VERSION`, review tests/privacy and open a PR into `main`. After approval and CI, merge it and tag that commit on `main`. Run the explicit release workflow from `main`. Merge `main` back into `develop` through a PR to retain the version changes.
+- An urgent fix can branch `fix/*` from `main`, enter `main` through a reviewed/tested PR and receive a new version/tag. Bring the fix back to `develop` too.
+- Testing on a private Ubuntu installation is independent of merging or publishing. Do not commit installation data. Publishing branches, merges, tags or Releases requires the maintainer's explicit instruction.
+
+Start a task with:
+
+```bash
+git fetch origin
+git switch develop
+git pull --ff-only origin develop
+git switch -c feature/short-task-name
+```
+
+In GitHub **Settings → Rules → Rulesets**, protect `main`: require a pull request and successful `ubuntu (3.12)` and `ubuntu (3.13)` checks, require the branch to be up to date, and block force pushes/deletion. For a solo maintainer, a required external approval can block their own PR; require review by another person only when one is available. Apply protection to administrators/bypass permissions as appropriate. These are repository settings: adding this document or workflow does not enable them. Protect `develop` against force pushes/deletion and require CI there too.
+
+The release workflow rejects runs from branches other than `main` and tags whose commits are not in `origin/main` history. This does not replace GitHub branch protection. Test prereleases on a separate installation before promoting a new version; panel updates use published Releases, never arbitrary branch commits. See [release publishing](updates.md#release-compatibility-and-publishing).
+
 Use Python 3.12+ and a project venv. Run `.venv/bin/python tools/run_tests.py`: it exports allowlisted source into a disposable directory, uses an isolated HOME and blocks external networking/raw sockets and service mutations. Never run discovery or transport tests directly against a live installation.
 
 UI development requires Node 22+:
@@ -55,4 +78,4 @@ Updater tests include newly created user data, exact restoration of changed syml
 
 Command JSON catalogs, instruction catalogs and optional HA context vocabularies are managed source; user overrides and migration/transaction journals are not. New factory files must be included in the source exporter, updater allowlist and worker build identity where relevant. `speech_pipeline.py` is an internal voice-routing module; start the application through its managed services/dashboard.
 
-Local-command catalogs ship PL/EN/DE/FR/ES/IT/NL. `test_multilingual_local_commands.py` exercises natural number words, named compound durations, action routing, saveable vocabulary and existing overrides. `ui_commands_smoke.cjs` renders the real catalogs in both panel locales at desktop/mobile sizes. HA sync reply translations are separate in `app/assets/ha_intents/ha_sync.json` and follow Piper. Music keeps its own PL/EN/DE catalogs with EN fallback in automatic mode.
+Local-command catalogs ship PL/EN/DE/FR/ES/IT/NL. `test_multilingual_local_commands.py` exercises natural number words, named compound durations, action routing, saveable vocabulary and existing overrides. `ui_commands_smoke.cjs` renders the real catalogs in both panel locales at desktop/mobile sizes. HA sync reply translations are separate in `app/assets/ha_intents/ha_sync.json` and follow Piper. Music keeps its own PL/EN/DE/FR/ES/IT/NL catalogs with EN fallback in automatic mode.

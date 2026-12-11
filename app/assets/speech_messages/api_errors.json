@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "languages": {
+    "pl": {
+      "insufficient_balance": "Brak środków na koncie {provider} API. Doładuj konto w panelu dostawcy.",
+      "spend_limit": "Osiągnięto limit wydatków {provider} API. Sprawdź limity rozliczeń.",
+      "billing_quota": "Brak środków lub wyczerpany limit rozliczeń {provider} API. Sprawdź saldo i limity.",
+      "rate_limited": "{provider} API chwilowo ogranicza liczbę zapytań. Spróbuj ponownie później.",
+      "authentication": "Klucz {provider} API został odrzucony. Sprawdź ustawienia asystenta.",
+      "model_unavailable": "Wybrany model {provider} API nie jest dostępny dla tego klucza.",
+      "timeout": "Przekroczono czas oczekiwania na API lub Home Assistant. Spróbuj ponownie później.",
+      "api_unavailable": "{provider} API jest chwilowo niedostępne. Spróbuj ponownie później.",
+      "api_error": "Nie udało mi się uzyskać odpowiedzi z API lub Home Assistanta. Spróbuj ponownie za chwilę.",
+      "action_uncertain": "Nie udało mi się potwierdzić wykonania polecenia w Home Assistant. Sprawdź stan urządzenia przed ponowieniem."
+    },
+    "en": {
+      "insufficient_balance": "The {provider} API account has no available credit. Add credit in the provider billing dashboard.",
+      "spend_limit": "The {provider} API spending limit has been reached. Check the billing limits.",
+      "billing_quota": "The {provider} API credit or billing quota is exhausted. Check credit and billing limits.",
+      "rate_limited": "{provider} API is temporarily limiting requests. Please try again later.",
+      "authentication": "{provider} rejected the API key. Check the assistant settings.",
+      "model_unavailable": "The selected {provider} API model is unavailable for this key.",
+      "timeout": "The API or Home Assistant timed out. Please try again later.",
+      "api_unavailable": "{provider} API is temporarily unavailable. Please try again later.",
+      "api_error": "I could not get a response from the API or Home Assistant. Please try again shortly.",
+      "action_uncertain": "I could not confirm the Home Assistant action. Check the device state before trying again."
+    },
+    "de": {
+      "insufficient_balance": "Das {provider}-API-Konto hat kein Guthaben. Lade es im Abrechnungsbereich des Anbieters auf.",
+      "spend_limit": "Das Ausgabenlimit der {provider}-API ist erreicht. Prüfe die Abrechnungslimits.",
+      "billing_quota": "Das Guthaben oder Abrechnungskontingent der {provider}-API ist aufgebraucht. Prüfe Guthaben und Limits.",
+      "rate_limited": "Die {provider}-API begrenzt vorübergehend die Anfragen. Versuche es später erneut.",
+      "authentication": "{provider} hat den API-Schlüssel abgelehnt. Prüfe die Assistenteneinstellungen.",
+      "model_unavailable": "Das gewählte {provider}-API-Modell ist für diesen Schlüssel nicht verfügbar.",
+      "timeout": "Die Wartezeit für API oder Home Assistant wurde überschritten. Versuche es später erneut.",
+      "api_unavailable": "Die {provider}-API ist vorübergehend nicht verfügbar. Versuche es später erneut.",
+      "api_error": "Ich konnte keine Antwort von API oder Home Assistant erhalten. Versuche es gleich erneut.",
+      "action_uncertain": "Ich konnte die Ausführung in Home Assistant nicht bestätigen. Prüfe den Gerätestatus, bevor du den Auftrag wiederholst."
+    },
+    "fr": {
+      "insufficient_balance": "Le compte API {provider} n’a plus de crédit. Rechargez-le dans le tableau de facturation du fournisseur.",
+      "spend_limit": "La limite de dépenses API {provider} est atteinte. Vérifiez les limites de facturation.",
+      "billing_quota": "Le crédit ou quota de facturation API {provider} est épuisé. Vérifiez le solde et les limites.",
+      "rate_limited": "L’API {provider} limite temporairement les demandes. Réessayez plus tard.",
+      "authentication": "{provider} a refusé la clé API. Vérifiez les réglages de l’assistant.",
+      "model_unavailable": "Le modèle API {provider} choisi n’est pas disponible pour cette clé.",
+      "timeout": "Le délai de l’API ou de Home Assistant est dépassé. Réessayez plus tard.",
+      "api_unavailable": "L’API {provider} est temporairement indisponible. Réessayez plus tard.",
+      "api_error": "Je n’ai pas pu obtenir de réponse de l’API ou de Home Assistant. Réessayez dans un instant.",
+      "action_uncertain": "Je n’ai pas pu confirmer l’action dans Home Assistant. Vérifiez l’état de l’appareil avant de répéter la commande."
+    },
+    "es": {
+      "insufficient_balance": "La cuenta API de {provider} no tiene crédito. Recárgala en el panel de facturación del proveedor.",
+      "spend_limit": "Se alcanzó el límite de gastos de la API de {provider}. Comprueba los límites de facturación.",
+      "billing_quota": "Se agotó el crédito o la cuota de facturación de la API de {provider}. Comprueba el saldo y los límites.",
+      "rate_limited": "La API de {provider} limita temporalmente las peticiones. Inténtalo más tarde.",
+      "authentication": "{provider} rechazó la clave API. Comprueba los ajustes del asistente.",
+      "model_unavailable": "El modelo API de {provider} elegido no está disponible para esta clave.",
+      "timeout": "Se agotó el tiempo de espera de la API o de Home Assistant. Inténtalo más tarde.",
+      "api_unavailable": "La API de {provider} no está disponible temporalmente. Inténtalo más tarde.",
+      "api_error": "No pude obtener respuesta de la API o de Home Assistant. Inténtalo dentro de un momento.",
+      "action_uncertain": "No pude confirmar la acción en Home Assistant. Comprueba el estado del dispositivo antes de repetir la orden."
+    },
+    "it": {
+      "insufficient_balance": "L’account API {provider} non ha credito. Ricaricalo nel pannello di fatturazione del fornitore.",
+      "spend_limit": "Il limite di spesa API {provider} è stato raggiunto. Controlla i limiti di fatturazione.",
+      "billing_quota": "Il credito o la quota di fatturazione API {provider} è esaurito. Controlla saldo e limiti.",
+      "rate_limited": "L’API {provider} limita temporaneamente le richieste. Riprova più tardi.",
+      "authentication": "{provider} ha rifiutato la chiave API. Controlla le impostazioni dell’assistente.",
+      "model_unavailable": "Il modello API {provider} scelto non è disponibile per questa chiave.",
+      "timeout": "Tempo di attesa esaurito per l’API o Home Assistant. Riprova più tardi.",
+      "api_unavailable": "L’API {provider} è temporaneamente indisponibile. Riprova più tardi.",
+      "api_error": "Non ho ricevuto risposta dall’API o da Home Assistant. Riprova tra poco.",
+      "action_uncertain": "Non ho potuto confermare l’azione in Home Assistant. Controlla lo stato del dispositivo prima di ripetere il comando."
+    },
+    "nl": {
+      "insufficient_balance": "Het {provider}-API-account heeft geen tegoed. Voeg tegoed toe in het facturatiepaneel van de aanbieder.",
+      "spend_limit": "De bestedingslimiet van de {provider}-API is bereikt. Controleer de facturatielimieten.",
+      "billing_quota": "Het tegoed of facturatiequotum van de {provider}-API is op. Controleer tegoed en limieten.",
+      "rate_limited": "De {provider}-API beperkt tijdelijk het aantal verzoeken. Probeer het later opnieuw.",
+      "authentication": "{provider} heeft de API-sleutel geweigerd. Controleer de assistentinstellingen.",
+      "model_unavailable": "Het gekozen {provider}-API-model is niet beschikbaar voor deze sleutel.",
+      "timeout": "De API of Home Assistant reageerde niet op tijd. Probeer het later opnieuw.",
+      "api_unavailable": "De {provider}-API is tijdelijk niet beschikbaar. Probeer het later opnieuw.",
+      "api_error": "Ik kon geen antwoord van de API of Home Assistant krijgen. Probeer het zo opnieuw.",
+      "action_uncertain": "Ik kon de Home Assistant-actie niet bevestigen. Controleer de apparaatstatus voordat je de opdracht herhaalt."
+    }
+  }
+}

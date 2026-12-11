@@ -16,7 +16,7 @@ def build_id(root):
   if path.exists():digest.update(name.encode());digest.update(path.read_bytes())
  files=[('voice_agent/'+path.name,path) for path in (Path(__file__).resolve().parent/'voice_agent').glob('AGENTS.*.md')]
  files.extend(('voice_agent/'+path.name,path) for path in (Path(__file__).resolve().parent/'voice_agent').glob('instructions.*.json'))
- for directory in ('assets/music_intents','assets/local_commands','assets/speech_compat','assets/ha_intents'):
+ for directory in ('assets/music_intents','assets/local_commands','assets/speech_compat','assets/ha_intents','assets/speech_messages'):
   files.extend((directory+'/'+path.name,path) for path in (Path(root)/directory).glob('*.json'))
  for name,path in sorted(files):digest.update(name.encode());digest.update(path.read_bytes())
  return digest.hexdigest()

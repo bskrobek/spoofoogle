@@ -1,0 +1,66 @@
+{
+  "sentences": {
+    "language": "fr",
+    "intents": {
+      "HassMediaSearchAndPlay": {
+        "data": [
+          {
+            "sentences": [
+              "joue {search_query} sur cette enceinte",
+              "joue {search_query} ici"
+            ],
+            "slots": {
+              "media_class": "artist"
+            }
+          }
+        ]
+      }
+    },
+    "lists": {
+      "search_query": {
+        "wildcard": true
+      }
+    }
+  },
+  "responses": {
+    "ambiguous": "J’ai trouvé plusieurs artistes portant ce nom. Précisez votre demande.",
+    "playing": "Je lance {artist}.",
+    "unconfirmed": "La demande de lecture a été envoyée, mais l’enceinte n’a pas confirmé la lecture.",
+    "dispatch_error": "Je ne peux pas confirmer le démarrage de la lecture. Vérifiez l’enceinte.",
+    "search_error": "Music Assistant n’a pas répondu à la recherche musicale.",
+    "stopped": "Lecture arrêtée.",
+    "paused": "Lecture en pause.",
+    "inactive": "La musique est déjà arrêtée.",
+    "control_unconfirmed": "La commande a été envoyée, mais l’enceinte n’a pas confirmé l’arrêt.",
+    "control_error": "Je ne peux pas confirmer l’arrêt. Vérifiez l’enceinte.",
+    "control_unavailable": "L’enceinte est indisponible dans Home Assistant.",
+    "control_missing": "Aucun lecteur multimédia Home Assistant n’est configuré pour cette enceinte."
+  },
+  "label": "Français",
+  "controls": {
+    "language": "fr",
+    "settings": {
+      "ignore_whitespace": true
+    },
+    "intents": {
+      "HassMediaStop": {
+        "data": [
+          {
+            "sentences": [
+              "arrête (la musique|la lecture)[ (sur cette enceinte|ici)]"
+            ]
+          }
+        ]
+      },
+      "HassMediaPause": {
+        "data": [
+          {
+            "sentences": [
+              "mets (la musique|la lecture) en pause[ (sur cette enceinte|ici)]"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

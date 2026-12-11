@@ -1,0 +1,66 @@
+{
+  "sentences": {
+    "language": "es",
+    "intents": {
+      "HassMediaSearchAndPlay": {
+        "data": [
+          {
+            "sentences": [
+              "reproduce {search_query} en este altavoz",
+              "reproduce {search_query} aquí"
+            ],
+            "slots": {
+              "media_class": "artist"
+            }
+          }
+        ]
+      }
+    },
+    "lists": {
+      "search_query": {
+        "wildcard": true
+      }
+    }
+  },
+  "responses": {
+    "ambiguous": "Encontré varios artistas con ese nombre. Especifica la petición.",
+    "playing": "Reproduciendo {artist}.",
+    "unconfirmed": "Envié la petición de reproducción, pero el altavoz aún no la ha confirmado.",
+    "dispatch_error": "No puedo confirmar que haya comenzado la reproducción. Comprueba el altavoz.",
+    "search_error": "Music Assistant no respondió a la búsqueda musical.",
+    "stopped": "Reproducción detenida.",
+    "paused": "Reproducción en pausa.",
+    "inactive": "La música ya está detenida.",
+    "control_unconfirmed": "Envié la orden, pero el altavoz no ha confirmado la detención.",
+    "control_error": "No puedo confirmar la detención. Comprueba el altavoz.",
+    "control_unavailable": "El altavoz no está disponible en Home Assistant.",
+    "control_missing": "Este altavoz no tiene un reproductor multimedia configurado en Home Assistant."
+  },
+  "label": "Español",
+  "controls": {
+    "language": "es",
+    "settings": {
+      "ignore_whitespace": true
+    },
+    "intents": {
+      "HassMediaStop": {
+        "data": [
+          {
+            "sentences": [
+              "(detén|para) (la música|la reproducción)[ (en este altavoz|aquí)]"
+            ]
+          }
+        ]
+      },
+      "HassMediaPause": {
+        "data": [
+          {
+            "sentences": [
+              "pausa (la música|la reproducción)[ (en este altavoz|aquí)]"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

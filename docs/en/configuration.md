@@ -49,7 +49,7 @@ Use **Refresh balance / limits** for the selected provider’s saved account. Re
 - **Codex CLI:** actual quota-window lengths and reset times, commonly five hours and a week. They are not labelled as a daily quota. When supported, account tokens show today and the last seven days in UTC. These totals include other sessions on the same account. Older CLIs may expose limits without token activity.
 - **OpenAI:** a billing-dashboard link. Organization Costs/Usage requires a separate admin key; Spoofoogle does not request or store that key for this feature.
 
-Activity and Diagnostics distinguish **No API credit**, **Spending limit**, **API credit / quota**, **Request limit**, rejected keys, unavailable models, timeouts and provider outages. Matching spoken messages use PL/EN. A known provider error affects the connection display and is invalidated on a key change or cleared after a successful voice API answer. A model-access check does not clear a credit error. Older activity without an error code remains a generic API error. If an HA action was already dispatched, unconfirmed execution takes priority: check the device before repeating. See [troubleshooting](troubleshooting.md#api-billing-and-request-limits).
+Activity and Diagnostics distinguish **No API credit**, **Spending limit**, **API credit / quota**, **Request limit**, rejected keys, unavailable models, timeouts and provider outages. Matching spoken messages use the seven supported response languages. A known provider error affects the connection display and is invalidated on a key change or cleared after a successful voice API answer. A model-access check does not clear a credit error. Older activity without an error code remains a generic API error. If an HA action was already dispatched, unconfirmed execution takes priority: check the device before repeating. See [troubleshooting](troubleshooting.md#api-billing-and-request-limits).
 
 ## Home Assistant
 
@@ -114,7 +114,7 @@ Defaults are Celsius, 24-hour time, neutral form and `server` timezone. `server`
 
 Codex CLI, OpenAI and DeepSeek receive the same preferences in their effective instructions. Changes apply on the next question; a persistent Codex session refreshes its instructions when needed. Model adherence is not a physical guarantee. Local HA temperature answers with explicit supported Celsius/Fahrenheit units are also formatted into the selected unit without changing sensor values. Ready-made HA clock/date wording is produced by HA and follows its configuration; the AI clock preference applies to AI answers.
 
-Factory system instructions have PL/EN variants selected by the **Piper response language**, not the dashboard locale or Whisper recognition language. Existing custom instruction text and household facts are preserved as written. Factory technical instructions no longer appear as editable household facts. Shared facts are stored separately from managed source on a standard installation, so editing them does not modify the packaged instruction file. The effective context preview shows the instructions actually supplied to the backend.
+Factory system instructions have PL/EN/DE/FR/ES/IT/NL variants selected by the **Piper response language**, not the dashboard locale or Whisper recognition language. Existing custom instruction text and household facts are preserved as written. Factory technical instructions no longer appear as editable household facts. Shared facts are stored separately from managed source on a standard installation, so editing them does not modify the packaged instruction file. The effective context preview shows the instructions actually supplied to the backend.
 
 The Context tab shows base assistant instructions immediately, locked by default with an explicit editing option. The separate optional household facts field supplements those instructions; an empty field does not mean an empty AI context. Preview text is never copied into saved household facts.
 
@@ -132,7 +132,7 @@ User overrides live in `agent_context.json → instruction_overrides`, under the
 
 ## HA context hints, temperature answers and model discovery
 
-The read-only HA context helper uses PL/EN vocabulary from `app/assets/ha_intents/`. It matches word boundaries and configured room aliases, ranks relevant rooms before the result limit and keeps other candidates. Identity context contains names/IDs/areas, not cached device states. Optional fresh light-state reads use only `ha_search`; recognized control commands and compound questions containing control verbs skip this optimization. Ordinary HA/MCP routing remains responsible for actions.
+The read-only HA context helper uses PL/EN/DE/FR/ES/IT/NL vocabulary from `app/assets/ha_intents/`. It matches word boundaries and configured room aliases, ranks relevant rooms before the result limit and keeps other candidates. Identity context contains names/IDs/areas, not cached device states. Optional fresh light-state reads use only `ha_search`; recognized control commands and compound questions containing control verbs skip this optimization. Ordinary HA/MCP routing remains responsible for actions.
 
 The optional exact-query temperature path still uses `local_temperature_queries.json` to identify a sensor. Its answer does not invent a room name. Response language follows Piper, units follow assistant preferences, and only explicit Celsius/Fahrenheit source values are converted. Missing sensor readings receive a localized unavailable message. Temperature phrases live in `ha_intents/temperature.json`.
 
@@ -152,3 +152,19 @@ Before saving shared speech or AI preferences, the backend validates the result 
 
 
 Once a settings transaction is durably marked complete, a failure to remove its journal only defers cleanup; it does not report the committed save as failed or restore older values.
+
+## Speech language coverage
+
+The dashboard remains PL/EN. Voice features have matching PL, EN, DE, FR, ES, IT and NL catalogs:
+
+| Feature | Language source |
+| --- | --- |
+| Local timer/sync/end-conversation commands, music recognition and retry hints | Saved Whisper recognition language; auto uses EN |
+| Base instructions, API policy, name/gender/units/time instructions | Assistant response language (Piper) |
+| Timer/sync/system/API-error replies, music replies and temperature unit labels | Assistant response language (Piper) |
+
+Music also supports an explicit recognition-language override. Household facts, custom instructions, command overrides, names, aliases and entity IDs are never automatically translated. Switching language selects the saved profile; it does not overwrite another language. Resetting instructions affects only that response language. Actual voice synthesis needs a downloaded matching Piper model. HA/MCP may return its own text; HA's native conversation support and exposed entities depend on that installation, not merely on a Spoofoogle translation file.
+
+Factory instructions live in `app/voice_agent/AGENTS.CODE.md` and `instructions.CODE.json`. API error texts and recognition retry vocabulary are in `app/assets/speech_messages/`. They belong to the managed source manifest and worker fingerprint. User edits remain in private configuration; the updater preserves them.
+
+Spoken system messages are in `app/assets/speech_messages/system.json`, with stable identifiers and PL/EN/DE/FR/ES/IT/NL translations. `speech_system_messages.py` only loads/validates the catalog, selects the response language and inserts bounded template arguments such as `count` and `owners`. Message content, punctuation and spaces are preserved. Caller code uses identifiers instead of Polish sentences. Missing language catalogs use EN; unknown message IDs fail rather than being spoken. This is managed source, not a replacement for the user's command or instruction settings.

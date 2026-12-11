@@ -1518,5 +1518,10 @@
   "Wspólne instrukcje i informacje dla wszystkich głośników. {2}": "Shared instructions and information for all speakers. {2}",
   "Język odpowiedzi:": "Response language:",
   "Informacje o domu uzupełniają instrukcje asystenta widoczne wyżej. To pole jest opcjonalne.": "Household information supplements the assistant instructions shown above. This field is optional.",
-  "Liczebnik wymaga słowa lub krótkiej frazy i liczby od 1 do 86400.": "A number word requires a word or short phrase and a number from 1 to 86400."
+  "Liczebnik wymaga słowa lub krótkiej frazy i liczby od 1 do 86400.": "A number word requires a word or short phrase and a number from 1 to 86400.",
+  "Język odpowiedzi asystenta": "Assistant response language",
+  "Określa język odpowiedzi AI i dobór bazowych instrukcji. Wybierz pasujący głos Pipera. Działa niezależnie od Whispera i języka panelu.": "Sets the AI response language and the selection of base instructions. Choose a matching Piper voice. Independent of Whisper and the dashboard language.",
+  "Instrukcje dobieramy według języka odpowiedzi asystenta, niezależnie od Whispera. Możesz zapisać własną wersję lub przywrócić fabryczną.": "Instructions are selected using the assistant response language, independently of Whisper. You can save your own version or restore the factory instructions.",
+  "Według języka rozpoznawania Whispera": "Follow Whisper recognition language",
+  "Język reguł określa rozpoznawane polecenia. Odpowiedzi używają języka odpowiedzi asystenta. Własne aliasy pozostają bez zmian.": "The rule language selects recognized commands. Replies use the assistant response language. Custom aliases are preserved."
 }

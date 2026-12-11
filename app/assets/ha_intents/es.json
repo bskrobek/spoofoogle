@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "language": "es",
+  "domains": {
+    "light": [
+      "luz",
+      "luces",
+      "lámpara",
+      "lámparas",
+      "iluminación"
+    ],
+    "climate": [
+      "termostato",
+      "calefacción",
+      "radiador"
+    ],
+    "cover": [
+      "persiana",
+      "persianas",
+      "cortina",
+      "cortinas"
+    ],
+    "media_player": [
+      "música",
+      "altavoz",
+      "altavoces",
+      "televisión",
+      "reproducción"
+    ],
+    "sensor": [
+      "temperatura",
+      "humedad",
+      "sensor"
+    ],
+    "switch": [
+      "enchufe",
+      "enchufes",
+      "interruptor"
+    ]
+  },
+  "read_prefixes": [
+    "qué",
+    "cuál",
+    "cuáles",
+    "está",
+    "están",
+    "comprueba",
+    "muestra",
+    "cuántas"
+  ],
+  "control_words": [
+    "enciende",
+    "apaga",
+    "ajusta",
+    "abre",
+    "cierra",
+    "inicia",
+    "detén",
+    "reproduce",
+    "elimina",
+    "cambia",
+    "bloquea",
+    "desbloquea",
+    "activa",
+    "desactiva"
+  ],
+  "politeness": []
+}

@@ -31,10 +31,10 @@ def selected_files(root):
             or len(parts)==3 and parts[:2]==('docs','assets') and path.name in DOC_IMAGES
             or len(parts)==3 and parts[:2]==('app','locales') and path.suffix=='.json'
             or len(parts)==3 and parts[:2]==('app','panel') and path.suffix in ('.js','.css','.html','.svg','.png','.ico')
-            or len(parts)==3 and parts[:2]==('app','voice_agent') and path.name in ('AGENTS.md','AGENTS.en.md','AGENTS.pl.md','instructions.pl.json','instructions.en.json')
+            or len(parts)==3 and parts[:2]==('app','voice_agent') and path.name in (('AGENTS.md',)+tuple(name for code in ('pl','en','de','fr','es','it','nl') for name in ('AGENTS.'+code+'.md','instructions.'+code+'.json')))
             or len(parts)==3 and parts[:2]==('app','public_tls') and path.suffix in ('.pem','.crt','.md')
             or len(parts)==3 and parts[:2]==('app','assets') and path.name in ASSETS
-            or len(parts)==4 and parts[:2]==('app','assets') and parts[2] in ('music_intents','local_commands','speech_compat','ha_intents') and path.suffix=='.json'
+            or len(parts)==4 and parts[:2]==('app','assets') and parts[2] in ('music_intents','local_commands','speech_compat','ha_intents','speech_messages') and path.suffix=='.json'
             or len(parts)==2 and parts[0]=='.github' and path.name=='FUNDING.yml'
             or len(parts)==3 and parts[:2]==('.github','workflows') and path.suffix=='.yml')
         if not allowed or not path.is_file():continue

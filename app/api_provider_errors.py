@@ -1,5 +1,7 @@
 """Provider errors reduced to safe categories; no raw messages or credentials retained."""
-import hashlib,json,logging,time
+import hashlib,json,logging,time,string
+from functools import lru_cache
+from pathlib import Path
 
 BALANCE={'credit_balance_exhausted','insufficient_balance'}
 SPEND={'billing_hard_limit_reached','organization_spend_limit_exceeded','project_spend_limit_exceeded','api_key_spend_limit_exceeded'}
@@ -33,20 +35,22 @@ def classify(error,provider='openai'):
  else:code='api_error'
  return {'error_code':code,**({'http_status':status} if status else {}),**({'provider_error_code':raw} if raw else {})}
 
-MESSAGES={
- 'insufficient_balance':('Brak środków na koncie {provider} API. Doładuj konto w panelu dostawcy.','The {provider} API account has no available credit. Add credit in the provider billing dashboard.'),
- 'spend_limit':('Osiągnięto limit wydatków {provider} API. Sprawdź limity rozliczeń.','The {provider} API spending limit has been reached. Check the billing limits.'),
- 'billing_quota':('Brak środków lub wyczerpany limit rozliczeń {provider} API. Sprawdź saldo i limity.','The {provider} API credit or billing quota is exhausted. Check credit and billing limits.'),
- 'rate_limited':('{provider} API chwilowo ogranicza liczbę zapytań. Spróbuj ponownie później.','{provider} API is temporarily limiting requests. Please try again later.'),
- 'authentication':('Klucz {provider} API został odrzucony. Sprawdź ustawienia asystenta.','{provider} rejected the API key. Check the assistant settings.'),
- 'model_unavailable':('Wybrany model {provider} API nie jest dostępny dla tego klucza.','The selected {provider} API model is unavailable for this key.'),
- 'timeout':('Przekroczono czas oczekiwania na API lub Home Assistant. Spróbuj ponownie później.','The API or Home Assistant timed out. Please try again later.'),
- 'api_unavailable':('{provider} API jest chwilowo niedostępne. Spróbuj ponownie później.','{provider} API is temporarily unavailable. Please try again later.'),
- 'api_error':('Nie udało mi się uzyskać odpowiedzi z API lub Home Assistanta. Spróbuj ponownie za chwilę.','I could not get a response from the API or Home Assistant. Please try again shortly.')}
+@lru_cache(maxsize=1)
+def message_catalog():
+ value=json.loads((Path(__file__).parent/'assets/speech_messages/api_errors.json').read_text(encoding='utf-8-sig'))
+ if value.get('schema')!=1 or not isinstance(value.get('languages'),dict) or 'en' not in value['languages']:raise ValueError('Invalid API message catalog')
+ for messages in value['languages'].values():
+  if not isinstance(messages,dict) or set(messages)!=CODES|{'action_uncertain'}:raise ValueError('Incomplete API message catalog')
+  for text in messages.values():
+   if not isinstance(text,str) or not text.strip() or len(text)>500:raise ValueError('Invalid API message')
+   if any(field is not None and (field!='provider' or spec or conversion) for _,field,spec,conversion in string.Formatter().parse(text)):raise ValueError('Invalid API message placeholder')
+ return value['languages']
 
 def message(error,provider='openai',language='pl',action_started=False):
- if action_started:return 'Nie udało mi się potwierdzić wykonania polecenia w Home Assistant. Sprawdź stan urządzenia przed ponowieniem.' if language=='pl' else 'I could not confirm the Home Assistant action. Check the device state before trying again.'
- return MESSAGES[classify(error,provider)['error_code']][0 if language=='pl' else 1].format(provider='DeepSeek' if provider=='deepseek' else 'OpenAI')
+ values=message_catalog();code=language.lower().replace('_','-').split('-')[0] if isinstance(language,str) else 'en'
+ messages=values.get(code,values['en']);key='action_uncertain' if action_started else classify(error,provider)['error_code']
+ return messages[key].format(provider='DeepSeek' if provider=='deepseek' else 'OpenAI')
+
 
 def _identity(root,provider):
  from ai_backend_settings import credentials
