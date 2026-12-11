@@ -6,7 +6,7 @@ The wizard opens after the first dashboard sign-in and resumes the saved step un
 
 Pair each Google Home Mini (Gen1) or Nest Mini (Gen2) in the **Google Home app**, connect it to Wi-Fi and check that its controls work. The phone, speaker and Spoofoogle host must be able to communicate on the LAN. Allow the speaker Internet access during Google Home pairing.
 
-If Spoofoogle is already handling speakers, use **Pause speaker handling for Google Home setup**. Wait until the wizard confirms that interception has stopped before pairing or resetting a speaker. This pauses handling on this server; check other running installations separately. The wizard cannot change router rules. Continuing past this step releases the pause and may resume previously configured speakers.
+If Spoofoogle is already handling speakers, use **Pause all speakers**. Wait until the wizard confirms that interception has stopped before pairing or resetting a speaker. This pauses handling on this server; check other running installations separately. The wizard cannot change router rules. After clicking, the panel shows stopping progress and then confirms that handling is paused. Continuing unlocks preparation but leaves speakers off. Start each speaker separately with “Prepare speaker” in the Speaker tests step.
 
 ## 2. Connect AI
 
@@ -31,12 +31,14 @@ Prepare one selected speaker at a time:
 1. Click **Prepare speaker**. TLS files are checked/prepared automatically. The one-time download permission is checked by default; you may uncheck it. Missing device data still requires this download.
 2. If the wizard offers **Start download and restart device**, click it **before** unplugging the speaker. Wait for the instruction that the capture window is open.
 3. Unplug the indicated speaker for **10 seconds**, then reconnect it. The download window lasts **up to 5 minutes** and closes earlier when the required data is saved.
-4. Say **“Hey Google”** and ask a short question while the countdown is still running. **Gen1 troubleshooting:** if the panel still reports no OAuth request, try opening this exact speaker in the Google Home app and changing its volume, then ask again before the window closes. This helped trigger OAuth in an observed Gen1 setup; it is not a mandatory step for every device or a guarantee for every firmware. The request retrieves device bootstrap/OAuth data; TLS certificates are prepared separately.
+4. Say **“Hey Google”** and ask a short question while the countdown is still running. This step retrieves the device’s own bootstrap/OAuth configuration; TLS certificates are prepared separately.
 5. Follow the current instruction. When a response has been sent, choose **I heard a response without an error** only if it was actually audible and correct. Otherwise choose the negative result and investigate before continuing.
 
 The card shows one setup status and the current instruction. Expand **Details and diagnostics** for TLS, this device’s own bootstrap/OAuth files, public configuration and transport issues. A running process, completed file generation or HTTP 200 alone does not confirm audible speech.
 
-If the OAuth window closes without a request, repeat preparation for this speaker, start its download window, then restart and ask a question; if Gen1 still sends no OAuth request, try the optional Google Home volume tip above. Speaking after the countdown has ended does not reopen capture. A power restart is sufficient for this step; a factory reset is not required.
+If the OAuth window closes without a request, repeat preparation for this speaker, start its download window, then restart and ask a question. Speaking after the countdown has ended does not reopen capture. A power restart is sufficient for this step; a factory reset is not required.
+
+Rechecking an active speaker keeps its worker running and requires a new response; earlier confirmation cannot pass a new check. If a speaker does not reconnect after handling was stopped, the panel shows guidance for “Something went wrong” and a countdown. Power-cycle it while the check is active. The hint allows up to 3 minutes to reconnect, with a 5-minute cap for the entire voice test. Missing S3 connections, missing audio and missing submitted responses have separate errors; they do not automatically require another OAuth download.
 
 ## 6. Finish or configure later
 
@@ -51,7 +53,9 @@ Finish becomes available after every selected speaker passes a confirmed voice t
 | Network, local HA preference and transcript storage/retention | **Settings** |
 | Transport failures and detailed events | **Diagnostics** |
 
-These views and the wizard write the same configuration. Stop the speaker before changing its HA mode or HA room assignment. Local label changes do not replace device identifiers.
+These views and the wizard write the same configuration. Stop the speaker before changing its HA mode or using the manual device room editor; the direct HA selector and local-room mappings manage their own stop/resume. Local label changes do not replace device identifiers.
+
+When HA rooms are available, choose a room directly for each speaker; no separate local copy or mapping step is needed. Saving also updates the assignment in HA and verifies readback before reporting completion. **Local rooms and HA mapping** starts collapsed. It stays open without HA, when the HA room list is empty or unavailable, and when a selected speaker still uses an unmapped local room. Adding HA does not automatically change existing assignments.
 
 ## Connect Home Assistant
 

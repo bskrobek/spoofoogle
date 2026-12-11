@@ -1,6 +1,6 @@
 """Bounded owner-requested OAuth bootstrap for one managed speaker.
 
-Only the existing fixed clients3 OAuth endpoint can be contacted by the helper.
+Only the fixed clients3 OAuth and device baseconfig endpoints are reachable.
 The speaker's WAN block remains enabled. No request values or token is printed.
 """
 import argparse,json,os,secrets,signal,time
@@ -34,7 +34,7 @@ def prepare_directory(root,key,profile):
 
 class ManagedCapture(Capture):
     def __init__(self,root_app,key,profile,directory,pid,seconds):
-        super().__init__(directory,pid,pid,oauth_only=True)
+        super().__init__(directory,pid,pid,oauth_only=True,allow_baseconfig=True,save_baseconfig=True)
         self.root_app=root_app;self.key=key;self.profile=profile
         self.oauth_deadline=time.monotonic()+seconds
     def remaining(self):

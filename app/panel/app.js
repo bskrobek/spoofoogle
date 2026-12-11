@@ -84,17 +84,25 @@ function speakerStatusTag(d){return tag(d.status_label,d.status_severity||(d.sta
 function mcpConnectionNotice(){return uiH`<div class="info-banner" role="alert"><div><strong>Home Assistant nie jest połączony</strong><p>Logowanie do ChatGPT nie konfiguruje połączenia z Home Assistant.</p><p>HA jest opcjonalny: bez niego działają rozmowy i natywne timery. Do sterowania domem i pokoi podaj adres MCP w zakładce AI.</p><a href="#ai" data-mcp-open>Skonfiguruj połączenie z HA ↗</a></div></div>`;}
 const setupStandaloneChoices=new Map();
 
+function setupStandaloneDefault(device){
+ const explicit=setupStandaloneChoices.get(device.speaker_id);if(explicit!==undefined)return explicit;
+ if(page==='setup'&&state.onboarding?.ha_choice==='skip')return true;
+ const local=(state.local_rooms?.rooms||[]).find(room=>room.id===state.local_rooms?.assignments?.[device.discovery_id]);
+ const hasHaRoom=!!(device.ha_room||device.ha_area_id||local?.ha_area_id);
+ const missingRooms=areaState!==null&&!areasLoading&&(!Array.isArray(areaState.areas)||areaState.areas.length===0);
+ return device.standalone===true||device.setup?.mcp_configured===false||(!hasHaRoom&&(!!local||missingRooms));
+}
 function speakerSetupCard(d){
- const setup=d.setup||{},req=setup.requirements||{},busy=!!setup.busy,standalone=setupStandaloneChoices.get(d.speaker_id)??(page==='setup'?state.onboarding?.ha_choice==='skip':d.standalone===true||setup.mcp_configured===false),disabled=setupActionBusy?'disabled':'',startDisabled=setupActionBusy||setup.blocked_identity===true||(setup.mcp_configured===false&&!standalone)||['testing','starting','stopping','queued','restarting'].includes(d.status)?'disabled':'';
+ const setup=d.setup||{},req=setup.requirements||{},busy=!!setup.busy,standalone=setupStandaloneDefault(d),disabled=setupActionBusy?'disabled':'',startDisabled=setupActionBusy||setup.blocked_identity===true||(setup.mcp_configured===false&&!standalone)||['testing','starting','stopping','queued','restarting'].includes(d.status)?'disabled':'';
  if(d.driver==='primary')return window.SpoofoogleI18n.htmlString('<p class="muted">Przygotowanie wymaga wspólnego menedżera urządzeń.</p>');
  const allowed=setupGoogleChoices.get(d.speaker_id)??true,phase=setup.phase||'needs_preparation',needsDownload=!req.private_config||!req.public_config,tlsReady=req.tls??state.installation_setup?.tls?.ready??false;
- const failed=phase==='error',ready=phase==='ready',labels={scanning:uiT('Wykrywanie głośnika'),awaiting_restart:uiT('Potrzebne pobranie konfiguracji'),capturing:uiT('Zrestartuj głośnik'),awaiting_voice:uiT('Zadaj pytanie'),awaiting_confirmation:uiT('Potwierdź odpowiedź')};
+ const failed=phase==='error',ready=phase==='ready',labels={scanning:uiT('Wykrywanie głośnika'),awaiting_restart:uiT('Potrzebne pobranie konfiguracji'),capturing:uiT('Zrestartuj głośnik'),awaiting_voice:uiT('Zadaj pytanie'),awaiting_reconnect:uiT('Przywróć połączenie głosowe'),awaiting_confirmation:uiT('Potwierdź odpowiedź')};
  const statusLabel=failed?uiT('Przygotowanie nieudane'):ready?uiT('Test zakończony'):labels[phase]||(busy?uiT('Przygotowanie w toku'):uiT('Gotowy do przygotowania'));
  const message=setup.message||uiT('Kreator przygotuje konfigurację tego urządzenia.');
  return uiH`<section class="speaker-setup setup-card-clean" aria-label="Przygotowanie ${esc(d.name)}">
  <div class="setup-status-line" role="status">${tag(statusLabel,failed?'red':ready?'green':'neutral')}</div>
  <p class="setup-guidance" data-setup-instruction>${esc(uiT(message))}</p>
- ${phase==='capturing'?uiH`<p class="setup-countdown">${uiT('Pozostało:')} <strong>${esc(setup.remaining_seconds??300)} s</strong></p>`:''}
+ ${['capturing','awaiting_voice','awaiting_reconnect'].includes(phase)?uiH`<p class="setup-countdown">${uiT('Pozostało:')} <strong>${esc(setup.remaining_seconds??300)} s</strong></p>`:''}
  ${!busy&&!setup.actions?.bootstrap&&!setup.actions?.confirm?uiH`<div class="setup-options"><label class="setup-permission"><input type="checkbox" data-setup-standalone="${esc(d.speaker_id)}" ${standalone?'checked':''} ${d.status==='active'?'disabled':''}> Na razie bez Home Assistant — rozmowy i natywne timery</label>${needsDownload?uiH`<label class="setup-permission"><input type="checkbox" data-setup-google="${esc(d.speaker_id)}" ${allowed?'checked':''}> Pozwól jednorazowo pobrać brakującą konfigurację tego urządzenia z Google</label>`:''}</div><button class="button primary" data-setup-action="start" data-setup-speaker="${esc(d.speaker_id)}" ${startDisabled}>${setup.configuration_ready?uiT('Sprawdź przygotowanie głośnika'):uiT('Przygotuj głośnik')}</button>`:''}
  ${setup.actions?.bootstrap?uiH`<button class="button primary" data-setup-action="bootstrap" data-setup-speaker="${esc(d.speaker_id)}" ${disabled}>Rozpocznij pobranie i restart urządzenia</button>`:''}
  ${setup.actions?.confirm?uiH`<div class="save-row"><button class="button primary" data-setup-action="confirm" data-setup-speaker="${esc(d.speaker_id)}" ${disabled}>Słyszałem odpowiedź bez błędu</button><button class="button secondary" data-setup-action="reject" data-setup-speaker="${esc(d.speaker_id)}" ${disabled}>Nie działało poprawnie</button></div>`:''}
@@ -134,7 +142,7 @@ async function setupSpeakerAction(action,id){
  const device=state.speakers.find(d=>d.speaker_id===id);if(!device)return;
  setupActionBusy=true;render();
  try{
-  const payload=action==='start'?{action,speaker_id:id,allow_google:setupGoogleChoices.get(id)??true,standalone:setupStandaloneChoices.get(id)??(page==='setup'?state.onboarding?.ha_choice==='skip':device.standalone===true||device.setup?.mcp_configured===false)}:{action,speaker_id:id,job_id:device.setup?.id};
+  const payload=action==='start'?{action,speaker_id:id,allow_google:setupGoogleChoices.get(id)??true,standalone:setupStandaloneDefault(device)}:{action,speaker_id:id,job_id:device.setup?.id};
   await api('/api/speakers/setup',payload);await refresh();toast(action==='cancel'?uiT('Anulowanie zostało zlecone.'):uiT('Stan przygotowania został zapisany.'));
  }catch(error){toast(error.message);}finally{setupActionBusy=false;render();}
 }
@@ -343,7 +351,7 @@ function speechPage(){if(!state.settings.speech||!state.voice_catalog)return tit
 
 function areaForms(){if(state?.ai_backend?.mcp_configured===false)return mcpConnectionNotice();if(areasLoading)return window.SpoofoogleI18n.htmlString('<div class="empty">Odczytuję aliasy pomieszczeń z HA…</div>');if(!areaState)return window.SpoofoogleI18n.htmlString('<div class="empty">Kliknij „Odśwież”, aby pobrać aliasy z Home Assistant.</div>');if(areaState.error)return uiH`<div class="empty">${esc(uiT(areaState.error))}</div>`;return uiH`<form id="ha-area-create" data-area-create class="area-form"><label for="new-area-name">Nowe pomieszczenie w HA</label><div class="area-input"><input id="new-area-name" name="name" maxlength="80" required placeholder="np. Pokój gościnny"><button class="button secondary">Dodaj pokój</button></div></form><div class="area-grid">${areaState.areas.map((a,i)=>uiH`<form id="ha-area-${i}" class="area-form" data-area="${esc(a.id)}"><label for="ha-area-aliases-${i}">${esc(a.name)} <span class="subtle-label">${esc(a.id)}</span></label><button type="button" class="button secondary" data-rename-area="${esc(a.id)}">Zmień nazwę pokoju</button><div class="area-input"><input id="ha-area-aliases-${i}" name="aliases" value="${esc(a.aliases.join(', '))}" maxlength="2000" placeholder="np. gabinet, gabinecie, biuro, biurze"><button class="button secondary">Zapisz w HA</button></div></form>`).join('')}</div>`;}
 
-async function loadAreas(){if(areasLoading)return;areasLoading=true;const container=$('#ha-areas');if(container)container.innerHTML=areaForms();try{areaState=await api('/api/areas');}catch(error){areaState={error:error.message};}finally{areasLoading=false;if($('#ha-areas'))$('#ha-areas').innerHTML=areaForms();}}
+async function loadAreas(){if(areasLoading)return;areasLoading=true;const container=$('#ha-areas');if(container)container.innerHTML=areaForms();try{areaState=await api('/api/areas');}catch(error){areaState={error:error.message};}finally{areasLoading=false;if($('#ha-areas'))$('#ha-areas').innerHTML=areaForms();if(page==='speech'||page==='setup')render({background:true});}}
 
 async function saveArea(form,values){const current=areaState?.areas?.find(a=>a.id===form.dataset.area);if(!current)return;const aliases=values.get('aliases').split(',').map(x=>x.trim()).filter(Boolean),button=form.querySelector('button');button.disabled=true;try{const result=await api('/api/areas',{id:current.id,aliases,expected_aliases:current.aliases});Object.assign(current,result.area);dirtyForms.delete(form.id);dirty=dirtyForms.size>0;toast(result.changed?uiT('Aliasy zapisane i odczytane ponownie z HA.'):uiT('Aliasy są już takie same w HA.'));}catch(error){toast(error.message);}finally{if(button.isConnected)button.disabled=false;}}
 

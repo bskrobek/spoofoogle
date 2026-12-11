@@ -40,10 +40,10 @@ jobs:
           node-version: '22'
           cache: npm
       - if: matrix.python == '3.12'
-        run: npm ci && npm run check:i18n && .venv/bin/python tools/check_backend_i18n.py
+        run: npm ci && npm run check:i18n && npm run test:ui:unit && .venv/bin/python tools/check_backend_i18n.py
       - if: matrix.python == '3.12'
         run: node node_modules/playwright-core/cli.js install --with-deps chromium
       - if: matrix.python == '3.12'
         run: .venv/bin/python tools/make_ui_fixture.py --output runtime/ui-test-fixtures.json
       - if: matrix.python == '3.12'
-        run: npm run test:ui && node tools/ui_onboarding_smoke.cjs runtime/ui-test-fixtures.json && node tools/ui_commands_smoke.cjs runtime/ui-test-fixtures.json && node tools/ui_deepseek_smoke.cjs runtime/ui-test-fixtures.json && node tools/ui_instructions_smoke.cjs runtime/ui-test-fixtures.json && node tools/ui_updates_smoke.cjs runtime/ui-test-fixtures.json && node tools/ui_room_ha_smoke.cjs runtime/ui-test-fixtures.json && node tools/ui_i18n_audit.cjs runtime/ui-test-fixtures.json
+        run: npm run test:ui && node tools/ui_onboarding_smoke.cjs runtime/ui-test-fixtures.json && node tools/ui_commands_smoke.cjs runtime/ui-test-fixtures.json && node tools/ui_deepseek_smoke.cjs runtime/ui-test-fixtures.json && node tools/ui_instructions_smoke.cjs runtime/ui-test-fixtures.json && node tools/ui_updates_smoke.cjs runtime/ui-test-fixtures.json && node tools/ui_room_ha_smoke.cjs runtime/ui-test-fixtures.json && node tools/ui_room_selection_smoke.cjs runtime/ui-test-fixtures.json && node tools/ui_setup_recovery_smoke.cjs runtime/ui-test-fixtures.json && node tools/ui_i18n_audit.cjs runtime/ui-test-fixtures.json

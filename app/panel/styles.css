@@ -206,7 +206,7 @@ textarea{width:100%;border:1px solid #dfe6dc;border-radius:9px;padding:12px;back
 #local-room-panel .local-speaker-identity h3{margin:0 0 8px}#local-room-panel .local-speaker-identity>p{margin:0 0 20px;color:var(--muted);font-size:12px}
 #local-room-panel form{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin:0}#local-room-panel .field{margin:0}
 #local-room-panel input,#local-room-panel select{width:100%;min-width:0}#local-room-panel form>.button,#local-room-panel form>.text-button{align-self:flex-start;margin:0}
-#local-room-panel form+form{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
+#local-room-panel .local-speaker-identity>form+form,#local-room-panel .local-room-item>form+form{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
 #local-room-panel .local-room-item>p{font-size:12px;line-height:1.6;margin:18px 0;color:var(--muted)}
 @media(max-width:850px){#local-room-panel .local-room-grid,#local-room-panel .local-speaker-grid{grid-template-columns:1fr}.initial-setup-link{padding:8px}.initial-setup-link>span:last-child{display:none}}
 #local-room-create{max-width:560px}#local-room-panel form>label{display:block;font-size:12px;font-weight:600;line-height:1.5}
@@ -240,3 +240,7 @@ textarea{width:100%;border:1px solid #dfe6dc;border-radius:9px;padding:12px;back
 .local-room-fields{border:0;padding:0;margin:0;min-width:0}.room-ha-sync{margin:16px 0}.room-ha-sync p{margin:6px 0}
 
 .voice-commands-form .command-source{display:block;margin:4px 0 8px;line-height:1.5}.command-source .text-button{font-size:inherit;padding:0}
+
+#local-rooms-options>.local-room-grid,#local-rooms-options>.local-speaker-grid{margin-top:20px}#local-rooms-options>p{margin:14px 0 18px}
+
+#local-room-panel .local-room-assignment{min-width:0;padding:18px;border:1px solid var(--line);border-radius:12px;margin:0}#local-room-panel .local-speaker-grid{align-items:start}

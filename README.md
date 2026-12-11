@@ -36,7 +36,7 @@ The dashed boundary contains your Linux host and local network; cloud AI is outs
 - After Google Home setup and successful Spoofoogle preparation and voice testing, you can block the **speaker's Internet access** on your router. Keep local communication with the Spoofoogle server and Home Assistant, including discovery, allowed. The Linux server still needs Internet access for cloud AI and downloads. If preparation needs to be repeated, router rules must allow its guided, temporary configuration download.
 - A dedicated or always-on Linux host: Ubuntu 24.04+ or Debian 13, Python 3.12+, systemd, and a private IPv4 LAN.
 - The host and speakers on the same local network, with mDNS and direct communication allowed. Guest/client isolation and routed VLANs require separate network work.
-- Optional, for HA home control and HA room binding: Home Assistant with the speakers discovered by Google Cast and assigned to rooms, plus a compatible HA MCP server exposing `ha_search`, `ha_get_state`, `ha_call_service`, `ha_get_device`, `ha_list_floors_areas`, `ha_set_device`, `ha_set_area_or_floor` and `ha_get_skill_guide`. The built-in HA MCP integration alone is not equivalent to this tool interface.
+- Optional, for HA home control and HA room binding: Home Assistant with the speakers discovered by Google Cast, plus a compatible HA MCP server exposing `ha_search`, `ha_get_state`, `ha_call_service`, `ha_get_device`, `ha_list_floors_areas`, `ha_set_device`, `ha_set_area_or_floor` and `ha_get_skill_guide`. The built-in HA MCP integration alone is not equivalent to this tool interface.
 - Codex CLI with your own supported ChatGPT sign-in (the default backend; installed automatically when missing). OpenAI API and DeepSeek API are optional backends with separate billing.
 - Internet access for dependencies, model downloads, AI and the explicitly requested one-time device configuration download. Speech recognition and synthesis run locally. This is not a fully offline assistant.
 
@@ -58,12 +58,11 @@ Choose a response language and Whisper model, set a dashboard password, then ope
 
 1. Confirm Google Home pairing, with local interception paused when needed.
 2. Connect AI, then scan and select speakers.
-3. Connect HA or skip it; local room names work without HA.
+3. Connect HA and select rooms directly, or skip it and use optional local rooms.
 4. Prepare each speaker, follow the restart/download steps, then confirm an audible response.
 
 The device download window lasts **up to 5 minutes**. After restart, say “Hey Google” and ask a question during the countdown. One-time download permission is checked by default and can be unchecked; shared TLS preparation is automatic.
 
-> **Gen1 tip — no OAuth request after restart?** Try opening that speaker in the Google Home app and changing its volume while the download window is still open, then ask again. This helped trigger the request in an observed Gen1 setup. It is an optional troubleshooting step for missing device bootstrap/OAuth data, not a TLS certificate step or a requirement for every speaker.
 
 You can run the wizard again or edit the same settings in the normal dashboard tabs. No personal configuration, credentials or model weights are included.
 
@@ -74,6 +73,8 @@ bash install.sh --speech-language de --whisper-model base
 ```
 
 [Detailed installation, unattended options and removal](docs/en/installation.md).
+
+With HA rooms available, choose one directly for each speaker; local rooms stay in an optional expandable section. Without HA, with an empty/unavailable HA list, or with an unmapped local assignment, local rooms remain available. Saving an HA room also updates the device assignment in HA after verified readback. Rechecking an active speaker keeps its voice worker running; after a pause, missing voice connections receive specific recovery guidance and a bounded countdown.
 
 ## AI backends and account status
 
@@ -147,6 +148,7 @@ python3.12 -m venv .venv
 .venv/bin/python tools/run_tests.py
 npm ci
 npm run check:i18n
+npm run test:ui:unit
 .venv/bin/python tools/check_backend_i18n.py
 .venv/bin/python tools/check_docs.py
 # Generate synthetic fixtures, then run browser checks:
@@ -158,6 +160,8 @@ node tools/ui_deepseek_smoke.cjs runtime/ui-test-fixtures.json
 node tools/ui_instructions_smoke.cjs runtime/ui-test-fixtures.json
 node tools/ui_updates_smoke.cjs runtime/ui-test-fixtures.json
 node tools/ui_room_ha_smoke.cjs runtime/ui-test-fixtures.json
+node tools/ui_room_selection_smoke.cjs runtime/ui-test-fixtures.json
+node tools/ui_setup_recovery_smoke.cjs runtime/ui-test-fixtures.json
 node tools/ui_i18n_audit.cjs runtime/ui-test-fixtures.json
 ```
 

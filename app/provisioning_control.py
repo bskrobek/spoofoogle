@@ -55,12 +55,13 @@ def pause(root):
    control('primary','disconnect',root)
  return status(root)
 
-def resume(root):
+def resume(root,restore=True):
  with _LOCK:
   saved=read_json(path(root),{})
   if not saved.get('enabled'):return status(root)
   if not status(root)['safe_for_google_home']:raise ValueError('Trwa zatrzymywanie obsługi. Poczekaj na potwierdzenie zakończenia przechwytywania.')
   saved.update(enabled=False,resumed=time.time());atomic_json(path(root),saved)
+  if not restore:return status(root)
   from device_onboarding import transport_verified
   for previous in saved.get('previous',[]):
    if previous.get('desired_mode')!='agent':continue

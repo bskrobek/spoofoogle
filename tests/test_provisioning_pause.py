@@ -40,3 +40,16 @@ class ProvisioningPauseTests(unittest.TestCase):
   profile.update(mac='02:00:00:00:00:20',desired_mode=None);atomic_json(profile_path(self.root,key),profile)
   with patch('device_onboarding.transport_verified',return_value=True):control.resume(self.root)
   self.assertIsNone(read_json(profile_path(self.root,key),{})['desired_mode'])
+
+ def test_leaving_pairing_can_unlock_setup_without_restarting_previous_speakers(self):
+  key,_=self.seed();control.pause(self.root)
+  with patch('device_onboarding.transport_verified') as verified,patch('speaker_registry.control') as legacy:
+   control.resume(self.root,restore=False)
+  self.assertFalse(control.paused(self.root))
+  self.assertIsNone(read_json(profile_path(self.root,key),{})['desired_mode'])
+  verified.assert_not_called();legacy.assert_not_called()
+ def test_unlocking_setup_still_waits_for_network_cleanup(self):
+  self.seed();control.pause(self.root)
+  with patch('provisioning_control.status',return_value={'safe_for_google_home':False}):
+   with self.assertRaises(ValueError):control.resume(self.root,restore=False)
+  self.assertTrue(control.paused(self.root))
