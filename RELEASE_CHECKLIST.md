@@ -41,3 +41,6 @@
 - Keep assets private in a draft until uploaded bytes are verified. Retry drafts only; never overwrite a public release or reuse its tag. Use prerelease suffixes for test versions.
 - Exercise a real update on a separate Ubuntu/Debian installation: preserve OAuth, speaker identities, HA mapping, AI credentials, transcript settings and models; confirm startup and a spoken response. Test startup failure/rollback and interrupted recovery in isolation.
 - Schema/protocol/service changes need a separately tested migration or administrator upgrade; do not offer unsupported releases as automatic updates.
+
+- Test draft publication with a tag endpoint returning 404: use release IDs for metadata/final publication and asset IDs for binary downloads. Retry partial drafts, reject public releases/unexpected assets, and recheck tag/asset identity after download.
+- To repair a publication tool, run a new dispatch from reviewed `main`: test and use the publisher from that dispatch commit while keeping application tests and the release payload on the original tag. Never move a tag or rerun an old workflow expecting it to load the fix.

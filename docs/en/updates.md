@@ -58,7 +58,7 @@ For maintainers, follow the [branch flow](development.md#branch-and-release-flow
 2. Review the diff, tests and privacy audit, commit the reviewed source and merge its release PR into `main`. Create and push a matching tag on that approved `main` commit (for example `v0.8.1`). These are maintainer actions, not updater actions.
 3. In GitHub **Actions → Publish tested release → Run workflow**, select `main` and enter that existing tag. Runs from another branch or tags outside `origin/main` history are rejected. The workflow must already be present on the default branch. Do not publish a release manually first.
 4. The workflow resolves the tag to a commit and runs the full Python 3.12/3.13 and browser suite against that exact commit. It then builds and audits the allowlisted export. Tag/version mismatches stop the build.
-5. The publish job creates a draft, uploads `spoofoogle-VERSION.tar.gz`, `release.json` and `SHA256SUMS`, downloads the uploaded files and compares their hashes. Only then does it publish. A failed upload/check leaves a draft; rerun the workflow after resolving the error. An already public release is never overwritten.
+5. The publish job creates or resumes a draft by its numeric release ID, uploads `spoofoogle-VERSION.tar.gz`, `release.json` and `SHA256SUMS`, downloads each uploaded file through its asset ID and compares all three files byte-for-byte by SHA-256. It checks the draft assets and tag commit again before publishing the release by ID. A failed upload/check leaves a draft; an already public release is never overwritten.
 6. A version containing a prerelease suffix, such as `0.8.1-beta.1`, is marked as a prerelease and requires that option in the updater. Stable releases are offered on the stable channel.
 7. Test the first release on a separate Ubuntu/Debian installation, including configuration preservation, startup and a real voice response, before recommending it to existing users. Automated tests use synthetic data and mocked service control; they do not prove a real published update has completed.
 
@@ -81,3 +81,10 @@ The manager installer recognizes its own updater/recovery units as well as appli
 
 
 Recovery restores the exact original symlink target even if the failed version replaced a link with a regular file or directory. Replaced entries are retained too. Retained objects use separate private subdirectories so a retained symlink cannot redirect a later rollback write; use quarantine.json to locate their original paths.
+
+
+### Retrying a failed draft publication
+
+Drafts must be addressed through release/asset IDs, not the published-release-by-tag endpoint. After a publication-tool fix, merge its reviewed PR into `main` and start a **new Run workflow** from `main` with the same existing tag. Do not use **Re-run failed jobs** on the old run: it uses the old workflow commit. The publisher and its focused tests are pinned to the new dispatch commit (`github.sha`); the application tests, build and uploaded source remain pinned to the existing tag commit. This allows repairing publication without moving a tag, changing an approved payload or replacing a public release. The workflow token remains limited to the publish job for writes.
+
+If the draft was published manually while a job was running, the next attempt stops rather than overwriting it. Changed asset IDs/metadata or a moved tag also stop publication. CLI failures report the operation and HTTP status when available without printing raw credential-bearing error output.

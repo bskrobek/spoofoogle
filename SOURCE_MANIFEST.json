@@ -11,8 +11,8 @@
   },
   {
     "path": ".github/workflows/release.yml",
-    "bytes": 2680,
-    "sha256": "c26fbc25e3942d8e45cdcbfce565ba578d8e924df84b5c44e57634e9b3fee31a"
+    "bytes": 3100,
+    "sha256": "6b8557a7dd2bf5d5597f8fc16bdd4597eb56d5c31725511256c814ab086b79f2"
   },
   {
     "path": ".github/workflows/tests.yml",
@@ -1116,8 +1116,8 @@
   },
   {
     "path": "docs/en/updates.md",
-    "bytes": 8960,
-    "sha256": "0f51b4123e7bc209853d5fc1966f6204e4d5f47d4cf74d429a42eece3d8ae160"
+    "bytes": 10076,
+    "sha256": "8556255f670749b031102cbc634bec870f3d96c45406942c07b8c8bf213589a9"
   },
   {
     "path": "docs/en/voice-commands.md",
@@ -1156,8 +1156,8 @@
   },
   {
     "path": "docs/pl/updates.md",
-    "bytes": 9340,
-    "sha256": "13feb64865689dc73deefce220e858c6f09332dedf756c59c7e179d5a742c4f6"
+    "bytes": 10522,
+    "sha256": "d9cb7064d6273880bc32d73ae1a5a0b5996d28884d41a486d15c0fbe9e4ddc24"
   },
   {
     "path": "docs/pl/voice-commands.md",
@@ -1246,8 +1246,8 @@
   },
   {
     "path": "RELEASE_CHECKLIST.md",
-    "bytes": 5907,
-    "sha256": "f5b588b4ce3294573f078c96e53ff02e569c0f3c89c3c185d440d65687621677"
+    "bytes": 6437,
+    "sha256": "0e18e5d28adb6a305ef01266e5d16c52633fe3071ec5b4a90121d6321e2726d0"
   },
   {
     "path": "SECURITY.md",
@@ -1711,8 +1711,8 @@
   },
   {
     "path": "tests/test_release_publishing.py",
-    "bytes": 5122,
-    "sha256": "b27a76ba159e6aaff32fef9c34af548c12e7a5cb94c0cf855734b0d8fb716145"
+    "bytes": 10460,
+    "sha256": "149f2c5b8ecb1b9a7e3e2d88c6cf98e93c30df063a5b184575c930c35c47118f"
   },
   {
     "path": "tests/test_release_updates.py",
@@ -1951,8 +1951,8 @@
   },
   {
     "path": "tools/publish_release.py",
-    "bytes": 3767,
-    "sha256": "130cd75b265b9f8683e5fa3a6d2a76292ac47b9752613ce188e7691e47d7dd4c"
+    "bytes": 6156,
+    "sha256": "d5f02bd6e84dc754b887ac19e72d015d2760c897821691adb39120c3017b8415"
   },
   {
     "path": "tools/resolve_release_tag.py",
