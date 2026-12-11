@@ -1517,5 +1517,6 @@
   "Aby zmienić wspólne instrukcje, wybierz Wszystkie głośniki.": "Select All speakers to change the shared instructions.",
   "Wspólne instrukcje i informacje dla wszystkich głośników. {2}": "Shared instructions and information for all speakers. {2}",
   "Język odpowiedzi:": "Response language:",
-  "Informacje o domu uzupełniają instrukcje asystenta widoczne wyżej. To pole jest opcjonalne.": "Household information supplements the assistant instructions shown above. This field is optional."
+  "Informacje o domu uzupełniają instrukcje asystenta widoczne wyżej. To pole jest opcjonalne.": "Household information supplements the assistant instructions shown above. This field is optional.",
+  "Liczebnik wymaga słowa lub krótkiej frazy i liczby od 1 do 86400.": "A number word requires a word or short phrase and a number from 1 to 86400."
 }

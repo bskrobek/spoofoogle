@@ -6,13 +6,13 @@ import ha_entity_catalog as catalog
 from local_command_catalog import catalog as command_catalog
 
 class SyncTests(unittest.TestCase):
-    def test_commands_are_only_polish_and_english_and_exact(self):
-        commands={code:command_catalog(code)['phrases']['ha_sync'] for code in ('pl','en')}
+    def test_commands_follow_all_shipped_recognition_languages_and_are_exact(self):
+        commands={code:command_catalog(code)['phrases']['ha_sync'] for code in ('pl','en','de','fr','es','it','nl')}
         with patch.object(sync,'request_sync',return_value={'state':'ready'}) as request,patch.object(sync,'message',side_effect=lambda root,text:text):
             from local_voice_commands import profile
             for code,phrases in commands.items():
                 with patch.object(sync,'command_profile',return_value=profile({'whisper_language':code})):
-                    for phrase in phrases:self.assertIn('Odświeżyłam',sync.handle(phrase,Path('/unused')))
+                    for phrase in phrases:self.assertEqual('ready',sync.handle(phrase,Path('/unused')))
             self.assertEqual(request.call_count,sum(map(len,commands.values())))
             self.assertIsNone(sync.handle('turn on sync devices lamp',Path('/unused')))
             self.assertIsNone(sync.handle('wyłącz urządzenia',Path('/unused')))
@@ -20,10 +20,10 @@ class SyncTests(unittest.TestCase):
     def test_status_commands_do_not_start_a_job(self):
         with patch.object(sync,'status',return_value={'state':'idle'}),patch.object(sync,'request_sync') as request,patch.object(sync,'message',side_effect=lambda root,text:text):
             from local_voice_commands import profile
-            for code in ('pl','en'):
+            for code in ('pl','en','de','fr','es','it','nl'):
                 phrases=command_catalog(code)['phrases']['ha_sync_status']
                 with patch.object(sync,'command_profile',return_value=profile({'whisper_language':code})):
-                    for phrase in phrases:self.assertIn('Nie uruchomiono',sync.handle(phrase,Path('/unused')))
+                    for phrase in phrases:self.assertEqual('idle',sync.handle(phrase,Path('/unused')))
             request.assert_not_called()
 
     def test_background_job_is_shared_deduplicated_and_has_a_cooldown(self):
@@ -67,14 +67,14 @@ class SyncTests(unittest.TestCase):
             (worker/'assistant_backend.json').symlink_to(root/'assistant_backend.json')
             self.assertEqual(sync._status_path(root),sync._status_path(worker))
 
-    def test_responses_use_polish_or_english_fallback(self):
-        text='Odświeżyłam listę urządzeń z Home Assistanta.'
-        with patch.object(sync,'selected',return_value='pl'):
-            self.assertEqual(sync.message(Path('/unused'),text),text)
-        for code in ('en','de','fr','es','it','nl'):
-            with patch.object(sync,'selected',return_value=code):
-                self.assertEqual(sync.message(Path('/unused'),text),'I refreshed the Home Assistant device list.')
-        for phrase in ('synchronisiere die Geräte','synchronise les appareils','sincroniza los dispositivos','sincronizza i dispositivi','synchroniseer de apparaten'):
-            with patch.object(sync,'request_sync') as request:
-                self.assertIsNone(sync.handle(phrase,Path('/unused')))
-                request.assert_not_called()
+    def test_responses_follow_piper_independently_of_whisper(self):
+        from local_voice_commands import profile
+        for code,replies in sync.reply_catalog().items():
+            with self.subTest(code=code),patch.object(sync,'selected',return_value=code):
+                for state,text in replies.items():
+                    self.assertEqual(sync.message(Path('/unused'),state),text)
+                with patch.object(sync,'command_profile',return_value=profile({'whisper_language':'de'})),patch.object(sync,'request_sync',return_value={'state':'ready'}):
+                    self.assertEqual(sync.handle('synchronisiere die Geräte',Path('/unused')),replies['ready'])
+        with patch.object(sync,'selected',return_value='xx'):
+            self.assertEqual(sync.message(Path('/unused'),'ready'),sync.reply_catalog()['en']['ready'])
+            self.assertEqual(sync.message(Path('/unused'),'unknown'),sync.reply_catalog()['en']['error'])

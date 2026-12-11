@@ -1,0 +1,147 @@
+{
+  "schema": 1,
+  "language": "it",
+  "phrases": {
+    "timer_create": [
+      "imposta un timer per {duration}",
+      "avvia un timer per {duration}",
+      "metti un timer per {duration}",
+      "imposta un timer per {duration} chiamato {name}",
+      "imposta un timer per {duration} di nome {name}"
+    ],
+    "timer_cancel": [
+      "annulla il timer",
+      "ferma il timer",
+      "spegni il timer",
+      "cancella il timer",
+      "annulla il timer {name}",
+      "ferma il timer {name}"
+    ],
+    "timer_cancel_all": [
+      "annulla tutti i timer",
+      "ferma tutti i timer",
+      "cancella tutti i timer"
+    ],
+    "timer_list": [
+      "mostra i timer",
+      "elenca i timer",
+      "quanto tempo rimane",
+      "quanto tempo resta",
+      "quanto tempo manca al timer"
+    ],
+    "timer_silence": [
+      "silenzia il timer",
+      "silenzia la suoneria",
+      "ferma la suoneria",
+      "smetti di suonare"
+    ],
+    "timer_stop": [
+      "stop",
+      "fermati",
+      "basta",
+      "stop per favore"
+    ],
+    "conversation_end": [
+      "stop",
+      "fermati",
+      "basta",
+      "stop per favore",
+      "grazie",
+      "grazie mille",
+      "è tutto",
+      "termina la conversazione"
+    ],
+    "ha_sync": [
+      "sincronizza i dispositivi",
+      "aggiorna i dispositivi",
+      "aggiorna l'elenco dei dispositivi",
+      "sincronizza i dispositivi di home assistant"
+    ],
+    "ha_sync_status": [
+      "stato della sincronizzazione dei dispositivi",
+      "controlla la sincronizzazione dei dispositivi",
+      "stato dell'elenco dei dispositivi"
+    ]
+  },
+  "units": {
+    "seconds": [
+      "secondo",
+      "secondi",
+      "sec"
+    ],
+    "minutes": [
+      "minuto",
+      "minuti",
+      "min"
+    ],
+    "hours": [
+      "ora",
+      "ore",
+      "h"
+    ]
+  },
+  "numbers": {
+    "uno": 1,
+    "due": 2,
+    "tre": 3,
+    "quattro": 4,
+    "cinque": 5,
+    "sei": 6,
+    "sette": 7,
+    "otto": 8,
+    "nove": 9,
+    "dieci": 10,
+    "undici": 11,
+    "dodici": 12,
+    "tredici": 13,
+    "quattordici": 14,
+    "quindici": 15,
+    "sedici": 16,
+    "diciassette": 17,
+    "diciotto": 18,
+    "diciannove": 19,
+    "venti": 20,
+    "ventuno": 21,
+    "ventidue": 22,
+    "ventitré": 23,
+    "ventiquattro": 24,
+    "venticinque": 25,
+    "ventisei": 26,
+    "ventisette": 27,
+    "ventotto": 28,
+    "ventinove": 29,
+    "trenta": 30,
+    "trentuno": 31,
+    "trentadue": 32,
+    "trentatré": 33,
+    "trentaquattro": 34,
+    "trentacinque": 35,
+    "trentasei": 36,
+    "trentasette": 37,
+    "trentotto": 38,
+    "trentanove": 39,
+    "quaranta": 40,
+    "quarantuno": 41,
+    "quarantadue": 42,
+    "quarantatré": 43,
+    "quarantaquattro": 44,
+    "quarantacinque": 45,
+    "quarantasei": 46,
+    "quarantasette": 47,
+    "quarantotto": 48,
+    "quarantanove": 49,
+    "cinquanta": 50,
+    "cinquantuno": 51,
+    "cinquantadue": 52,
+    "cinquantatré": 53,
+    "cinquantaquattro": 54,
+    "cinquantacinque": 55,
+    "cinquantasei": 56,
+    "cinquantasette": 57,
+    "cinquantotto": 58,
+    "cinquantanove": 59,
+    "sessanta": 60,
+    "un": 1,
+    "una": 1
+  }
+}

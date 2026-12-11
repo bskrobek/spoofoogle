@@ -27,7 +27,7 @@ def validate_pack(value,language):
             key=normalize(phrase);other=seen.get(key)
             if other and other!=action and {other,action}!={'conversation_end','timer_stop'}:raise ValueError('Conflicting catalog commands')
             seen[key]=action
-    if not isinstance(units,dict) or set(units)!=set(UNIT_NAMES) or not isinstance(numbers,dict) or len(numbers)>60:raise ValueError('Invalid catalog time data')
+    if not isinstance(units,dict) or set(units)!=set(UNIT_NAMES) or not isinstance(numbers,dict) or len(numbers)>80:raise ValueError('Invalid catalog time data')
     vocabulary={}
     for unit,rows in units.items():
         if not isinstance(rows,list) or not 1<=len(rows)<=20:raise ValueError('Invalid catalog units')
@@ -38,7 +38,7 @@ def validate_pack(value,language):
             vocabulary[key]=unit
     normalized_numbers={}
     for word,count in numbers.items():
-        if not isinstance(word,str) or not 1<=len(word)<=40 or not normalize(word).isalpha() or type(count) is not int or not 1<=count<=86400:raise ValueError('Invalid catalog number')
+        if not isinstance(word,str) or not 1<=len(word)<=40 or not 1<=len(normalize(word).split())<=4 or not all(part.isalpha() for part in normalize(word).split()) or type(count) is not int or not 1<=count<=86400:raise ValueError('Invalid catalog number')
         key=normalize(word)
         if key in vocabulary or key in normalized_numbers and normalized_numbers[key]!=count:raise ValueError('Conflicting catalog number')
         normalized_numbers[key]=count

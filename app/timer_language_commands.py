@@ -14,9 +14,8 @@ NUMBERS.update(extra_numbers())
 
 
 def number(words):
- if len(words)==1:return int(words[0]) if words[0].isdigit() and len(words[0])<=6 else NUMBERS.get(words[0])
- if len(words)==2 and NUMBERS.get(words[0],0)>=20 and 0<NUMBERS.get(words[1],0)<10:return NUMBERS[words[0]]+NUMBERS[words[1]]
- return None
+ from local_voice_commands import number_value
+ return number_value(words,NUMBERS)
 
 
 def duration(text):

@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "languages": {
+    "pl": {
+      "ready": "Odświeżyłam listę urządzeń z Home Assistanta.",
+      "recent": "Lista urządzeń została przed chwilą odświeżona.",
+      "running": "Odświeżam listę urządzeń z Home Assistanta. To może potrwać chwilę.",
+      "error": "Nie udało się odświeżyć listy urządzeń z Home Assistanta. Spróbuj ponownie później.",
+      "idle": "Nie uruchomiono jeszcze synchronizacji urządzeń."
+    },
+    "en": {
+      "ready": "I refreshed the Home Assistant device list.",
+      "recent": "The device list was just refreshed.",
+      "running": "I am refreshing the Home Assistant device list. This may take a moment.",
+      "error": "I could not refresh the Home Assistant device list. Please try again later.",
+      "idle": "Device synchronization has not been started yet."
+    },
+    "de": {
+      "ready": "Ich habe die Geräteliste von Home Assistant aktualisiert.",
+      "recent": "Die Geräteliste wurde gerade aktualisiert.",
+      "running": "Ich aktualisiere die Geräteliste von Home Assistant. Das kann einen Moment dauern.",
+      "error": "Die Geräteliste von Home Assistant konnte nicht aktualisiert werden. Bitte versuche es später erneut.",
+      "idle": "Die Gerätesynchronisierung wurde noch nicht gestartet."
+    },
+    "fr": {
+      "ready": "J’ai actualisé la liste des appareils de Home Assistant.",
+      "recent": "La liste des appareils vient d’être actualisée.",
+      "running": "J’actualise la liste des appareils de Home Assistant. Cela peut prendre un moment.",
+      "error": "Impossible d’actualiser la liste des appareils de Home Assistant. Réessayez plus tard.",
+      "idle": "La synchronisation des appareils n’a pas encore été lancée."
+    },
+    "es": {
+      "ready": "He actualizado la lista de dispositivos de Home Assistant.",
+      "recent": "La lista de dispositivos se acaba de actualizar.",
+      "running": "Estoy actualizando la lista de dispositivos de Home Assistant. Puede tardar un momento.",
+      "error": "No se pudo actualizar la lista de dispositivos de Home Assistant. Inténtalo de nuevo más tarde.",
+      "idle": "La sincronización de dispositivos aún no se ha iniciado."
+    },
+    "it": {
+      "ready": "Ho aggiornato l’elenco dei dispositivi di Home Assistant.",
+      "recent": "L’elenco dei dispositivi è appena stato aggiornato.",
+      "running": "Sto aggiornando l’elenco dei dispositivi di Home Assistant. Potrebbe volerci un momento.",
+      "error": "Non è stato possibile aggiornare l’elenco dei dispositivi di Home Assistant. Riprova più tardi.",
+      "idle": "La sincronizzazione dei dispositivi non è ancora stata avviata."
+    },
+    "nl": {
+      "ready": "Ik heb de apparatenlijst van Home Assistant bijgewerkt.",
+      "recent": "De apparatenlijst is zojuist bijgewerkt.",
+      "running": "Ik werk de apparatenlijst van Home Assistant bij. Dit kan even duren.",
+      "error": "De apparatenlijst van Home Assistant kon niet worden bijgewerkt. Probeer het later opnieuw.",
+      "idle": "De apparaatsynchronisatie is nog niet gestart."
+    }
+  }
+}

@@ -1,0 +1,161 @@
+{
+  "schema": 1,
+  "language": "de",
+  "phrases": {
+    "timer_create": [
+      "stelle einen timer auf {duration}",
+      "stelle den timer auf {duration}",
+      "stell einen timer auf {duration}",
+      "setze einen timer auf {duration}",
+      "starte einen timer für {duration}",
+      "stelle einen timer auf {duration} namens {name}",
+      "stelle einen timer auf {duration} mit dem namen {name}"
+    ],
+    "timer_cancel": [
+      "stoppe den timer",
+      "beende den timer",
+      "lösche den timer",
+      "brich den timer ab",
+      "stoppe den timer {name}",
+      "lösche den timer {name}",
+      "brich den timer {name} ab"
+    ],
+    "timer_cancel_all": [
+      "stoppe alle timer",
+      "lösche alle timer",
+      "alle timer löschen",
+      "brich alle timer ab",
+      "alle timer abbrechen"
+    ],
+    "timer_list": [
+      "zeige die timer",
+      "zeige timer",
+      "liste die timer auf",
+      "wie viel zeit bleibt",
+      "wie viel zeit ist noch übrig",
+      "wie lange noch",
+      "wie viel zeit hat der timer noch"
+    ],
+    "timer_silence": [
+      "schalte den timer stumm",
+      "schalte das klingeln aus",
+      "stoppe das klingeln",
+      "beende das klingeln",
+      "timer stummschalten"
+    ],
+    "timer_stop": [
+      "stopp",
+      "stop",
+      "stopp bitte",
+      "hör auf"
+    ],
+    "conversation_end": [
+      "stopp",
+      "stop",
+      "stopp bitte",
+      "hör auf",
+      "danke",
+      "danke schön",
+      "das ist alles",
+      "beende das gespräch"
+    ],
+    "ha_sync": [
+      "synchronisiere die geräte",
+      "synchronisiere geräte",
+      "aktualisiere die geräte",
+      "aktualisiere die geräteliste",
+      "synchronisiere die home assistant geräte",
+      "aktualisiere die home assistant geräte"
+    ],
+    "ha_sync_status": [
+      "status der gerätesynchronisierung",
+      "prüfe die gerätesynchronisierung",
+      "prüfe den synchronisierungsstatus",
+      "status der geräteliste"
+    ]
+  },
+  "units": {
+    "seconds": [
+      "Sekunde",
+      "Sekunden",
+      "sek"
+    ],
+    "minutes": [
+      "Minute",
+      "Minuten",
+      "min"
+    ],
+    "hours": [
+      "Stunde",
+      "Stunden",
+      "std"
+    ]
+  },
+  "numbers": {
+    "eins": 1,
+    "zwei": 2,
+    "drei": 3,
+    "vier": 4,
+    "fünf": 5,
+    "sechs": 6,
+    "sieben": 7,
+    "acht": 8,
+    "neun": 9,
+    "zehn": 10,
+    "elf": 11,
+    "zwölf": 12,
+    "dreizehn": 13,
+    "vierzehn": 14,
+    "fünfzehn": 15,
+    "sechzehn": 16,
+    "siebzehn": 17,
+    "achtzehn": 18,
+    "neunzehn": 19,
+    "zwanzig": 20,
+    "einundzwanzig": 21,
+    "zweiundzwanzig": 22,
+    "dreiundzwanzig": 23,
+    "vierundzwanzig": 24,
+    "fünfundzwanzig": 25,
+    "sechsundzwanzig": 26,
+    "siebenundzwanzig": 27,
+    "achtundzwanzig": 28,
+    "neunundzwanzig": 29,
+    "dreißig": 30,
+    "einunddreißig": 31,
+    "zweiunddreißig": 32,
+    "dreiunddreißig": 33,
+    "vierunddreißig": 34,
+    "fünfunddreißig": 35,
+    "sechsunddreißig": 36,
+    "siebenunddreißig": 37,
+    "achtunddreißig": 38,
+    "neununddreißig": 39,
+    "vierzig": 40,
+    "einundvierzig": 41,
+    "zweiundvierzig": 42,
+    "dreiundvierzig": 43,
+    "vierundvierzig": 44,
+    "fünfundvierzig": 45,
+    "sechsundvierzig": 46,
+    "siebenundvierzig": 47,
+    "achtundvierzig": 48,
+    "neunundvierzig": 49,
+    "fünfzig": 50,
+    "einundfünfzig": 51,
+    "zweiundfünfzig": 52,
+    "dreiundfünfzig": 53,
+    "vierundfünfzig": 54,
+    "fünfundfünfzig": 55,
+    "sechsundfünfzig": 56,
+    "siebenundfünfzig": 57,
+    "achtundfünfzig": 58,
+    "neunundfünfzig": 59,
+    "sechzig": 60,
+    "ein": 1,
+    "eine": 1,
+    "einen": 1,
+    "einer": 1,
+    "einem": 1
+  }
+}

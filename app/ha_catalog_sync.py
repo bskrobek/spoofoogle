@@ -1,21 +1,24 @@
-"""Polish and English voice commands for a shared, read-only HA catalog sync."""
-import os,threading,time
+"""Catalog-based voice commands for a shared, read-only HA catalog sync."""
+import json,os,threading,time
+from functools import lru_cache
 from pathlib import Path
 from ai_backend_settings import shared_root
 from panel_data import atomic_json,read_json
 from conversation_end import normalize
 from speech_languages import selected
 
-EN_MESSAGES={
- "Odświeżyłam listę urządzeń z Home Assistanta.": "I refreshed the Home Assistant device list.",
- "Lista urządzeń została przed chwilą odświeżona.": "The device list was just refreshed.",
- "Odświeżam listę urządzeń z Home Assistanta. To może potrwać chwilę.": "I am refreshing the Home Assistant device list. This may take a moment.",
- "Nie udało się odświeżyć listy urządzeń z Home Assistanta. Spróbuj ponownie później.": "I could not refresh the Home Assistant device list. Please try again later.",
- "Nie uruchomiono jeszcze synchronizacji urządzeń.": "Device synchronization has not been started yet."
-}
+@lru_cache(maxsize=1)
+def reply_catalog():
+ value=json.loads((Path(__file__).parent/'assets/ha_intents/ha_sync.json').read_text(encoding='utf-8-sig'))
+ required={'ready','recent','running','error','idle'}
+ if value.get('schema')!=1 or not isinstance(value.get('languages'),dict) or 'en' not in value['languages']:raise ValueError('Invalid synchronization reply catalog')
+ for replies in value['languages'].values():
+  if not isinstance(replies,dict) or set(replies)!=required or any(not isinstance(text,str) or not text.strip() or len(text)>500 for text in replies.values()):raise ValueError('Invalid synchronization replies')
+ return value['languages']
 
-def message(root,text):
- return text if selected(root)=='pl' else EN_MESSAGES[text]
+def message(root,state):
+ catalog=reply_catalog();replies=catalog.get(selected(root),catalog['en'])
+ return replies.get(state,replies['error'])
 
 SYNC_BUDGET_SECONDS=30
 VOICE_WAIT_SECONDS=1.5
@@ -81,10 +84,4 @@ def handle(question,root):
   except Exception:value={'state':'error'}
  elif text in {normalize(p) for p in current['phrases']['ha_sync_status']}:value=status(root)
  else:return None
- keys={
-  'ready':'Odświeżyłam listę urządzeń z Home Assistanta.',
-  'recent':'Lista urządzeń została przed chwilą odświeżona.',
-  'running':'Odświeżam listę urządzeń z Home Assistanta. To może potrwać chwilę.',
-  'error':'Nie udało się odświeżyć listy urządzeń z Home Assistanta. Spróbuj ponownie później.',
-  'idle':'Nie uruchomiono jeszcze synchronizacji urządzeń.'}
- return message(root,keys.get(value.get('state'),'Nie udało się odświeżyć listy urządzeń z Home Assistanta. Spróbuj ponownie później.'))
+ return message(root,value.get('state','error'))

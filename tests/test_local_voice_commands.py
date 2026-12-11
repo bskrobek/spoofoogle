@@ -22,8 +22,8 @@ class VoiceCommandProfileTests(unittest.TestCase):
   self.settings('pl')
   self.assertEqual(parse('ustaw timer na dwie minuty',self.root)[1]['seconds'],120)
   self.assertIsNone(parse('set a timer for two minutes',self.root))
- def test_auto_and_other_languages_fall_back_to_english_defaults(self):
-  for language in ('auto','de','fr'):
+ def test_auto_uses_english_defaults(self):
+  for language in ('auto',):
    self.settings(language);self.assertEqual(for_root(self.root)['base_language'],'en')
    self.assertEqual(parse('silence the timer',self.root),('silence',{}))
    self.assertIsNone(parse('wycisz timer',self.root))
@@ -31,7 +31,7 @@ class VoiceCommandProfileTests(unittest.TestCase):
   self.settings('de',{'timer_create':['wecker {duration} namens {name}']},units={'minutes':['takte']},numbers={'paar':2})
   result=command_for('Wecker paar Takte namens Tee!',self.root)
   self.assertEqual(result,('create',{'seconds':120,'name':'tee'}))
-  self.assertEqual(parse('set timer for 3 minutes',self.root)[1]['seconds'],180)
+  self.assertEqual(parse('stelle einen timer auf 3 minuten',self.root)[1]['seconds'],180)
  def test_non_latin_custom_phrases_are_not_discarded(self):
   self.settings('de',{'timer_create':['таймер {duration}'],'ha_sync_status':['проверить устройства']},units={'minutes':['минуты']})
   self.assertEqual(parse('Таймер 2 минуты',self.root),('create',{'seconds':120,'name':''}))
@@ -101,7 +101,9 @@ class VoiceCommandProfileTests(unittest.TestCase):
   self.settings('en');en=for_root(self.root)
   self.assertEqual(en['units']['minutes'],['minute','minutes']);self.assertEqual(en['numbers']['two'],2)
   self.assertNotIn('dwa',en['numbers']);self.assertNotIn('minuty',en['units']['minutes'])
-  self.settings('de');self.assertEqual(for_root(self.root)['units'],en['units'])
+  self.settings('de');de=for_root(self.root)
+  self.assertIn('Minuten',de['units']['minutes']);self.assertEqual(de['numbers']['zwei'],2)
+  self.assertNotEqual(de['units'],en['units'])
  def test_replacing_one_unit_group_removes_its_old_spellings_only(self):
   self.settings('en',{},units={'minutes':['ticks']},replace_units=['minutes'])
   self.assertEqual(parse('set a timer for 2 ticks',self.root)[1]['seconds'],120)

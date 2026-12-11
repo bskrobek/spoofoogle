@@ -47,10 +47,10 @@ def validate_profiles(value,*,check_defaults=True):
   for unit,entries in units.items():
    if not isinstance(entries,list) or len(entries)>20 or any(not isinstance(x,str) or not 1<=len(x)<=40 or any(ord(c)<32 for c in x) or len(normalize(x).split())!=1 for x in entries):raise ValueError('Jednostka czasu musi być pojedynczym słowem.')
    clean_units[unit]=list(dict.fromkeys(entries));total+=sum(map(len,entries))
-  if not isinstance(numbers,dict) or len(numbers)>60:raise ValueError('Nieprawidłowe własne liczebniki.')
+  if not isinstance(numbers,dict) or len(numbers)>80:raise ValueError('Nieprawidłowe własne liczebniki.')
   clean_numbers={}
   for word,number in numbers.items():
-   if not isinstance(word,str) or not 1<=len(word)<=40 or any(ord(c)<32 for c in word) or len(normalize(word).split())!=1 or type(number) is not int or not 1<=number<=86400:raise ValueError('Liczebnik wymaga słowa i liczby od 1 do 86400.')
+   if not isinstance(word,str) or not 1<=len(word)<=40 or any(ord(c)<32 for c in word) or not 1<=len(normalize(word).split())<=4 or type(number) is not int or not 1<=number<=86400:raise ValueError('Liczebnik wymaga słowa lub krótkiej frazy i liczby od 1 do 86400.')
    folded=normalize(word)
    if folded in clean_numbers and clean_numbers[folded]!=number:raise ValueError('Sprzeczne własne liczebniki.')
    clean_numbers[folded]=number;total+=len(word)
@@ -67,7 +67,8 @@ def validate_profiles(value,*,check_defaults=True):
   for word,unit in unit_map.items():
    if not word.isalpha() or word in separators or word in clean_numbers or word in built_numbers or word in built_units and built_units[word]!=scales[unit]:raise ValueError('Własna jednostka koliduje z istniejącym znaczeniem.')
   for word,number in clean_numbers.items():
-   if not word.isalpha() or word in separators or word in built_units or word in built_numbers and built_numbers[word]!=number:raise ValueError('Własny liczebnik koliduje z istniejącym znaczeniem.')
+   parts=word.split();known=number_value(parts,built_numbers)
+   if not all(part.isalpha() for part in parts) or parts[0] in separators or parts[-1] in separators or any(part in built_units for part in parts) or known is not None and known!=number:raise ValueError('Własny liczebnik koliduje z istniejącym znaczeniem.')
   for action,entries in clean.items():
    for phrase in entries:
     for other,others in clean.items():
@@ -146,6 +147,19 @@ def timer_alias(text,current):
  return None
 
 
+
+def number_value(words,numbers):
+ """Resolve a bounded literal number phrase or tens plus one digit word."""
+ if not words:return None
+ if len(words)==1 and words[0].isdigit():return int(words[0]) if len(words[0])<=6 else None
+ literal=numbers.get(' '.join(words))
+ if literal is not None:return literal
+ if len(words)==3 and words[1] in ('i','and','und','et','y','e','en'):words=[words[0],words[2]]
+ if len(words)!=2:return None
+ tens,ones=(numbers.get(word) for word in words)
+ if type(tens) is int and type(ones) is int and tens>=20 and tens%10==0 and 1<=ones<=9:return tens+ones
+ return None
+
 def duration(text,current):
  units={};numbers={normalize(word):count for word,count in current.get('numbers',{}).items()}
  for key,scale in (('seconds',1),('minutes',60),('hours',3600)):
@@ -154,10 +168,7 @@ def duration(text,current):
  for word in normalize(text).split():
   if word in ('i','and','und','et','y','e','en') and not pending:continue
   if word in units:
-   if not pending:count=1
-   elif len(pending)==1:count=int(pending[0]) if pending[0].isdigit() and len(pending[0])<=6 else numbers.get(pending[0])
-   elif len(pending)==2 and numbers.get(pending[0],0)>=20 and 0<numbers.get(pending[1],0)<10:count=numbers[pending[0]]+numbers[pending[1]]
-   else:return None
+   count=number_value(pending,numbers) if pending else 1
    if count is None:return None
    total+=count*units[word];pending=[];seen=True
   else:pending.append(word)

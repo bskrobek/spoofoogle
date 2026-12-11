@@ -24,3 +24,11 @@ class LocalMusicTests(unittest.TestCase):
     def test_buffering_is_not_confirmation(self):
         result=self.run_handle([{}, {'service_response':{'artists':[{'name':'Iron Maiden','uri':'library://artist/1'}]}},{'success':True},{'state':'buffering'}])
         self.assertIn('nie potwierdził',result)
+
+    def test_auto_music_uses_available_catalog_or_english_fallback(self):
+        import local_voice_commands
+        for code,expected in [('de','de'),('fr','en'),('es','en'),('it','en'),('nl','en')]:
+            with self.subTest(code=code),patch.object(music,'load_speech',return_value={'music_language':'auto','music_aliases':{}}),patch.object(local_voice_commands,'for_root',return_value={'base_language':code}),patch.object(music,'control_request',return_value=None) as control,patch.object(music,'artist_request',return_value=None) as artist:
+                self.assertIsNone(music.handle('not a music command','unused'))
+                control.assert_called_once_with('not a music command',expected,{})
+                artist.assert_called_once_with('not a music command',expected,{})

@@ -1,0 +1,122 @@
+{
+  "schema": 1,
+  "language": "es",
+  "phrases": {
+    "timer_create": [
+      "pon un temporizador de {duration}",
+      "pon un temporizador para {duration}",
+      "configura un temporizador de {duration}",
+      "inicia un temporizador de {duration}",
+      "pon un temporizador de {duration} llamado {name}",
+      "pon un temporizador para {duration} llamado {name}"
+    ],
+    "timer_cancel": [
+      "cancela el temporizador",
+      "detén el temporizador",
+      "para el temporizador",
+      "apaga el temporizador",
+      "cancela el temporizador {name}",
+      "detén el temporizador {name}"
+    ],
+    "timer_cancel_all": [
+      "cancela todos los temporizadores",
+      "detén todos los temporizadores",
+      "borra todos los temporizadores"
+    ],
+    "timer_list": [
+      "muestra los temporizadores",
+      "lista los temporizadores",
+      "cuánto tiempo queda",
+      "cuánto tiempo queda en el temporizador"
+    ],
+    "timer_silence": [
+      "silencia el temporizador",
+      "silencia la alarma del temporizador",
+      "deja de sonar",
+      "detén el sonido"
+    ],
+    "timer_stop": [
+      "para",
+      "detente",
+      "stop",
+      "para por favor"
+    ],
+    "conversation_end": [
+      "para",
+      "detente",
+      "stop",
+      "para por favor",
+      "gracias",
+      "muchas gracias",
+      "eso es todo",
+      "termina la conversación"
+    ],
+    "ha_sync": [
+      "sincroniza los dispositivos",
+      "actualiza los dispositivos",
+      "actualiza la lista de dispositivos",
+      "sincroniza los dispositivos de home assistant"
+    ],
+    "ha_sync_status": [
+      "estado de sincronización de dispositivos",
+      "comprueba la sincronización de dispositivos",
+      "estado de la lista de dispositivos"
+    ]
+  },
+  "units": {
+    "seconds": [
+      "segundo",
+      "segundos",
+      "seg"
+    ],
+    "minutes": [
+      "minuto",
+      "minutos",
+      "min"
+    ],
+    "hours": [
+      "hora",
+      "horas",
+      "h"
+    ]
+  },
+  "numbers": {
+    "uno": 1,
+    "dos": 2,
+    "tres": 3,
+    "cuatro": 4,
+    "cinco": 5,
+    "seis": 6,
+    "siete": 7,
+    "ocho": 8,
+    "nueve": 9,
+    "diez": 10,
+    "once": 11,
+    "doce": 12,
+    "trece": 13,
+    "catorce": 14,
+    "quince": 15,
+    "dieciséis": 16,
+    "diecisiete": 17,
+    "dieciocho": 18,
+    "diecinueve": 19,
+    "veinte": 20,
+    "veintiuno": 21,
+    "veintidós": 22,
+    "veintitrés": 23,
+    "veinticuatro": 24,
+    "veinticinco": 25,
+    "veintiséis": 26,
+    "veintisiete": 27,
+    "veintiocho": 28,
+    "veintinueve": 29,
+    "un": 1,
+    "una": 1,
+    "treinta": 30,
+    "cuarenta": 40,
+    "cincuenta": 50,
+    "sesenta": 60,
+    "veintiún": 21,
+    "veintiuna": 21
+  }
+}

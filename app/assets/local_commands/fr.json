@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "language": "fr",
+  "phrases": {
+    "timer_create": [
+      "mets un minuteur pour {duration}",
+      "règle un minuteur pour {duration}",
+      "lance un minuteur de {duration}",
+      "démarre un minuteur de {duration}",
+      "mets un minuteur pour {duration} nommé {name}",
+      "règle un minuteur pour {duration} appelé {name}"
+    ],
+    "timer_cancel": [
+      "annule le minuteur",
+      "arrête le minuteur",
+      "supprime le minuteur",
+      "annule le minuteur {name}",
+      "arrête le minuteur {name}"
+    ],
+    "timer_cancel_all": [
+      "annule tous les minuteurs",
+      "arrête tous les minuteurs",
+      "supprime tous les minuteurs"
+    ],
+    "timer_list": [
+      "liste les minuteurs",
+      "affiche les minuteurs",
+      "combien de temps reste-t-il",
+      "combien de temps reste-t-il sur le minuteur",
+      "quel est le temps restant"
+    ],
+    "timer_silence": [
+      "coupe la sonnerie du minuteur",
+      "arrête la sonnerie",
+      "mets le minuteur en sourdine",
+      "coupe la sonnerie"
+    ],
+    "timer_stop": [
+      "stop",
+      "arrête",
+      "stop s'il te plaît"
+    ],
+    "conversation_end": [
+      "stop",
+      "arrête",
+      "stop s'il te plaît",
+      "merci",
+      "merci beaucoup",
+      "c'est tout",
+      "termine la conversation"
+    ],
+    "ha_sync": [
+      "synchronise les appareils",
+      "actualise les appareils",
+      "mets à jour les appareils",
+      "actualise la liste des appareils",
+      "synchronise les appareils home assistant",
+      "mets à jour les appareils home assistant"
+    ],
+    "ha_sync_status": [
+      "statut de la synchronisation des appareils",
+      "vérifie la synchronisation des appareils",
+      "statut de la liste des appareils"
+    ]
+  },
+  "units": {
+    "seconds": [
+      "seconde",
+      "secondes",
+      "s"
+    ],
+    "minutes": [
+      "minute",
+      "minutes",
+      "min"
+    ],
+    "hours": [
+      "heure",
+      "heures",
+      "h"
+    ]
+  },
+  "numbers": {
+    "un": 1,
+    "deux": 2,
+    "trois": 3,
+    "quatre": 4,
+    "cinq": 5,
+    "six": 6,
+    "sept": 7,
+    "huit": 8,
+    "neuf": 9,
+    "dix": 10,
+    "onze": 11,
+    "douze": 12,
+    "treize": 13,
+    "quatorze": 14,
+    "quinze": 15,
+    "seize": 16,
+    "dix-sept": 17,
+    "dix-huit": 18,
+    "dix-neuf": 19,
+    "vingt": 20,
+    "une": 1,
+    "trente": 30,
+    "quarante": 40,
+    "cinquante": 50,
+    "soixante": 60
+  }
+}

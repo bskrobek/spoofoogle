@@ -23,6 +23,8 @@ def handle(question,root):
     if language=='auto':
         from local_voice_commands import for_root
         language=for_root(root)['base_language']
+        from music_intents import supported_languages
+        if language not in supported_languages():language='en'
     action=control_request(question,language,settings['music_aliases'])
     name=artist_request(question,language,settings['music_aliases']) if action is None else None
     if action is None and name is None:return None

@@ -9,8 +9,8 @@ try{for(const language of ['pl','en'])for(const width of [1440,390]){
  fixture.settings.runtime={state:'defaults',message:'Wspólne wartości domyślne'};fixture.settings.speech.whisper_model='base';fixture.voice_catalog.whisper_models=[{id:'base',installed:true}];
  const plUnits=structuredClone(fixture.settings.voice_commands.default_units),plNumbers=structuredClone(fixture.settings.voice_commands.default_numbers),enUnits={seconds:['second','seconds'],minutes:['minute','minutes'],hours:['hour','hours']},enNumbers={one:1,two:2,three:3};
  const pl=structuredClone(fixture.settings.voice_commands.defaults);const en={...pl,timer_create:['set a timer for {duration}'],timer_list:['list timers'],conversation_end:['stop','thank you']};
- const requests=[],errors=[];let serial=0;let de=null;
- const update=()=>{const s=fixture.settings.speech,code=s.whisper_language||'pl',p=s.voice_command_profiles?.[code]||{},defaults=code==='pl'?pl:code==='de'&&de?de:en,default_units=code==='pl'?plUnits:code==='de'&&de?{seconds:['sekunden'],minutes:['minuten'],hours:['stunden']}:enUnits,default_numbers=code==='pl'?plNumbers:code==='de'&&de?{zwei:2}:enNumbers,units=Object.fromEntries(Object.entries(default_units).map(([key,words])=>[key,[...new Set(((p.replace_units||[]).includes(key)?[]:words).concat(p.units?.[key]||[]))]]));fixture.settings.voice_commands={language:code,base_language:code==='pl'?'pl':code==='de'&&de?'de':'en',use_defaults:p.use_defaults!==false,custom:p.phrases||{},replace_actions:p.replace_actions||[],units,numbers:{...(p.replace_numbers?{}:default_numbers),...p.numbers},default_units,default_numbers,defaults};};update();
+ const requests=[],errors=[];let serial=0;let de=null;let shipped=false;const packs=Object.fromEntries(['pl','en','de','fr','es','it','nl'].map(code=>[code,JSON.parse(fs.readFileSync(path.join(__dirname,'../app/assets/local_commands',code+'.json')))]));
+ const update=()=>{const s=fixture.settings.speech,code=s.whisper_language||'pl',p=s.voice_command_profiles?.[code]||{},defaults=shipped?packs[code].phrases:code==='pl'?pl:code==='de'&&de?de:en,default_units=shipped?packs[code].units:code==='pl'?plUnits:code==='de'&&de?{seconds:['sekunden'],minutes:['minuten'],hours:['stunden']}:enUnits,default_numbers=shipped?packs[code].numbers:code==='pl'?plNumbers:code==='de'&&de?{zwei:2}:enNumbers,units=Object.fromEntries(Object.entries(default_units).map(([key,words])=>[key,[...new Set(((p.replace_units||[]).includes(key)?[]:words).concat(p.units?.[key]||[]))]]));fixture.settings.voice_commands={language:code,base_language:shipped?code:code==='pl'?'pl':code==='de'&&de?'de':'en',use_defaults:p.use_defaults!==false,custom:p.phrases||{},replace_actions:p.replace_actions||[],units,numbers:{...(p.replace_numbers?{}:default_numbers),...p.numbers},default_units,default_numbers,defaults};};update();
  const context=await browser.newContext({viewport:{width,height:1000}}),page=await context.newPage();await page.addInitScript(lang=>localStorage.setItem('spoofoogle.ui-language',lang),language);page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/api/**',async route=>{const url=new URL(route.request().url());let result={};
   if(url.pathname==='/api/session')result={configured:true,authenticated:true};
@@ -65,5 +65,21 @@ try{for(const language of ['pl','en'])for(const width of [1440,390]){
  assert(!fixture.settings.speech.voice_command_profiles.de.phrases.timer_cancel?.length);
  assert.deepEqual(fixture.settings.speech.voice_command_profiles.de.phrases.timer_list,['meine zaehler']);
 
+ // Render every shipped catalog, including long number lists and multiword aliases.
+ shipped=true;
+ for(const code of Object.keys(packs)){
+  fixture.settings.speech.whisper_language=code;fixture.settings.speech.voice_command_profiles={};update();
+  await page.reload();await page.locator('[data-settings-section=commands]').click();await page.locator('#voice-commands-form').waitFor();
+  assert.equal(await page.locator('#command-timer_create').inputValue(),packs[code].phrases.timer_create.join('\n'));
+  assert.equal(await page.locator('#command-unit-minutes').inputValue(),packs[code].units.minutes.join('\n'));
+  const numberLines=Object.entries(packs[code].numbers).map(([word,count])=>word+' = '+count).join('\n');
+  assert.equal(await page.locator('#command-numbers').inputValue(),numberLines);
+  await page.locator('#voice-commands-form details summary').click();
+  await page.locator('#command-numbers').fill(numberLines+'\nmy pair = 2');
+  await page.locator('#voice-commands-form button:not([type])').click();await page.waitForFunction(()=>!savingSettings&&!dirty);
+  assert.equal(fixture.settings.speech.voice_command_profiles[code].numbers['my pair'],2,'number phrase survives UI serialization');
+  assert(!fixture.settings.speech.voice_command_profiles[code].replace_numbers,'adding to a catalog does not freeze its defaults');
+  assert(!(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2)),code+' catalog fits viewport');
+ }
  assert.deepEqual(errors,[]);assert(!(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2)),'no horizontal overflow');journeys++;await context.close();
 }}finally{await browser.close();await new Promise(r=>server.close(r));}console.log(JSON.stringify({journeys,languages:['pl','en'],viewports:[1440,390],errors:0}));})().catch(error=>{console.error(error);process.exit(1);});
