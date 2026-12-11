@@ -6,22 +6,11 @@ never create or cancel timers. Names are returned as data, not instructions.
 import re
 from conversation_end import normalize
 
-WORDS={
- 'en':'one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty',
- 'de':'eins zwei drei vier funf sechs sieben acht neun zehn elf zwolf dreizehn vierzehn funfzehn sechzehn siebzehn achtzehn neunzehn zwanzig',
- 'fr':'un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize dixsept dixhuit dixneuf vingt',
- 'es':'uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciseis diecisiete dieciocho diecinueve veinte',
- 'it':'uno due tre quattro cinque sei sette otto nove dieci undici dodici tredici quattordici quindici sedici diciassette diciotto diciannove venti',
- 'nl':'een twee drie vier vijf zes zeven acht negen tien elf twaalf dertien veertien vijftien zestien zeventien achttien negentien twintig'}
-NUMBERS={word:i for words in WORDS.values() for i,word in enumerate(words.split(),1)}
-NUMBERS.update(a=1,an=1,eine=1,einen=1,einer=1,ein=1,une=1,una=1,um=1,
- thirty=30,forty=40,fifty=50,sixty=60,dreissig=30,vierzig=40,funfzig=50,sechzig=60,
- trente=30,quarante=40,cinquante=50,soixante=60,treinta=30,cuarenta=40,cincuenta=50,sesenta=60,
- trenta=30,quaranta=40,cinquanta=50,sessanta=60,dertig=30,veertig=40,vijftig=50,zestig=60)
-UNITS={}
-for scale,words in ((1,'second seconds sekunde sekunden seconde secondes segundo segundos secondo secondi seconden'),
- (60,'minute minutes minuten minuto minutos minuti minuut'),(3600,'hour hours stunde stunden heure heures hora horas ora ore uur uren')):
- UNITS.update({word:scale for word in words.split()})
+from timer_vocabulary import time_data,extra_numbers
+NUMBERS={};UNITS={}
+for language in ('en','de','fr','es','it','nl'):
+ units,numbers=time_data(language);UNITS.update(units);NUMBERS.update(numbers)
+NUMBERS.update(extra_numbers())
 
 
 def number(words):

@@ -1,5 +1,14 @@
 name: Source tests
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        required: false
+        type: string
+        default: ""
 permissions:
   contents: read
 jobs:
@@ -10,6 +19,9 @@ jobs:
         python: ['3.12', '3.13']
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
@@ -34,4 +46,4 @@ jobs:
       - if: matrix.python == '3.12'
         run: .venv/bin/python tools/make_ui_fixture.py --output runtime/ui-test-fixtures.json
       - if: matrix.python == '3.12'
-        run: npm run test:ui && node tools/ui_onboarding_smoke.cjs runtime/ui-test-fixtures.json && node tools/ui_commands_smoke.cjs runtime/ui-test-fixtures.json && node tools/ui_deepseek_smoke.cjs runtime/ui-test-fixtures.json && node tools/ui_i18n_audit.cjs runtime/ui-test-fixtures.json
+        run: npm run test:ui && node tools/ui_onboarding_smoke.cjs runtime/ui-test-fixtures.json && node tools/ui_commands_smoke.cjs runtime/ui-test-fixtures.json && node tools/ui_deepseek_smoke.cjs runtime/ui-test-fixtures.json && node tools/ui_instructions_smoke.cjs runtime/ui-test-fixtures.json && node tools/ui_updates_smoke.cjs runtime/ui-test-fixtures.json && node tools/ui_room_ha_smoke.cjs runtime/ui-test-fixtures.json && node tools/ui_i18n_audit.cjs runtime/ui-test-fixtures.json

@@ -1,0 +1,86 @@
+name: Publish tested release
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing version tag, for example v0.8.1'
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ inputs.tag }}
+  cancel-in-progress: false
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    outputs:
+      commit: ${{ steps.tag.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate existing tag
+        id: tag
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          python -B -c "import os,sys;sys.path.insert(0,'app');from release_updates import version_key;t=os.environ['RELEASE_TAG'];assert t.startswith('v');version_key(t)"
+          git show-ref --verify "refs/tags/$RELEASE_TAG"
+          echo "commit=$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")" >> "$GITHUB_OUTPUT"
+  tests:
+    needs: resolve
+    uses: ./.github/workflows/tests.yml
+    with:
+      ref: ${{ needs.resolve.outputs.commit }}
+  build:
+    needs: [resolve, tests]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.resolve.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build and audit public source
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          python -B tools/build_release.py --version "$RELEASE_TAG" --output /tmp/spoofoogle-release
+          python -B tools/audit_release.py "/tmp/spoofoogle-release/spoofoogle-$(cat VERSION)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: updater-assets
+          path: |
+            /tmp/spoofoogle-release/*.tar.gz
+            /tmp/spoofoogle-release/release.json
+            /tmp/spoofoogle-release/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 7
+  publish:
+    needs: [resolve, tests, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.resolve.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: updater-assets
+          path: /tmp/spoofoogle-release
+      - name: Upload to draft, verify downloads, then publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ inputs.tag }}
+          RELEASE_COMMIT: ${{ needs.resolve.outputs.commit }}
+        run: python -B tools/publish_release.py --repository "$GH_REPO" --tag "$RELEASE_TAG" --commit "$RELEASE_COMMIT" --assets /tmp/spoofoogle-release

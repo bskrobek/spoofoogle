@@ -16,7 +16,6 @@ from contextlib import ExitStack
 
 from speech_system_messages import message as system_message
 from speech_languages import transcription_language,instruction
-from speech_preferences import load as load_speech_preferences
 from faster_whisper import WhisperModel
 from faster_whisper.vad import get_speech_timestamps, VadOptions
 from audio_input import decode_flac, flac_headers
@@ -28,7 +27,7 @@ from utterance_claim import claim as claim_utterance
 from acoustic_utterance import observe_native as observe_acoustic_native
 from mini_timers import timer_dispatch_scope,DuplicateTimerCommand
 from speaker_echo import AssistantEcho,match as match_speaker_echo,remember as remember_speaker_playback
-from conversation_end import matches as is_conversation_end
+from local_voice_commands import matches as command_matches
 from cast_offline_reference_sender import canonical_frame
 from privacy import metric,save_recording,temp_root
 from speech_preferences import DEFAULT_PROMPT,load as load_speech_preferences
@@ -224,7 +223,7 @@ class Engine:
                             report['arbitration_reason']=result.get('reason')
                             raise ArbitrationLost()
                     def reject_speaker_echo(text):
-                        if continuation and not is_conversation_end(text,load_speech_preferences(ROOT)['conversation_end_phrases']):
+                        if continuation and not command_matches(ROOT,'conversation_end',text):
                             echo=match_speaker_echo(ROOT,text,continuation=True,
                                 speech_start=audio_begin+speech[0]['start']/16000,
                                 speech_end=audio_begin+speech[-1]['end']/16000)
@@ -248,7 +247,7 @@ class Engine:
                                  len(question), report['audio_seconds'])
                     history = self.memory.messages()
                     report['history_messages'] = len(history)
-                    ending=is_conversation_end(question,load_speech_preferences(ROOT)['conversation_end_phrases'])
+                    ending=command_matches(ROOT,'conversation_end',question)
                     from native_timer_probe import consume as consume_native_timer_probe, ProbeClaimed
                     native_probe=consume_native_timer_probe(question,ROOT) if not uncertain else None
                     if native_probe:
@@ -291,7 +290,7 @@ class Engine:
                             native_probe=consume_native_timer_probe(candidate,ROOT)
                             if native_probe:raise ProbeClaimed()
                             question=candidate
-                            ending=is_conversation_end(question,load_speech_preferences(ROOT)['conversation_end_phrases'])
+                            ending=command_matches(ROOT,'conversation_end',question)
                             return candidate
                         try:
                             check_cancelled()

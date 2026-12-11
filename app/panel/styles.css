@@ -234,3 +234,9 @@ textarea{width:100%;border:1px solid #dfe6dc;border-radius:9px;padding:12px;back
 .activity-api-error{display:block;max-width:230px;margin:6px auto 0;color:var(--muted);font-size:10px;line-height:1.5;text-align:center;white-space:normal}
 
 .native-timer-guide{padding-left:22px;line-height:1.7}.native-timer-guide li+li{margin-top:10px}
+
+.updates-card .button-row{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}.updates-card code{overflow-wrap:anywhere}.release-notes{white-space:pre-wrap;overflow-wrap:anywhere}
+
+.local-room-fields{border:0;padding:0;margin:0;min-width:0}.room-ha-sync{margin:16px 0}.room-ha-sync p{margin:6px 0}
+
+.voice-commands-form .command-source{display:block;margin:4px 0 8px;line-height:1.5}.command-source .text-button{font-size:inherit;padding:0}

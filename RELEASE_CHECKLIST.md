@@ -18,6 +18,11 @@
 - Confirm fresh installs enable transcripts with six-hour retention, recordings remain off and reruns preserve an explicit opt-out.
 - Review both READMEs, all EN/PL guides, the backend contract and generated diagrams/screenshots for consistent behavior. Artwork must use synthetic data only.
 
+- Reject conflicting shared/speaker voice settings before writing. Simulate partial writes, failed readback, interrupted recovery and cleanup/audit failures after a committed save.
+- Check rollback of new data and changed file/link/directory types. Preserve displaced data outside live configuration and verify repeated recovery never follows a retained symlink.
+- Verify a second installer run recognizes all four owned units, and cancel-all handles an empty timer store without attempting native cancellation through Cast.
+- Verify command/instruction catalog updates preserve language-scoped edits, migrate old endings, and keep factory/user data ownership separate.
+
 ## Packaging and publication
 
 - Verify fresh dependency installation and selected model download/synthesis separately from source tests. Exercise installer `--dry-run` and inspect generated units without installing on a production host.
@@ -26,3 +31,11 @@
 - Keep MIT source licensing separate from third-party/model licenses. Retain the firmware/TLS limitations and require per-device voice confirmation.
 - Enable private vulnerability reporting on the destination GitHub repository.
 - Publish only reviewed clean source after explicit release approval. A local edit, test, export or Ubuntu deployment is not publication authorization.
+
+## Updater release gate
+
+- Follow [the release workflow](docs/en/updates.md#release-compatibility-and-publishing); align version files with tools/prepare_release.py before committing/tagging.
+- Run **Publish tested release** for an existing tag. Require the exact tagged commit to pass Python 3.12/3.13, browser tests, source export and privacy audit before a write-enabled publish job runs.
+- Keep assets private in a draft until uploaded bytes are verified. Retry drafts only; never overwrite a public release or reuse its tag. Use prerelease suffixes for test versions.
+- Exercise a real update on a separate Ubuntu/Debian installation: preserve OAuth, speaker identities, HA mapping, AI credentials, transcript settings and models; confirm startup and a spoken response. Test startup failure/rollback and interrupted recovery in isolation.
+- Schema/protocol/service changes need a separately tested migration or administrator upgrade; do not offer unsupported releases as automatic updates.

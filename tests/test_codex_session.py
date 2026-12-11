@@ -73,4 +73,4 @@ class InstructionRefreshTests(unittest.TestCase):
             session.rpc=Mock(return_value={'thread':{'id':'synthetic'}})
             with patch('codex_session.selected_model',return_value='synthetic-current-model'):session.new_thread()
             self.assertEqual(session.rpc.call_args.args[1]['model'],'synthetic-current-model')
-            self.assertTrue(session.rpc.call_args.args[1]['developerInstructions'].startswith('Exact configured instructions\n\nRespond in Polish (pl).'))
+            self.assertTrue(session.rpc.call_args.args[1]['developerInstructions'].startswith('Exact configured instructions\n\nOdpowiadaj po polsku (pl),'))

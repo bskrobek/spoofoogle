@@ -57,3 +57,31 @@ class SpeechPreferenceTests(unittest.TestCase):
    self.assertFalse(result['changed']);tool.assert_not_called()
    with self.assertRaises(ValueError):panel_areas.save_aliases('office',['biuro'],expected=['old'])
    tool.assert_not_called()
+
+
+ def test_factory_hint_follows_recognition_language_without_changing_voice(self):
+  from speech_languages import PROFILES
+  with tempfile.TemporaryDirectory() as d:
+   root=Path(d)/'app';root.mkdir()
+   save_settings({'speech':{'whisper_language':'en','whisper_prompt':PROFILES['en']['prompt']}},root)
+   result=save_settings({'speech':{'whisper_language':'pl','whisper_prompt':PROFILES['en']['prompt']}},root)
+   self.assertEqual(result['speech']['whisper_prompt'],PROFILES['pl']['prompt'])
+   self.assertEqual(result['speech']['piper_voice'],'pl_PL-gosia-medium')
+
+ def test_existing_factory_hint_mismatch_is_repaired_on_language_save(self):
+  from speech_languages import PROFILES
+  old={**prefs.DEFAULTS,'whisper_language':'pl','whisper_prompt':PROFILES['en']['prompt']}
+  self.assertEqual(prefs.align_default_prompt(old,{'whisper_language':'pl'})['whisper_prompt'],PROFILES['pl']['prompt'])
+
+ def test_custom_hint_and_explicit_new_hint_are_not_replaced(self):
+  from speech_languages import PROFILES
+  custom='Lamp names: desk and stairs.'
+  self.assertEqual(prefs.align_default_prompt({'whisper_prompt':custom},{'whisper_language':'pl'}),{'whisper_language':'pl'})
+  explicit={'whisper_language':'pl','whisper_prompt':custom}
+  self.assertEqual(prefs.align_default_prompt({'whisper_prompt':PROFILES['en']['prompt']},explicit),explicit)
+
+ def test_auto_and_non_language_edits_preserve_hints(self):
+  from speech_languages import PROFILES
+  old={'whisper_prompt':PROFILES['en']['prompt']}
+  self.assertEqual(prefs.align_default_prompt(old,{'whisper_language':'auto'}),{'whisper_language':'auto'})
+  self.assertEqual(prefs.align_default_prompt(old,{'whisper_beam_size':5}),{'whisper_beam_size':5})

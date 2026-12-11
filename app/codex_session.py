@@ -46,12 +46,9 @@ class Session:
             self.new_thread()
             # Prepare the HA acknowledgement in this very MCP connection while
             # warming the model, rather than during the first spoken command.
-            self.answer('Przygotowanie sesji, nie polecenie użytkownika. '
-                'Wykonaj wyłącznie odczyt ha_get_skill_guide z '
-                'file="references/device-control.md". Główna instrukcja jest już w AGENTS.md. '
-                'Przeczytaj wynik i zachowaj instrukcję w kontekście tej sesji. '
-                'Nie wywołuj innych narzędzi, usług HA ani żadnego sterowania. '
-                'Jeśli odczyt się nie uda, nie ponawiaj. Odpowiedz tylko: gotowe.')
+            from assistant_instruction_catalog import catalog
+            from speech_languages import selected
+            self.answer(catalog(selected(self.workspace.parent))['mcp_warmup'])
         except Exception:
             self.close()
             raise

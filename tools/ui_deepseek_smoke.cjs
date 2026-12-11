@@ -19,6 +19,7 @@ const root=path.join(__dirname,'../app/panel'),fixtures=JSON.parse(fs.readFileSy
    else if(endpoint==='/api/codex/models')result={models:[{id:'synthetic-codex-model',name:'Synthetic Codex'}]};
    else if(endpoint==='/api/ai'&&route.request().postDataJSON().backend==='codex'){const data=route.request().postDataJSON();requests.push({endpoint,data});state.ai_backend={...state.ai_backend,backend:'codex',cli_model:data.cli_model,revision:'synthetic-cli-saved'};result={ai_backend:state.ai_backend};}
    else if(endpoint==='/api/ai'){const data=route.request().postDataJSON();requests.push({endpoint,data});const profile={backend:'deepseek',model:data.model,web_search:false,api_key_configured:true,api_key_saved:true,connection_check:{ok:true}};state.ai_backend={...state.ai_backend,...profile,revision:'synthetic-saved',providers:{...state.ai_backend.providers,deepseek:profile}};result={ai_backend:state.ai_backend};}
+   else if(endpoint==='/api/settings'){const data=route.request().postDataJSON();requests.push({endpoint,data});Object.assign(state.settings.agent,data.agent);state.settings.revision='assistant-preferences-saved';result={settings:state.settings};}
    else if(endpoint==='/api/areas')result={areas:[],devices:[]};
    else result={codex_auth:state.codex_auth,models:[]};
    await route.fulfill({contentType:'application/json',body:JSON.stringify(result)});
@@ -54,7 +55,35 @@ const root=path.join(__dirname,'../app/panel'),fixtures=JSON.parse(fs.readFileSy
   await page.locator('[data-cli-models]').click();await page.waitForFunction(()=>[...document.querySelector('#cli-model').options].some(o=>o.value==='synthetic-codex-model'));
   await page.locator('#cli-model').selectOption('synthetic-codex-model');await page.locator('#ai-backend-form button[type=submit]').click();await page.waitForFunction(()=>state.ai_backend.revision==='synthetic-cli-saved');
   const cliSave=requests.filter(r=>r.endpoint==='/api/ai').at(-1).data;assert.equal(cliSave.backend,'codex');assert.equal(cliSave.cli_model,'synthetic-codex-model');assert.equal(await page.locator('#cli-model').inputValue(),'synthetic-codex-model');
-  await page.locator('[data-settings-section=responses]').click();assert.equal(await page.locator('#agent-form [name=cli_model]').count(),0);assert(await page.locator('#effort').isVisible());assert.deepEqual(errors,[]);
+  await page.locator('[data-settings-section=responses]').click();assert.equal(await page.locator('#agent-form [name=cli_model]').count(),0);assert(await page.locator('#effort').isVisible());
+  await page.locator('#agent-form details summary').click();
+  assert.equal(await page.locator('#assistant-name').count(),1);
+  assert.equal(await page.locator('#agent-form #assistant-name').count(),0,'identity belongs in Context');
+  assert.equal(await page.locator('#assistant-temperature').inputValue(),'celsius');
+  assert.equal(await page.locator('#assistant-time-format').inputValue(),'24h');
+  assert.equal(await page.locator('#assistant-timezone').inputValue(),'server');
+  await page.locator('#assistant-temperature').selectOption('fahrenheit');await page.locator('#assistant-time-format').selectOption('12h');await page.locator('#assistant-timezone').fill('Europe/Warsaw');
+  await page.locator('#agent-form button:not([type])').click();await page.waitForFunction(()=>!savingSettings&&!dirty);
+  const preferenceSave=requests.findLast(x=>x.endpoint==='/api/settings').data;
+  assert.equal(preferenceSave.agent.temperature_unit,'fahrenheit');assert.equal(preferenceSave.agent.timezone,'Europe/Warsaw');assert.equal(preferenceSave.agent.time_format,'12h');
+  assert(!Object.hasOwn(preferenceSave.agent,'assistant_name'),'answer saves do not overwrite identity');
+  await page.locator('[data-settings-section=context]').click();
+  assert(await page.locator('#assistant-name').isVisible());assert(await page.locator('#house-default-instructions').isVisible());
+  assert.equal(await page.locator('#house-default-instructions').getAttribute('readonly'),'');
+  assert.equal(await page.locator('#house-context-form #house-default-instructions').count(),0,'base instructions use a separate form from household facts');
+  const oldHouse=await page.locator('#house-context').inputValue();
+  await page.locator('#assistant-name').fill('Astra');await page.locator('#assistant-gender').selectOption('feminine');
+  await page.evaluate(()=>refresh({background:true}));assert.equal(await page.locator('#assistant-name').inputValue(),'Astra');
+  await page.locator('#assistant-identity-form button:not([type])').click();await page.waitForFunction(()=>!savingSettings&&!dirty);
+  const identitySave=requests.findLast(x=>x.endpoint==='/api/settings').data;
+  assert.deepEqual(identitySave.agent,{assistant_name:'Astra',grammatical_gender:'feminine'});
+  assert.equal(await page.locator('#house-context').inputValue(),oldHouse,'showing instructions does not fill the user context');
+  await page.reload();await page.locator('[data-settings-section=context]').click();
+  assert.equal(await page.locator('#assistant-name').inputValue(),'Astra');
+  await page.locator('[data-settings-section=responses]').click();await page.locator('#agent-form details summary').click();
+  assert.equal(await page.locator('#assistant-temperature').inputValue(),'fahrenheit');
+  await page.locator('.header-actions [data-ui-language]').selectOption(nextLanguage);
+assert.deepEqual(errors,[]);
   const billing=await page.evaluate(()=>{const backend=state.ai_backend,picker=document.querySelector('#ai-provider'),before=picker.value;try{state.ai_backend={...backend,backend:'openai',providers:{...backend.providers,openai:{last_error:{error_code:'insufficient_balance'}}}};picker.value='openai';return {status:aiBackendStatus(),balance:recentTable([{timestamp:1,stream:1,route:'ai',ai_backend:'openai',ai_error:true,ai_error_code:'insufficient_balance'}]),rate:recentTable([{timestamp:1,stream:1,route:'ai',ai_backend:'deepseek',ai_error:true,ai_error_code:'rate_limited'}]),old:recentTable([{timestamp:1,stream:1,route:'ai',ai_backend:'openai',ai_error:true}]),action:recentTable([{timestamp:1,stream:1,route:'ai',ai_backend:'openai',ai_error:true,ai_error_code:'insufficient_balance',ai_action_unconfirmed:true}])};}finally{state.ai_backend=backend;picker.value=before;}});
   assert(billing.status.includes(nextLanguage==='pl'?'Brak środków API':'No API credit'));assert(!billing.status.includes('is-connected'));assert(billing.balance.includes('amber'));assert(billing.rate.includes(nextLanguage==='pl'?'Limit zapytań':'Request limit'));assert(billing.old.includes(nextLanguage==='pl'?'Błąd API':'API error'));assert(billing.action.includes(nextLanguage==='pl'?'Brak potwierdzenia HA':'HA unconfirmed'));
   await page.locator('nav [data-page=timers]').click();await page.evaluate(()=>{selectedSpeaker=state.speakers[0].speaker_id;state.timers_enabled=true;state.timer_panel_create=false;state.settings.voice_commands={base_language:'en',phrases:{timer_create:['set a timer for {duration}'],timer_stop:['stop']},units:{seconds:['second','seconds']}};render();});

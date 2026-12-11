@@ -15,3 +15,10 @@ Downloaded-model load/synthesis checks validate the chosen artifacts, not speake
 The source exporter uses an allowlist and creates a manifest/archive. The release audit checks manifest integrity, common credential formats and an optional private identifier denylist. It does not replace manual review, remove secrets from prior git history or establish firmware trust. Inspect the final source, docs and synthetic artwork before publication.
 
 Installation-specific logs, account/credit responses, device identities, personal rooms and private test reports are deliberately excluded from this public document. See the [release checklist](RELEASE_CHECKLIST.md).
+
+
+## Prepublication regression scope
+
+Configuration tests now exercise transaction recovery and readback, conflicts across speaker overrides, committed-journal cleanup, language-scoped command migration and editable base instructions. Release tests cover repeated installer ownership checks, safe rollback of new data and file/link/directory replacements, and retained-object isolation. Native timer cancel-all and localized nonreplaying timeout paths have regressions too.
+
+The main branch contains the updater and maintainer release workflow; pushing source is not publishing an installable Release. A real tagged release/update on a separate installation remains a separate validation step. The CI workflow tests its exact selected commit on Python 3.12/3.13 and uses only synthetic browser/device fixtures.

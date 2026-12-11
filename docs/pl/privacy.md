@@ -32,3 +32,9 @@ Odczyt konta nie wysyła pytania AI ani akcji HA. DeepSeek otrzymuje własny klu
 ## Udostępnianie i wydania źródeł
 
 Kopie instalacji zawierają wrażliwą konfigurację, logi i tożsamości urządzeń. Nie publikuj runtime/, logs, modeli, OAuth, nagrań, zrzutów ruchu, kluczy ani logowania Codexa. Użyj [czystego eksportu](development.md), sprawdź manifest i uruchom audyt. .gitignore nie oczyszcza istniejącego commita ani archiwum. Ujawnione dane logowania unieważnij u wystawcy i sprawdź opublikowaną historię. Publiczne źródła nie zawierają danych domu/kont ani wag modeli. [Bezpieczeństwo](../../SECURITY.md).
+
+## Prywatne kopie
+
+Własne instrukcje asystenta, fakty o domu, mapowania lokalnych pokoi i edycje komend dla języków są danymi użytkownika. Transakcje konfiguracji zachowują wybrane pierwotne pliki/dowiązania w `runtime/settings_backups/`, a migracje dawnych komend w `runtime/config_migrations/`. Kopie wydań w `runtime/updates/backups/` mogą zawierać także klucze, dane tożsamości urządzeń oraz logi/transkrypcje procesów. Te prywatne katalogi są wyłączone z eksportów źródeł i pozostają lokalnie.
+
+Retencja transkrypcji wynosząca sześć godzin dotyczy bieżących logów, a nie wcześniejszej prywatnej kopii. Kopie nie są automatycznie usuwane. Przed usunięciem niepotrzebnych kopii sprawdź, czy operacja została zakończona; nigdy nie usuwaj niedokończonej transakcji ani środowiska używanego przez `.venv`. [Odzyskiwanie i przechowywanie kopii](updates.md).

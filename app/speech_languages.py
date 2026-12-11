@@ -6,32 +6,25 @@ WHISPER_MODELS=('tiny','base','small','medium')
 PROFILES={
  'pl':{'name':'Polski','english_name':'Polish','voice':'pl_PL-gosia-medium',
   'preview':'Dzień dobry. To próbka polskiego głosu Twojego domowego asystenta.',
-  'prompt':'Polecenia domowe: włącz światło, wyłącz światło, ustaw timer, jaka jest temperatura?',
-  'end_phrases':['stop','koniec','dziękuję','to wszystko']},
+  'prompt':'Polecenia domowe: włącz światło, wyłącz światło, ustaw timer, jaka jest temperatura?'},
  'en':{'name':'English','english_name':'English','voice':'en_US-lessac-medium',
   'preview':'Hello. This is a sample of your local home assistant voice.',
-  'prompt':'Home assistant commands: turn on the lights, turn off the lights, set a timer, what is the temperature?',
-  'end_phrases':['stop','thank you','thanks','that is all']},
+  'prompt':'Home assistant commands: turn on the lights, turn off the lights, set a timer, what is the temperature?'},
  'de':{'name':'Deutsch','english_name':'German','voice':'de_DE-thorsten-medium',
   'preview':'Guten Tag. Dies ist eine Sprachprobe deines lokalen Assistenten.',
-  'prompt':'Haussteuerung: Licht einschalten, Licht ausschalten, Timer stellen, wie hoch ist die Temperatur?',
-  'end_phrases':['stop','stopp','danke','das ist alles']},
+  'prompt':'Haussteuerung: Licht einschalten, Licht ausschalten, Timer stellen, wie hoch ist die Temperatur?'},
  'fr':{'name':'Français','english_name':'French','voice':'fr_FR-siwis-medium',
   'preview':'Bonjour. Voici un exemple de la voix de votre assistant local.',
-  'prompt':'Commandes domotiques : allume la lumière, éteins la lumière, règle un minuteur, quelle est la température ?',
-  'end_phrases':['stop','merci','c est tout']},
+  'prompt':'Commandes domotiques : allume la lumière, éteins la lumière, règle un minuteur, quelle est la température ?'},
  'es':{'name':'Español','english_name':'Spanish','voice':'es_ES-davefx-medium',
   'preview':'Hola. Esta es una muestra de la voz de tu asistente local.',
-  'prompt':'Domótica: enciende la luz, apaga la luz, pon un temporizador, cuál es la temperatura?',
-  'end_phrases':['stop','gracias','eso es todo']},
+  'prompt':'Domótica: enciende la luz, apaga la luz, pon un temporizador, cuál es la temperatura?'},
  'it':{'name':'Italiano','english_name':'Italian','voice':'it_IT-paola-medium',
   'preview':'Buongiorno. Questa è una prova della voce del tuo assistente locale.',
-  'prompt':'Domotica: accendi la luce, spegni la luce, imposta un timer, qual è la temperatura?',
-  'end_phrases':['stop','grazie','e tutto']},
+  'prompt':'Domotica: accendi la luce, spegni la luce, imposta un timer, qual è la temperatura?'},
  'nl':{'name':'Nederlands','english_name':'Dutch','voice':'nl_NL-pim-medium',
   'preview':'Hallo. Dit is een voorbeeld van de stem van je lokale assistent.',
-  'prompt':'Huisbediening: doe het licht aan, doe het licht uit, zet een timer, wat is de temperatuur?',
-  'end_phrases':['stop','bedankt','dank je','dat is alles']},
+  'prompt':'Huisbediening: doe het licht aan, doe het licht uit, zet een timer, wat is de temperatuur?'},
 }
 
 def normalize_language(value,allow_auto=False):
@@ -52,15 +45,17 @@ def transcription_language(settings):
  return None if value=='auto' else value
 
 def instruction(root):
+ from assistant_instruction_catalog import speech_instruction
  code=selected(root)
- return 'Respond in '+PROFILES[code]['english_name']+' ('+code+'). This explicit speech-language choice takes precedence over examples in other languages. Use concise, natural speech without Markdown. Preserve device names and entity identifiers.'
+ return speech_instruction(code,PROFILES[code]['english_name'])
 
 def installation_preferences(language='en',model='base',whisper_language=None,voice=None):
  code=normalize_language(language)
  if model not in WHISPER_MODELS:raise ValueError('Unsupported Whisper model')
- return {'speech_language':code,'whisper_language':normalize_language(whisper_language or code,allow_auto=True),
-         'whisper_model':model,'whisper_prompt':PROFILES[code]['prompt'],'room_aliases':{},
-         'piper_voice':voice or PROFILES[code]['voice'],'conversation_end_phrases':PROFILES[code]['end_phrases']}
+ recognition=normalize_language(whisper_language or code,allow_auto=True)
+ return {'speech_language':code,'whisper_language':recognition,
+         'whisper_model':model,'whisper_prompt':PROFILES[code if recognition=='auto' else recognition]['prompt'],'room_aliases':{},
+         'piper_voice':voice or PROFILES[code]['voice']}
 
 def duration_text(seconds,language):
  names={

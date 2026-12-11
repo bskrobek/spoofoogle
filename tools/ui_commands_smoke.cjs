@@ -9,8 +9,8 @@ try{for(const language of ['pl','en'])for(const width of [1440,390]){
  fixture.settings.runtime={state:'defaults',message:'Wspólne wartości domyślne'};fixture.settings.speech.whisper_model='base';fixture.voice_catalog.whisper_models=[{id:'base',installed:true}];
  const plUnits=structuredClone(fixture.settings.voice_commands.default_units),plNumbers=structuredClone(fixture.settings.voice_commands.default_numbers),enUnits={seconds:['second','seconds'],minutes:['minute','minutes'],hours:['hour','hours']},enNumbers={one:1,two:2,three:3};
  const pl=structuredClone(fixture.settings.voice_commands.defaults);const en={...pl,timer_create:['set a timer for {duration}'],timer_list:['list timers'],conversation_end:['stop','thank you']};
- const requests=[],errors=[];let serial=0;
- const update=()=>{const s=fixture.settings.speech,code=s.whisper_language||'pl',p=s.voice_command_profiles?.[code]||{},defaults=code==='pl'?pl:en,default_units=code==='pl'?plUnits:enUnits,default_numbers=code==='pl'?plNumbers:enNumbers,units=Object.fromEntries(Object.entries(default_units).map(([key,words])=>[key,[...new Set(((p.replace_units||[]).includes(key)?[]:words).concat(p.units?.[key]||[]))]]));fixture.settings.voice_commands={language:code,base_language:code==='pl'?'pl':'en',use_defaults:p.use_defaults!==false,custom:p.phrases||{},replace_actions:p.replace_actions||[],units,numbers:{...(p.replace_numbers?{}:default_numbers),...p.numbers},default_units,default_numbers,defaults};};update();
+ const requests=[],errors=[];let serial=0;let de=null;
+ const update=()=>{const s=fixture.settings.speech,code=s.whisper_language||'pl',p=s.voice_command_profiles?.[code]||{},defaults=code==='pl'?pl:code==='de'&&de?de:en,default_units=code==='pl'?plUnits:code==='de'&&de?{seconds:['sekunden'],minutes:['minuten'],hours:['stunden']}:enUnits,default_numbers=code==='pl'?plNumbers:code==='de'&&de?{zwei:2}:enNumbers,units=Object.fromEntries(Object.entries(default_units).map(([key,words])=>[key,[...new Set(((p.replace_units||[]).includes(key)?[]:words).concat(p.units?.[key]||[]))]]));fixture.settings.voice_commands={language:code,base_language:code==='pl'?'pl':code==='de'&&de?'de':'en',use_defaults:p.use_defaults!==false,custom:p.phrases||{},replace_actions:p.replace_actions||[],units,numbers:{...(p.replace_numbers?{}:default_numbers),...p.numbers},default_units,default_numbers,defaults};};update();
  const context=await browser.newContext({viewport:{width,height:1000}}),page=await context.newPage();await page.addInitScript(lang=>localStorage.setItem('spoofoogle.ui-language',lang),language);page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/api/**',async route=>{const url=new URL(route.request().url());let result={};
   if(url.pathname==='/api/session')result={configured:true,authenticated:true};
@@ -41,5 +41,29 @@ try{for(const language of ['pl','en'])for(const width of [1440,390]){
  await page.locator('#voice-commands-form [data-reset-voice-commands]').click();assert.equal(await page.locator('#command-timer_list').inputValue(),en.timer_list.join('\n'));
  assert.equal(requests.length,3,'reset is a draft until explicitly saved');await page.locator('#voice-commands-form button:not([type])').click();await page.waitForFunction(()=>!savingSettings&&!dirty);
  assert.deepEqual(fixture.settings.speech.voice_command_profiles.pl.phrases.timer_silence,['quiet robot'],'reset affects only the active language');
+
+ await page.locator('[data-settings-section=voice]').click();await page.locator('#whisper-language').selectOption('de');await page.locator('#whisper-save').click();await page.waitForFunction(()=>state.settings.voice_commands.language==='de'&&!savingSettings);await page.locator('[data-settings-section=commands]').click();
+ assert.equal(fixture.settings.voice_commands.base_language,'en');
+ await page.locator('#command-timer_cancel').fill('mein timer aus');await page.locator('#voice-commands-form button:not([type])').click();await page.waitForFunction(()=>!savingSettings&&!dirty);
+ const beforeGerman=structuredClone(fixture.settings.speech.voice_command_profiles.de);
+ assert.deepEqual(Object.keys(beforeGerman.phrases),['timer_cancel'],'saving one field does not freeze unrelated factory phrases');
+ de={...en,timer_create:['stelle timer auf {duration}'],timer_cancel:['stoppe timer'],timer_list:['zeige timer']};update();
+ await page.reload();await page.locator('[data-settings-section=commands]').click();await page.locator('#voice-commands-form').waitFor();
+ assert.equal(fixture.settings.voice_commands.base_language,'de');
+ assert.equal(await page.locator('#command-timer_create').inputValue(),de.timer_create.join('\n'));
+ assert.equal(await page.locator('#command-timer_cancel').inputValue(),'mein timer aus','new DE defaults do not overwrite the user field');
+ assert.equal(await page.locator('#command-unit-minutes').inputValue(),'minuten');
+ assert.equal(await page.locator('[data-reset-command-field="timer_cancel"]').count(),1);
+ await page.locator('#command-timer_list').fill('meine zaehler');await page.locator('#voice-commands-form button:not([type])').click();await page.waitForFunction(()=>!savingSettings&&!dirty);
+ assert.deepEqual(fixture.settings.speech.voice_command_profiles.de.phrases.timer_cancel,beforeGerman.phrases.timer_cancel);
+ assert(!Object.hasOwn(fixture.settings.speech.voice_command_profiles.de.phrases,'timer_create'));
+ await page.locator('[data-reset-command-field="timer_cancel"]').click();
+ assert.equal(await page.locator('#command-timer_cancel').inputValue(),'stoppe timer');
+ assert.deepEqual(fixture.settings.speech.voice_command_profiles.de.phrases.timer_cancel,['mein timer aus'],'field reset remains a draft');
+ await page.locator('#voice-commands-form button:not([type])').click();await page.waitForFunction(()=>!savingSettings&&!dirty);
+ assert(!fixture.settings.speech.voice_command_profiles.de.replace_actions.includes('timer_cancel'));
+ assert(!fixture.settings.speech.voice_command_profiles.de.phrases.timer_cancel?.length);
+ assert.deepEqual(fixture.settings.speech.voice_command_profiles.de.phrases.timer_list,['meine zaehler']);
+
  assert.deepEqual(errors,[]);assert(!(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2)),'no horizontal overflow');journeys++;await context.close();
 }}finally{await browser.close();await new Promise(r=>server.close(r));}console.log(JSON.stringify({journeys,languages:['pl','en'],viewports:[1440,390],errors:0}));})().catch(error=>{console.error(error);process.exit(1);});

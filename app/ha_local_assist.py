@@ -116,7 +116,7 @@ class Router:
                     state=self.tool('ha_get_state',{'entity_id':temperature['entity_id'],
                         'fields':['entity_id','state','attributes'],
                         'attribute_keys':['device_class','unit_of_measurement']})
-                    result_text=temperature_answer(temperature,state)
+                    result_text=temperature_answer(temperature,state,root=root)
                     route='handled';response_type='query_answer';target_count=1
                     self.last_local=time.monotonic()
                     return result_text
@@ -154,7 +154,11 @@ class Router:
                 self.conversation_id = conversation.get('conversation_id')
                 self.last_local = time.monotonic()
                 answer = speech(response)
-                if answer: return answer
+                if answer:
+                    if response_type=='query_answer':
+                        from assistant_presentation import format_temperatures
+                        return format_temperatures(answer,root)
+                    return answer
                 if failures: return system_message(root,'Home Assistant nie wykonał całego polecenia.')
                 return system_message(root,'Wykonano polecenie w Home Assistant.') if response_type == 'action_done' else system_message(root,'Home Assistant nie zwrócił odpowiedzi głosowej.')
             except Exception as error:

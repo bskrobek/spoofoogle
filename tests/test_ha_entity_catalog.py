@@ -90,7 +90,7 @@ class CatalogTests(unittest.TestCase):
                 self.assertEqual(result[0]['entity_id'],'light.example_office')
                 self.assertEqual(len(result),3)
                 self.assertNotIn('state',result[0])
-                self.assertIn('gabinet',result[0]['polish_area_word_stems'])
+                self.assertIn('gabinet',result[0]['area_aliases'])
                 multi=catalog.context('Swiatla w kuchni i gabinecie')
                 self.assertEqual({e['entity_id'] for e in multi},{e['entity_id'] for e in items})
 
@@ -104,3 +104,29 @@ class CatalogTests(unittest.TestCase):
                 result=catalog.context('Temperatura w biurze')
                 self.assertEqual(len(result),80)
                 self.assertEqual(result[0]['entity_id'],'sensor.office_temperature')
+
+    def test_english_domain_hints_keep_metadata_read_only(self):
+        entries=[{'entity_id':'light.room','area':'Room','state':'on'},{'entity_id':'switch.plug','area':'Room'},{'entity_id':'cover.blinds','area':'Room'},{'entity_id':'sensor.humidity','area':'Room'}]
+        with tempfile.TemporaryDirectory() as directory:
+            path=Path(directory)/'catalog.json';path.write_text(json.dumps({'updated':time.time(),'entities':entries}))
+            with patch.object(catalog,'CACHE',path):
+                for query,entity in [('Turn on the room lights','light.room'),('Smart plug in the room','switch.plug'),('Close the blinds','cover.blinds'),('What is the humidity','sensor.humidity')]:
+                    result=catalog.context(query);self.assertEqual(result[0]['entity_id'],entity);self.assertNotIn('state',result[0])
+                self.assertEqual(catalog.context('Book my flight'),[])
+    def test_english_read_prefetch_never_runs_for_control_or_compound_action(self):
+        from unittest.mock import Mock
+        client=Mock();client.rpc.return_value={'structuredContent':{'success':True,'has_more':False,'entities':[{'entity_id':'light.room','state':'on'}]}}
+        with patch.object(catalog,'Client',return_value=client) as factory:
+            for query in ('Which lights are on?','Are the lights off?','Please check the room lamps','Które światła są włączone?'):
+                self.assertIsNotNone(catalog.prefetch_states(query))
+            for call in client.rpc.call_args_list:
+                self.assertEqual(call.args[1]['name'],'ha_search');self.assertEqual(call.args[1]['arguments']['domain_filter'],'light')
+            factory.reset_mock();client.reset_mock()
+            for query in ('Turn off the lights','Which lights are on and turn them off','Check lights and lock the door','Are the lights on? Set the thermostat','Włącz światło','Sprawdź światła i wyłącz je'):
+                self.assertIsNone(catalog.prefetch_states(query))
+            factory.assert_not_called();client.rpc.assert_not_called()
+    def test_room_name_boundaries_do_not_rank_hall_as_hallway(self):
+        entries=[{'entity_id':'light.hall','area':'Hall'},{'entity_id':'light.hallway','area':'Hallway'}]
+        with tempfile.TemporaryDirectory() as directory:
+            path=Path(directory)/'catalog.json';path.write_text(json.dumps({'updated':time.time(),'entities':entries}))
+            with patch.object(catalog,'CACHE',path):self.assertEqual(catalog.context('Hallway lights')[0]['entity_id'],'light.hallway')

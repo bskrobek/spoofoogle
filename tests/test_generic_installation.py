@@ -96,8 +96,9 @@ class GenericInstallationTests(unittest.TestCase):
   path=Path(__file__).resolve().parents[1]/'linux/install_generic.py';spec=importlib.util.spec_from_file_location('install_generic_test',path);module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);return module
  def test_service_generation_uses_selected_user_and_path(self):
   units,rule=self.installer().render('/srv/voice project','alex','/home/alex',False)
-  self.assertEqual(set(units),{'mini-panel.service','mini-device-manager.service'})
+  self.assertEqual(set(units),{'mini-panel.service','mini-device-manager.service','mini-update.service','mini-update-recovery.service'})
   text=''.join(units.values())+rule
+  self.assertIn('Requires=mini-update-recovery.service',units['mini-panel.service']);self.assertIn(' recover',units['mini-update-recovery.service']);self.assertNotIn('CAP_NET_ADMIN',units['mini-update.service'])
   self.assertIn('User=alex',text);self.assertIn('/srv/voice project',text);self.assertIn('/home/alex',text)
   self.assertNotIn('/home/previous-owner',text);self.assertNotIn('192.168.50.',text)
   with self.assertRaises(ValueError):self.installer().render('/srv/app','invalid;user','/home/user',False)

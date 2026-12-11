@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "factory_lists": [
+    [
+      "koniec",
+      "stop",
+      "dzi\u0119kuj\u0119",
+      "dzi\u0119ki",
+      "to wszystko",
+      "wystarczy",
+      "nie trzeba",
+      "do widzenia",
+      "zako\u0144cz rozmow\u0119",
+      "koniec rozmowy",
+      "dzi\u0119kuj\u0119 bardzo",
+      "dzi\u0119ki wielkie",
+      "dzi\u0119kuj\u0119 to wszystko",
+      "dzi\u0119ki to wszystko",
+      "prosz\u0119 zako\u0144cz rozmow\u0119",
+      "stop prosz\u0119"
+    ],
+    [
+      "stop",
+      "koniec",
+      "dzi\u0119kuj\u0119",
+      "to wszystko"
+    ],
+    [
+      "stop",
+      "thank you",
+      "thanks",
+      "that is all"
+    ],
+    [
+      "stop",
+      "stopp",
+      "danke",
+      "das ist alles"
+    ],
+    [
+      "stop",
+      "merci",
+      "c est tout"
+    ],
+    [
+      "stop",
+      "gracias",
+      "eso es todo"
+    ],
+    [
+      "stop",
+      "grazie",
+      "e tutto"
+    ],
+    [
+      "stop",
+      "bedankt",
+      "dank je",
+      "dat is alles"
+    ]
+  ]
+}

@@ -1,4 +1,4 @@
-﻿import hashlib,json,tarfile,tempfile,unittest,zipfile
+import hashlib,json,tarfile,tempfile,unittest,zipfile
 from pathlib import Path
 from build_source import build
 
@@ -22,3 +22,16 @@ class SourceArchiveTests(unittest.TestCase):
    one=build(root,Path(d)/'one'/'Spoofoogle');two=build(root,Path(d)/'two'/'Spoofoogle')
    for name in ('archive','zip'):
     self.assertEqual(hashlib.sha256(Path(one[name]).read_bytes()).digest(),hashlib.sha256(Path(two[name]).read_bytes()).digest())
+
+ def test_version_line_endings_match_manifest_after_a_linux_checkout(self):
+  with tempfile.TemporaryDirectory() as d:
+   root=Path(d)/'source';(root/'app').mkdir(parents=True)
+   (root/'app/device_manager.py').write_bytes(b'# fixture\n')
+   (root/'VERSION').write_bytes(b'0.8.0-alpha.1\r\n')
+   result=build(root,Path(d)/'public');export=Path(result['directory'])
+   expected=b'0.8.0-alpha.1\n'
+   self.assertEqual((export/'VERSION').read_bytes(),expected)
+   row=next(row for row in json.loads((export/'SOURCE_MANIFEST.json').read_text()) if row['path']=='VERSION')
+   self.assertEqual(row['sha256'],hashlib.sha256(expected).hexdigest());self.assertEqual(row['bytes'],len(expected))
+   with tarfile.open(result['archive']) as package:
+    self.assertEqual(package.extractfile('public/VERSION').read(),expected)

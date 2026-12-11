@@ -3,24 +3,25 @@ from pathlib import Path
 from unittest.mock import patch
 import ha_catalog_sync as sync
 import ha_entity_catalog as catalog
+from local_command_catalog import catalog as command_catalog
 
 class SyncTests(unittest.TestCase):
     def test_commands_are_only_polish_and_english_and_exact(self):
-        self.assertEqual(set(sync.COMMANDS),{'pl','en'})
-        self.assertEqual(set(sync.STATUS_COMMANDS),{'pl','en'})
+        commands={code:command_catalog(code)['phrases']['ha_sync'] for code in ('pl','en')}
         with patch.object(sync,'request_sync',return_value={'state':'ready'}) as request,patch.object(sync,'message',side_effect=lambda root,text:text):
             from local_voice_commands import profile
-            for code,phrases in sync.COMMANDS.items():
+            for code,phrases in commands.items():
                 with patch.object(sync,'command_profile',return_value=profile({'whisper_language':code})):
                     for phrase in phrases:self.assertIn('Odświeżyłam',sync.handle(phrase,Path('/unused')))
-            self.assertEqual(request.call_count,sum(map(len,sync.COMMANDS.values())))
+            self.assertEqual(request.call_count,sum(map(len,commands.values())))
             self.assertIsNone(sync.handle('turn on sync devices lamp',Path('/unused')))
             self.assertIsNone(sync.handle('wyłącz urządzenia',Path('/unused')))
 
     def test_status_commands_do_not_start_a_job(self):
         with patch.object(sync,'status',return_value={'state':'idle'}),patch.object(sync,'request_sync') as request,patch.object(sync,'message',side_effect=lambda root,text:text):
             from local_voice_commands import profile
-            for code,phrases in sync.STATUS_COMMANDS.items():
+            for code in ('pl','en'):
+                phrases=command_catalog(code)['phrases']['ha_sync_status']
                 with patch.object(sync,'command_profile',return_value=profile({'whisper_language':code})):
                     for phrase in phrases:self.assertIn('Nie uruchomiono',sync.handle(phrase,Path('/unused')))
             request.assert_not_called()

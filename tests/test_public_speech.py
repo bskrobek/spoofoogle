@@ -7,6 +7,13 @@ from mini_timers import parse,command_for
 from native_timer_probe import native_command,confirmation
 
 class PublicSpeechTests(unittest.TestCase):
+ def test_install_hint_follows_whisper_instead_of_piper_language(self):
+  for voice_language,recognition in [('pl','en'),('en','pl'),('pl','de')]:
+   with self.subTest(voice_language=voice_language,recognition=recognition):
+    data=languages.installation_preferences(voice_language,whisper_language=recognition)
+    self.assertEqual(data['whisper_prompt'],languages.PROFILES[recognition]['prompt'])
+    self.assertEqual(data['speech_language'],voice_language)
+
  def test_response_language_reaches_instructions_without_rewriting_device_names(self):
   from agent_context import effective
   with tempfile.TemporaryDirectory() as d:
@@ -17,7 +24,7 @@ class PublicSpeechTests(unittest.TestCase):
     (root/'speech_preferences.json').write_text(json.dumps(data))
     context=effective(root)
     self.assertEqual(context['speech_language'],code)
-    self.assertIn('Respond in '+languages.PROFILES[code]['english_name'],context['system_instructions'])
+    self.assertIn('Odpowiadaj po polsku' if code=='pl' else 'Respond in '+languages.PROFILES[code]['english_name'],context['system_instructions'])
     self.assertEqual(context['current_voice_device']['room'],'Łazienka')
    self.assertIsNone(languages.transcription_language({'whisper_language':'auto'}))
    with self.assertRaises(ValueError):preferences.validate({'speech_language':'de','piper_voice':'pl_PL-gosia-medium'})

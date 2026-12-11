@@ -1,5 +1,5 @@
 """Portable Linux service generation and installation. --prepare never writes /etc."""
-import argparse,json,os,pwd,re,shutil,subprocess,sys
+import argparse,json,os,pwd,re,shlex,shutil,subprocess,sys
 from pathlib import Path
 
 def quote(value):
@@ -11,20 +11,50 @@ def render(project,user,home,legacy):
  project=Path(project).resolve();home=Path(home)
  if not re.fullmatch('[a-z_][a-z0-9_-]{0,31}',user):raise ValueError('Invalid service user')
  python=project/'.venv/bin/python';app=project/'app'
- def service(description,script,args='',capabilities='',after='network-online.target',extra=''):
+ def service(description,script,args='',capabilities='',after='network-online.target mini-update-recovery.service',extra=''):
   command=' '.join(quote(x) for x in (python,'-u','-B',app/script))
   path=':'.join(str(p) for p in (home/'bin',home/'.local/bin',Path('/usr/local/bin'),Path('/usr/bin'),Path('/bin')))
-  return f'[Unit]\nDescription={description}\nWants=network-online.target\nAfter={after}\n\n[Service]\nType=simple\nUser={user}\nWorkingDirectory={str(app).replace('%','%%')}\nEnvironment={quote("HOME="+str(home))}\nEnvironment={quote("PATH="+path)}\nEnvironment=PYTHONDONTWRITEBYTECODE=1\nExecStart={command}{" "+args if args else ""}\nRestart=on-failure\nRestartSec=5\nKillMode=control-group\nTimeoutStopSec=30\nAmbientCapabilities={capabilities}\nCapabilityBoundingSet={capabilities}\nNoNewPrivileges=true\nUMask=0077\n{extra}\n[Install]\nWantedBy=multi-user.target\n'
+  return f'[Unit]\nDescription={description}\nWants=network-online.target\nRequires=mini-update-recovery.service\nAfter={after}\n\n[Service]\nType=simple\nUser={user}\nWorkingDirectory={str(app).replace('%','%%')}\nEnvironment={quote("HOME="+str(home))}\nEnvironment={quote("PATH="+path)}\nEnvironment=PYTHONDONTWRITEBYTECODE=1\nExecStart={command}{" "+args if args else ""}\nRestart=on-failure\nRestartSec=5\nKillMode=control-group\nTimeoutStopSec=30\nAmbientCapabilities={capabilities}\nCapabilityBoundingSet={capabilities}\nNoNewPrivileges=true\nUMask=0077\n{extra}\n[Install]\nWantedBy=multi-user.target\n'
  units={
   'mini-panel.service':service('Mini local dashboard','panel_server.py','--port 8088'),
   'mini-device-manager.service':service('Mini Gen1 Gen2 device supervisor','device_manager.py',capabilities='CAP_NET_RAW CAP_NET_ADMIN')}
+ # The stdlib runner survives replacement of the panel and virtual environment.
+ runner=project/'runtime/updates/runner.py'
+ base_python=Path(getattr(sys,'_base_executable',sys.executable)).resolve()
+ units['mini-update.service']=f'[Unit]\nDescription=Spoofoogle release updater and recovery\nWants=network-online.target\nAfter=network-online.target\n\n[Service]\nType=oneshot\nUser={user}\nWorkingDirectory={str(project).replace("%","%%")}\nEnvironment={quote("HOME="+str(home))}\nEnvironment=PYTHONDONTWRITEBYTECODE=1\nExecStart={quote(base_python)} -B {quote(runner)} --project {quote(project)} worker\nRestart=on-failure\nRestartSec=5\nTimeoutStartSec=45min\nNoNewPrivileges=true\nUMask=0077\n\n[Install]\nWantedBy=multi-user.target\n'
+ units['mini-update-recovery.service']=f'[Unit]\nDescription=Spoofoogle interrupted update recovery\nAfter=local-fs.target\nBefore=mini-panel.service mini-device-manager.service mini-voice.service mini-network.service\n\n[Service]\nType=oneshot\nRemainAfterExit=yes\nUser={user}\nWorkingDirectory={str(project).replace("%","%%")}\nEnvironment={quote("HOME="+str(home))}\nEnvironment=PYTHONDONTWRITEBYTECODE=1\nExecStart={quote(base_python)} -B {quote(runner)} --project {quote(project)} recover\nTimeoutStartSec=45min\nNoNewPrivileges=true\nUMask=0077\n\n[Install]\nWantedBy=multi-user.target\n'
  if legacy:
   units['mini-voice.service']=service('Mini compatibility voice transport','offline_bot.py','--port 443 --seconds 0 --playback native --local-connectivity --observe-bootstrap',capabilities='CAP_NET_BIND_SERVICE')
   network=service('Mini compatibility scoped network transport','linux_network.py','--run',capabilities='CAP_NET_RAW CAP_NET_ADMIN',after='mini-voice.service network-online.target')
   network=network.replace('After=mini-voice.service network-online.target','After=mini-voice.service network-online.target\nRequires=mini-voice.service\nBindsTo=mini-voice.service\nPartOf=mini-voice.service').replace('WantedBy=multi-user.target','WantedBy=multi-user.target mini-voice.service')
   units['mini-network.service']=network
- rule='polkit.addRule(function(action, subject) {\n if (action.id === "org.freedesktop.systemd1.manage-units" && subject.user === '+json.dumps(user)+') {\n  var unit=action.lookup("unit"), verb=action.lookup("verb");\n  if ((unit === "mini-voice.service" || unit === "mini-network.service") && (verb === "start" || verb === "stop" || verb === "restart")) return polkit.Result.YES;\n }\n});\n'
+ rule='polkit.addRule(function(action, subject) {\n if (action.id === "org.freedesktop.systemd1.manage-units" && subject.user === '+json.dumps(user)+') {\n  var unit=action.lookup("unit"), verb=action.lookup("verb");\n  if ((unit === "mini-voice.service" || unit === "mini-network.service" || unit === "mini-device-manager.service" || unit === "mini-panel.service") && (verb === "start" || verb === "stop" || verb === "restart")) return polkit.Result.YES;\n  if (unit === "mini-update.service" && verb === "start") return polkit.Result.YES;\n }\n});\n'
  return units,rule
+
+
+def unit_belongs_to(name,text,project):
+ """Recognize our exact script and working directory, including updater units."""
+ project=Path(project).resolve()
+ scripts={'mini-panel.service':'panel_server.py','mini-device-manager.service':'device_manager.py',
+          'mini-voice.service':'offline_bot.py','mini-network.service':'linux_network.py'}
+ updater=name in ('mini-update.service','mini-update-recovery.service')
+ if not updater and name not in scripts:return False
+ expected=project/'runtime/updates/runner.py' if updater else project/'app'/scripts[name]
+ values={}
+ for line in text.splitlines():
+  key,sep,value=line.partition('=')
+  if sep and key.strip() in ('WorkingDirectory','ExecStart'):values[key.strip()]=value.strip()
+ try:command=[part.replace('%%','%') for part in shlex.split(values['ExecStart'])]
+ except (KeyError,ValueError):return False
+ working=values.get('WorkingDirectory','').replace('%%','%')
+ if working.startswith('"') and working.endswith('"'):
+  try:working=json.loads(working)
+  except ValueError:return False
+ if working!=str(project if updater else project/'app') or str(expected) not in command:return False
+ if updater:
+  position=command.index(str(expected))
+  return command[position+1:]==['--project',str(project),'worker' if name=='mini-update.service' else 'recover']
+ return True
 
 def prepare(project,user=None,network=None,verify_host=True):
  project=Path(project).resolve();sys.path.insert(0,str(project/'app'))
@@ -85,6 +115,14 @@ def main():
     shutil.copy2(source,target);target.chmod(0o600);os.chown(target,owner.pw_uid,owner.pw_gid)
   os.chown(backup,owner.pw_uid,owner.pw_gid)
  units,folder,deployment=prepare(project,args.user,network)
+ if not args.prepare and args.component=='manager':
+  from release_updates import record_install
+  updates=project/'runtime/updates';updates.mkdir(parents=True,exist_ok=True,mode=0o700)
+  shutil.copyfile(project/'app/release_updates.py',updates/'runner.py')
+  record_install(project)
+  account=pwd.getpwnam(deployment['service_user'])
+  for item in (updates,updates/'runner.py',updates/'installed.json'):
+   os.chown(item,account.pw_uid,account.pw_gid)
  if args.prepare:print(json.dumps({'generated':str(folder),'deployment':deployment},ensure_ascii=False));return
  if not (project/'.venv/bin/python').is_file():raise ValueError('Create the project virtual environment first')
  if args.component in ('panel','manager') and not (project/'runtime/panel_auth.json').is_file():raise ValueError('Set the panel password as the service user before installation')
@@ -92,12 +130,12 @@ def main():
  if not selected:raise ValueError('No compatibility voice profile; install the manager and add speakers from the panel')
  for name in selected:
   target=Path('/etc/systemd/system')/name
-  if target.exists() and str(project/'app') not in target.read_text(encoding='utf-8'):raise ValueError('Existing Mini unit belongs to another installation: '+name)
+  if target.exists() and not unit_belongs_to(name,target.read_text(encoding='utf-8'),project):raise ValueError('Existing Mini unit belongs to another installation: '+name)
  for name in selected:
   target=Path('/etc/systemd/system')/name
   if target.exists():
    old=target.read_text(encoding='utf-8')
-   if str(project/'app') not in old:raise ValueError('Existing Mini unit belongs to another installation: '+name)
+   if not unit_belongs_to(name,old,project):raise ValueError('Existing Mini unit belongs to another installation: '+name)
    shutil.copy2(target,target.with_suffix('.service.previous'))
   shutil.copyfile(folder/name,target);target.chmod(0o644)
  if args.component=='manager':
@@ -114,8 +152,12 @@ def main():
   else:
    for name in ('mini-network.service','mini-voice.service'):
     target=Path('/etc/systemd/system')/name
-    if target.exists() and str(project/'app') in target.read_text(encoding='utf-8'):systemctl('disable','--now',name)
-  systemctl('enable','mini-device-manager.service','mini-panel.service');systemctl('restart','mini-device-manager.service','mini-panel.service')
+    if target.exists() and unit_belongs_to(name,target.read_text(encoding='utf-8'),project):systemctl('disable','--now',name)
+  systemctl('enable','mini-update-recovery.service','mini-device-manager.service','mini-panel.service')
+  systemctl('start','mini-update-recovery.service')
+  marker=project/'runtime/updates/service-installed';marker.write_text('1',encoding='ascii')
+  os.chown(marker,account.pw_uid,account.pw_gid)
+  systemctl('restart','mini-device-manager.service','mini-panel.service')
  print('Portable services installed. Selected speaker profiles resume through the device manager.')
  if os.geteuid()==0:
   account=pwd.getpwnam(deployment['service_user'])

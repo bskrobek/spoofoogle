@@ -70,6 +70,9 @@ def command(root,data):
    value['step']=target
   elif action=='back':value['step']=STEPS[max(0,STEPS.index(step)-1)];value['completed']=False
   elif action=='next':
+   if step=='ha':
+    from local_room_ha import status as mapping_status
+    if mapping_status(root)['busy']:raise ValueError('Trwa stosowanie mapowania HA. Poczekaj na zakończenie.')
    if step=='google_home':
     from provisioning_control import status as pause_status,resume
     if data.get('confirmed') is not True:raise ValueError('Potwierdź zakończenie konfiguracji głośników w Google Home.')

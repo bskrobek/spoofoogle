@@ -97,6 +97,14 @@ class WizardTests(unittest.TestCase):
   self.assertTrue(wizard.status(self.root)['completed'])
   result=self.action('restart');self.assertFalse(result['completed']);self.assertEqual(result['step'],'google_home')
 
+ def test_ha_step_waits_for_room_mapping_before_voice_preparation(self):
+  self.step('ha')
+  atomic_json(self.root.parent/'runtime/local_room_ha.json',{'phase':'applying'})
+  with patch('mcp_settings.check') as check:
+   with self.assertRaises(ValueError):self.action(ha_choice='connect')
+  check.assert_not_called();self.assertEqual(wizard.status(self.root)['step'],'ha')
+
+
 class LocalRoomTests(unittest.TestCase):
  def setUp(self):
   self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup);self.root=Path(self.tmp.name)/'app';self.root.mkdir()
@@ -132,10 +140,16 @@ class LocalRoomTests(unittest.TestCase):
  def test_failed_ha_readback_does_not_save_a_local_assignment_as_success(self):
   room=self.save('create',name='Synthetic')['rooms'][0]
   with patch('panel_areas.areas',return_value=[{'id':'area-id','name':'HA room'}]):self.save('map',room_id=room['id'],ha_area_id='area-id')
-  speaker={'driver':'managed','speaker_id':'key','discovery_id':'cast-uuid','profile_ready':True}
-  with patch('speaker_registry.resolve',return_value=speaker),patch('speaker_rooms.read',return_value={'expected':{'device':'old-area'}}),patch('speaker_rooms.save',side_effect=RuntimeError):
-   with self.assertRaises(RuntimeError):self.save('assign',speaker_id='key',room_id=room['id'])
+  speaker={'driver':'managed','speaker_id':'key','discovery_id':'cast-uuid','profile_ready':True,'name':'Synthetic speaker'}
+  with patch('speaker_registry.resolve',return_value=speaker),patch('device_onboarding.manager_ready',return_value=True),patch('panel_areas.areas',return_value=[{'id':'area-id','name':'HA room'}]):
+   pending=self.save('assign',speaker_id='key',room_id=room['id'])
+  self.assertTrue(pending['ha_mapping']['busy'])
+  from local_room_ha import run
+  with patch('local_room_ha._apply',side_effect=RuntimeError),patch('local_room_ha._resume',return_value=[]):
+   run(self.root,pending['ha_mapping']['id'])
+  self.assertEqual(local_rooms.snapshot(self.root)['ha_mapping']['phase'],'failed')
   self.assertEqual(local_rooms.snapshot(self.root)['assignments'],{})
+
  def test_assigned_rooms_cannot_be_deleted_until_unassigned(self):
   room=self.save('create',name='Synthetic')['rooms'][0]
   atomic_json(local_rooms._path(self.root),{'rooms':[room],'assignments':{'speaker':room['id']}})

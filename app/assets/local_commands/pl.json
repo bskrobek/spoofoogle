@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "language": "pl",
+  "phrases": {
+    "timer_create": [
+      "ustaw timer na {duration}",
+      "ustaw timer na {duration} o nazwie {name}"
+    ],
+    "timer_cancel": [
+      "anuluj timer",
+      "wyłącz timer",
+      "anuluj timer {name}"
+    ],
+    "timer_cancel_all": [
+      "anuluj wszystkie timery",
+      "usuń wszystkie timery"
+    ],
+    "timer_list": [
+      "ile zostało na timerze",
+      "ile czasu zostało na timerze",
+      "ile zostało do końca timera",
+      "pokaż timery",
+      "jakie są timery",
+      "ile zostało na minutniku",
+      "ile czasu zostało",
+      "ile zostało"
+    ],
+    "timer_silence": [
+      "wycisz timer",
+      "wycisz minutnik",
+      "ucisz timer",
+      "zatrzymaj dzwonienie"
+    ],
+    "timer_stop": [
+      "stop",
+      "stop proszę"
+    ],
+    "conversation_end": [
+      "koniec",
+      "stop",
+      "dziękuję",
+      "dzięki",
+      "to wszystko",
+      "wystarczy",
+      "nie trzeba",
+      "do widzenia",
+      "zakończ rozmowę",
+      "koniec rozmowy",
+      "dziękuję bardzo",
+      "dzięki wielkie",
+      "dziękuję to wszystko",
+      "dzięki to wszystko",
+      "proszę zakończ rozmowę",
+      "stop proszę"
+    ],
+    "ha_sync": [
+      "zsynchronizuj urządzenia",
+      "synchronizuj urządzenia",
+      "odśwież urządzenia",
+      "odśwież listę urządzeń",
+      "zsynchronizuj encje",
+      "zsynchronizuj urządzenia z home assistanta"
+    ],
+    "ha_sync_status": [
+      "status synchronizacji urządzeń",
+      "sprawdź synchronizację urządzeń"
+    ]
+  },
+  "units": {
+    "seconds": [
+      "sekunda",
+      "sekundę",
+      "sekundy",
+      "sekund",
+      "sekundach",
+      "sek"
+    ],
+    "minutes": [
+      "minuta",
+      "minutę",
+      "minuty",
+      "minut",
+      "minutach",
+      "min"
+    ],
+    "hours": [
+      "godzina",
+      "godzinę",
+      "godziny",
+      "godzin",
+      "godzinach"
+    ]
+  },
+  "numbers": {
+    "jeden": 1,
+    "jedna": 1,
+    "jednej": 1,
+    "dwa": 2,
+    "dwie": 2,
+    "dwoch": 2,
+    "trzy": 3,
+    "cztery": 4,
+    "piec": 5,
+    "szesc": 6,
+    "siedem": 7,
+    "osiem": 8,
+    "dziewiec": 9,
+    "dziesiec": 10,
+    "jedenascie": 11,
+    "dwanascie": 12,
+    "trzynascie": 13,
+    "czternascie": 14,
+    "pietnascie": 15,
+    "szesnascie": 16,
+    "siedemnascie": 17,
+    "osiemnascie": 18,
+    "dziewietnascie": 19,
+    "dwadziescia": 20,
+    "trzydziesci": 30,
+    "czterdziesci": 40,
+    "piecdziesiat": 50,
+    "szescdziesiat": 60
+  }
+}

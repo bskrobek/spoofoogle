@@ -2,7 +2,7 @@
 import argparse,gzip,hashlib,json,re,tarfile,os,zipfile
 from pathlib import Path
 
-DOCS={'README.md','README.pl.md','LICENSE','THIRD_PARTY_NOTICES.md','install.sh','GENERIC_INSTALLATION.md','UI_BACKEND_CONTRACT.md','SECURITY.md','RELEASE_CHECKLIST.md','AUDIT_REPORT.md','.gitignore','.gitattributes','package.json','package-lock.json'}
+DOCS={'VERSION','update.sh','README.md','README.pl.md','LICENSE','THIRD_PARTY_NOTICES.md','install.sh','GENERIC_INSTALLATION.md','UI_BACKEND_CONTRACT.md','SECURITY.md','RELEASE_CHECKLIST.md','AUDIT_REPORT.md','.gitignore','.gitattributes','package.json','package-lock.json'}
 ASSETS={'control_config.grpc','mic_flac_header.bin','speech_template.grpc','speech_template_manifest.json'}
 DOC_IMAGES={'how-it-works-en.svg','how-it-works-pl.svg','spoofoogle-logo.png','ui-overview-en.png','ui-overview-pl.png','ui-speakers-en.png','ui-speakers-pl.png','ui-speech-en.png','ui-speech-pl.png','ui-collage-en.png','ui-collage-pl.png'}
 LINUX_FILES={'prepare_user.sh','requirements.txt','check_gosia.py','configure_install.py','install_generic.py','install_device_manager.sh','install_panel.sh','install_services.sh','install_codex.py'}
@@ -31,10 +31,10 @@ def selected_files(root):
             or len(parts)==3 and parts[:2]==('docs','assets') and path.name in DOC_IMAGES
             or len(parts)==3 and parts[:2]==('app','locales') and path.suffix=='.json'
             or len(parts)==3 and parts[:2]==('app','panel') and path.suffix in ('.js','.css','.html','.svg','.png','.ico')
-            or len(parts)==3 and parts[:2]==('app','voice_agent') and path.name=='AGENTS.md'
+            or len(parts)==3 and parts[:2]==('app','voice_agent') and path.name in ('AGENTS.md','AGENTS.en.md','AGENTS.pl.md','instructions.pl.json','instructions.en.json')
             or len(parts)==3 and parts[:2]==('app','public_tls') and path.suffix in ('.pem','.crt','.md')
             or len(parts)==3 and parts[:2]==('app','assets') and path.name in ASSETS
-            or len(parts)==4 and parts[:3]==('app','assets','music_intents') and path.suffix=='.json'
+            or len(parts)==4 and parts[:2]==('app','assets') and parts[2] in ('music_intents','local_commands','speech_compat','ha_intents') and path.suffix=='.json'
             or len(parts)==2 and parts[0]=='.github' and path.name=='FUNDING.yml'
             or len(parts)==3 and parts[:2]==('.github','workflows') and path.suffix=='.yml')
         if not allowed or not path.is_file():continue
@@ -46,7 +46,7 @@ def selected_files(root):
         if re.search(rb'(?i)sk-(?:proj-)?[a-z0-9_-]{40,}',data):
             raise ValueError('Potential API credential in source: '+str(relative))
         # Match .gitattributes so the manifest remains valid after a Linux checkout.
-        if path.suffix in ('.py','.sh','.js','.cjs','.json','.md','.yml','.css','.html','.txt','.svg') or path.name in ('LICENSE','.gitignore','.gitattributes'):
+        if path.suffix in ('.py','.sh','.js','.cjs','.json','.md','.yml','.css','.html','.txt','.svg') or path.name in ('LICENSE','VERSION','.gitignore','.gitattributes'):
             data=data.replace(b'\r\n',b'\n')
         yield relative,data
 

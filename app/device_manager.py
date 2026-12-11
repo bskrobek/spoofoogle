@@ -193,6 +193,10 @@ def main():
   while running:
    atomic_json(state,{'running':True,'updated':time.time(),'active_keys':list(supervisor.workers),'worker_limit':supervisor.max_workers})
    supervisor.reconcile();supervisor.tick();supervisor.resume_requested()
+   try:
+    from local_room_ha import supervise as supervise_room_mapping
+    supervise_room_mapping(ROOT)
+   except Exception as error:logging.warning('Room mapping supervisor failed: %s',type(error).__name__)
    if primary_job is not None:
     process=primary_job['process']
     if process.poll() is not None or time.monotonic()>primary_job['deadline']:

@@ -1,19 +1,10 @@
-"""Local speech recognition, selected AI backend and speech synthesis.
+"""Route recognized speech to local commands, Home Assistant and the selected AI backend.
 
 Does not change ARP, DNS, TLS or device configuration.
 """
-import argparse
-import ast
 import json
-import logging
-import os
 from pathlib import Path
-import time
 from speech_system_messages import message as system_message
-from speech_languages import transcription_language,instruction
-from speech_preferences import load as load_speech_preferences
-from faster_whisper import WhisperModel
-from audio_input import read_audio
 
 ROOT = Path(__file__).parent
 
@@ -75,9 +66,8 @@ def answer(question, history=None, retry_transcription=None):
         candidate=retry_transcription()
         if isinstance(candidate,str) and candidate.strip():
             candidate=candidate.strip()
-            from conversation_end import matches
-            from speech_preferences import load
-            if matches(candidate,load(ROOT)['conversation_end_phrases']):return ''
+            from local_voice_commands import matches
+            if matches(ROOT,'conversation_end',candidate):return ''
             if candidate!=question:
                 question=candidate
                 sync_response=handle_sync(question,ROOT)
@@ -107,44 +97,5 @@ def _deepseek_answer(question,history=None):
     return api_answer(question,history=history,backend='deepseek')
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('audio', type=Path)
-    parser.add_argument('--model', default='small', choices=['tiny', 'base', 'small', 'medium'])
-    args = parser.parse_args()
-    logging.basicConfig(level=logging.INFO, format='%(asctime)s %(message)s',
-                        handlers=[logging.FileHandler(ROOT / 'speech_pipeline.log', encoding='utf-8'), logging.StreamHandler()])
-    started = time.monotonic()
-    report = {'source': str(args.audio), 'model': args.model}
-    try:
-        if not args.audio.is_file():
-            raise FileNotFoundError(args.audio)
-        model = WhisperModel(args.model, device='cpu', compute_type='int8', local_files_only=True)
-        pcm = read_audio(args.audio)
-        report['audio_seconds'] = round(len(pcm) / 16000, 3)
-        segments, _ = model.transcribe(pcm, language=transcription_language(load_speech_preferences(ROOT)), beam_size=5, vad_filter=False)
-        question = ' '.join(segment.text for segment in segments).strip()
-        report['question'] = question
-        report['stt_seconds'] = round(time.monotonic()-started, 3)
-        logging.info('Whisper: %r', question)
-        if not question:
-            raise RuntimeError('No speech recognized; skipping LLM and playback')
-        text = answer(question)
-        report['answer'] = text
-        logging.info('DeepSeek: %r', text)
-        from test_cast_isolated import main as speak_on_mini
-        playback = speak_on_mini(text, report_name='pipeline_cast_result.json')
-        report['playback'] = playback
-        if not playback.get('finished'):
-            raise RuntimeError('Mini did not confirm completed playback')
-    except Exception as error:
-        report['error'] = str(error)
-        logging.exception('Saved-audio pipeline failed')
-    finally:
-        report['elapsed_seconds'] = round(time.monotonic()-started, 3)
-        (ROOT / 'speech_pipeline_result.json').write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
-        print(json.dumps(report, ensure_ascii=False, indent=2))
-
-
 if __name__ == '__main__':
-    main()
+    raise SystemExit('This is an internal voice-routing module. Start Spoofoogle through its dashboard and managed services.')

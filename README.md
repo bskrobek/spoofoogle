@@ -1,6 +1,6 @@
 # Spoofoogle
 
-[Polski](README.pl.md) · [First-run wizard](docs/en/first-run.md) · [Installation](docs/en/installation.md) · [Configuration](docs/en/configuration.md) · [Troubleshooting](docs/en/troubleshooting.md)
+[Polski](README.pl.md) · [First-run wizard](docs/en/first-run.md) · [Installation](docs/en/installation.md) · [Configuration](docs/en/configuration.md) · [Updates](docs/en/updates.md) · [Troubleshooting](docs/en/troubleshooting.md)
 
 > **Under active development · experimental alpha.** Features, installation and configuration may change. Bugs and incomplete flows are possible, and compatibility with every speaker or firmware version is not guaranteed. Test your own setup before relying on it for everyday use. Bug reports and contributions are welcome.
 
@@ -8,7 +8,7 @@ A local voice assistant bridge for Google Home Mini (Gen1) and Nest Mini (Gen2),
 
 **Native timers use the speaker's own timer protocol and built-in alert, rather than a Cast sound.** Cast handles music/media playback and speaker discovery; voice replies and native timer alerts do not use Cast TTS. This works with the original firmware, without installing a replacement wake-word detector.
 
-**Experimental release.** Compatibility depends on the speaker firmware. This project uses a TLS compatibility mechanism containing a known revoked intermediate certificate. Generating valid files does not establish that a speaker will accept them. Complete the guided voice test for each device. This is not a replacement firmware or an officially supported Google integration.
+**Firmware and TLS compatibility.** Compatibility depends on the speaker firmware. This project uses a TLS compatibility mechanism containing a known revoked intermediate certificate. Generating valid files does not establish that a speaker will accept them. Complete the guided voice test for each device. This is not a replacement firmware or an officially supported Google integration.
 
 <p align="center"><img src="docs/assets/spoofoogle-logo.png" alt="Spoofoogle voice assistant" width="720"></p>
 
@@ -95,11 +95,17 @@ The installer keeps an existing Codex CLI or installs a pinned official package 
 
 The complete dashboard supports English and Polish, independently of speech. The curated speech catalog offers Polish, English, German, French, Spanish, Italian and Dutch. Recognition can use a fixed language or automatic detection. Whisper models: `tiny`, `base`, `small`, `medium`; Piper voices can be downloaded and previewed in the browser. Downloading a model does not switch the speaker to it; save the selection after download completes.
 
-Local command defaults follow **Whisper recognition language**: Polish for PL, English for EN/auto/other languages. In **Speech and rooms → Local voice commands**, the fields already contain the current phrases, time units and number words. Edit, remove or add lines and save; **Restore defaults** fills the selected language’s preset again. Each recognition language keeps its own saved profile, with shared settings or per-speaker overrides.
+Local commands follow **Whisper recognition language** and load a matching JSON catalog when available, otherwise English (`auto` always uses EN). This release includes PL and EN catalogs. Your saved edits stay separate and survive catalog updates. In **Speech and rooms → Local voice commands**, the fields already contain the current phrases, time units and number words. Edit, remove or add lines and save; **Restore defaults** fills the selected language’s preset again. Each recognition language keeps its own saved profile, with shared settings or per-speaker overrides.
 
-Customize timer creation/cancellation, ringing-stop, conversation-ending and HA device-sync phrases. Timer templates accept `{duration}` and optional `{name}`; time-unit and number-word lists are editable too. Existing custom conversation endings are preserved. [Examples and command settings](docs/en/voice-commands.md).
+Customize timer creation/cancellation, ringing-stop, conversation-ending and HA device-sync phrases. Timer templates accept `{duration}` and optional `{name}`; time-unit and number-word lists are editable too. Older custom conversation-ending settings are migrated into the current command profiles without discarding user edits. [Examples and command settings](docs/en/voice-commands.md).
 
 Language availability does not mean every command has been tested on hardware in every language. Basic timer grammar has automated coverage; HA interpretation depends on your HA configuration. Local command handling and AI availability have different failure modes; see [configuration](docs/en/configuration.md).
+
+## Assistant preferences and instructions
+
+Set the assistant's name and grammatical form in **AI Assistant → Context**, and Celsius/Fahrenheit, 12/24-hour time and server/IANA timezone in **Responses**. Shared settings and speaker overrides reach Codex CLI, OpenAI and DeepSeek through the same context. The name affects replies; the built-in **Hey Google** wake phrase stays the same, and the selected Piper model determines the voice.
+
+Base instructions are visible in Context. Unlock to edit, Save to apply, or restore the factory text as a draft before saving. Each response language keeps its own custom version in user configuration. Factory base instructions are PL/EN; other response languages use the English base with an explicit instruction to answer in the selected language. Household facts remain separate from base instructions and automatic device/time data. [Detailed settings](docs/en/configuration.md).
 
 ## Dashboard and timers
 
@@ -108,6 +114,16 @@ AI connections/models are shared; response settings and speech/command profiles 
 Native timers belong to their speaker. In **Timers**, select a device and follow the five-second **voice** sound test using its saved phrases. Panel creation and the old three-second Cast test are not offered for native speakers; cross-speaker native cancellation is not implemented. An unconfirmed HA action or timer cancellation is never presented as confirmed. [Timer and API troubleshooting](docs/en/troubleshooting.md).
 
 The panel language does not change Whisper or custom commands: an EN dashboard with PL recognition intentionally shows Polish spoken examples, with a recognition-language label.
+
+## Updates
+
+Check and install versioned GitHub Releases in **Updates**, with a local backup and automatic recovery after a failed startup. Configuration, credentials, models and speaker profiles are preserved. Existing installations need one-time updater registration. [Update guide](docs/en/updates.md).
+
+Release publication runs tests against the exact tagged commit and verifies uploaded assets in a draft before making them public. See the update guide for the maintainer workflow.
+
+Only published, versioned Releases appear in the updater; a push to main does not create an update. Conflicting shared/speaker settings are rejected before saving, and failed settings writes can restore their previous values. Failed-release recovery retains newly created or replaced data privately, outside the restored live configuration.
+
+Backups contain private data and stay on the installation. Use the update guide for setup, recovery and release publishing; test the first published update on a separate installation.
 
 ## Safety and privacy
 
@@ -131,6 +147,9 @@ npm run test:ui
 node tools/ui_onboarding_smoke.cjs runtime/ui-test-fixtures.json
 node tools/ui_commands_smoke.cjs runtime/ui-test-fixtures.json
 node tools/ui_deepseek_smoke.cjs runtime/ui-test-fixtures.json
+node tools/ui_instructions_smoke.cjs runtime/ui-test-fixtures.json
+node tools/ui_updates_smoke.cjs runtime/ui-test-fixtures.json
+node tools/ui_room_ha_smoke.cjs runtime/ui-test-fixtures.json
 node tools/ui_i18n_audit.cjs runtime/ui-test-fixtures.json
 ```
 

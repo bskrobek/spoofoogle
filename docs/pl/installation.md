@@ -24,7 +24,7 @@ Gdy kreator poprosi o restart, najpierw uruchom okno pobierania, odłącz wskaza
 
 Domyślnym backendem AI jest Codex CLI. Jeśli nie zostanie wykryty, instalator pobiera przypiętą oficjalną paczkę, sprawdza SHA-256, instaluje ją w `~/.local/lib/mini-codex-WERSJA` i tworzy `~/bin/codex`. Obecny CLI jest zachowywany. Po instalacji zaloguj się przez panel; logowanie nie jest automatyzowane ani kopiowane. Home Assistant jest opcjonalny: przygotuj głośnik bez HA albo skonfiguruj wspólne połączenie w Asystent AI → Połączenia → Połączenie z Home Assistant.
 
-OpenAI API i DeepSeek API są opcjami eksperymentalnymi: `bash install.sh --ai-backend openai` albo `bash install.sh --ai-backend deepseek`. Po instalacji skonfiguruj własny klucz/model dostawcy w **Asystent AI → Połączenia**. Domyślny pozostaje Codex CLI. Adaptery mają testy automatyczne; pełną udaną odpowiedź API na fizycznym głośniku trzeba sprawdzić we własnej instalacji. Ponowne uruchomienie instalatora zachowuje wybrany backend; zmieniaj go w panelu.
+OpenAI API i DeepSeek API są opcjonalnymi backendami: `bash install.sh --ai-backend openai` albo `bash install.sh --ai-backend deepseek`. Po instalacji skonfiguruj własny klucz/model dostawcy w **Asystent AI → Połączenia**. Domyślny pozostaje Codex CLI. Adaptery mają testy automatyczne; pełną udaną odpowiedź API na fizycznym głośniku trzeba sprawdzić we własnej instalacji. Ponowne uruchomienie instalatora zachowuje wybrany backend; zmieniaj go w panelu.
 
 ## Opcje
 
@@ -41,7 +41,7 @@ Apt instaluje: python3-venv, python3-dev, build-essential, iproute2, nftables, l
 
 Modele pochodzą z ograniczonego publicznego katalogu. Piper korzysta z przypiętej rewizji, rozmiarów i sum kontrolnych, a potem przechodzi próbę syntezy. Whisper pobiera konkretną rewizję i przechodzi próbę lokalnego załadowania. Obok modeli zapisywane jest pochodzenie. Przed rozpowszechnianiem głosu przeczytaj jego kartę modelu.
 
-Ponowne uruchomienie zachowuje ustawienia i hasło. Zmiany języka istniejącej instalacji zapisuj w panelu. Przed aktualizacją zrób prywatną kopię całej instalacji. Czysta paczka źródeł nie jest kopią ustawień. Przed wymianą kodu zatrzymaj procesy, zachowaj lokalną konfigurację, modele i runtime, potem uruchom usługi i powtórz test głosowy.
+Ponowne uruchomienie zachowuje ustawienia i hasło. Zmiany języka istniejącej instalacji zapisuj w panelu. Do zmiany wersji używaj [Aktualizacji](updates.md); ponowny instalator przygotowuje lub naprawia bieżące źródła, a nie resetuje aplikację. Czysta paczka źródeł nie jest kopią ustawień. Przed ręczną wymianą kodu wykonaj prywatną kopię, zatrzymaj procesy i zachowaj konfigurację/modele/runtime, a potem uruchom usługi i powtórz test głosowy.
 
 ## Restart i ponowna konfiguracja
 
@@ -62,10 +62,14 @@ Nie uruchamiaj aplikacji jako root ani nie czyść całej zapory. Każdy głośn
 
 ## Zatrzymanie i usunięcie
 
-Najpierw wyłącz obsługę głośników w panelu:
+Najpierw wyłącz obsługę głośników w panelu. Sprawdź `bash update.sh status`: nie usuwaj instalacji podczas aktywnej lub nierozwiązanej aktualizacji. Zachowaj prywatną kopię potrzebnych danych.
+
+Po sprawdzeniu, że jednostki należą do tej instalacji, zatrzymaj i wyłącz jej zarządzane usługi:
 
 ```bash
-sudo systemctl disable --now mini-device-manager.service mini-panel.service
+sudo systemctl disable --now mini-device-manager.service mini-panel.service mini-update.service mini-update-recovery.service
 ```
 
-Przed usuwaniem plików potwierdź usunięcie reguł transportu tych głośników. Usuń wyłącznie jednostki `/etc/systemd/system/mini-device-manager.service` oraz `/etc/systemd/system/mini-panel.service` po sprawdzeniu, że ExecStart wskazuje tę instalację, i wykonaj `sudo systemctl daemon-reload`. Starsze jednostki voice/network występują tylko po migracji starszego profilu i wymagają osobnego sprawdzenia. Usunięcie katalogu usuwa też lokalne dane urządzeń i modele; zachowaj prywatną kopię, jeśli jest potrzebna.
+Potwierdź usunięcie reguł przechwytywania ruchu tych głośników. Usuń wyłącznie cztery sprawdzone pliki jednostek tej instalacji z `/etc/systemd/system/` i wykonaj `sudo systemctl daemon-reload`. Starsze usługi voice/network wymagają osobnego sprawdzenia właściciela i zatrzymania, jeśli występują. Plik `/etc/polkit-1/rules.d/49-mini-speakers.rules` usuń dopiero po potwierdzeniu zgodności z użytkownikiem usług i braku użycia przez inną instalację.
+
+Usunięcie katalogu projektu usuwa też lokalne dane urządzeń, kopie, środowiska aktualizatora i pobrane modele. Wcześniej zachowaj potrzebną prywatną kopię. Nie usuwaj środowiska wskazywanego przez `.venv`, gdy usługi nadal działają.

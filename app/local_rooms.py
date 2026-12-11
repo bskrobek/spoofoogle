@@ -14,7 +14,8 @@ def snapshot(root):
  value=_data(root)
  names={p.stem:read_json(p,{}).get('name') for p in (Path(root).parent/'runtime/speaker_preferences').glob('*.json')}
  revision=hashlib.sha256(json.dumps([value,names],sort_keys=True,ensure_ascii=True).encode()).hexdigest()
- return {**value,'revision':revision}
+ from local_room_ha import status as mapping_status
+ return {**value,'revision':revision,'ha_mapping':mapping_status(root)}
 
 @contextlib.contextmanager
 def locked(root):
@@ -35,6 +36,7 @@ def save(root,data):
  if not isinstance(data,dict) or set(data)-{'action','expected_revision','room_id','name','speaker_id','ha_area_id'}:raise ValueError('Nieprawidłowe ustawienia lokalnych pokoi.')
  with locked(root):
   current=snapshot(root)
+  if current['ha_mapping']['busy']:raise ValueError('Trwa stosowanie mapowania HA. Poczekaj na zakończenie.')
   if data.get('expected_revision')!=current['revision']:raise ValueError('Pokoje lub nazwy zmieniły się. Odśwież panel przed zapisem.')
   value=_data(root);action=data.get('action');room=next((r for r in value['rooms'] if r['id']==data.get('room_id')),None)
   if action in ('create','rename'):
@@ -57,6 +59,11 @@ def save(root,data):
     from panel_areas import areas
     match=next((a for a in areas() if a['id']==ident),None)
     if match is None:raise ValueError('Pokój nie istnieje w HA. Odśwież listę.')
+    assigned=[device for device,room_id in value['assignments'].items() if room_id==room['id']]
+    if assigned:
+     from local_room_ha import request
+     request(root,room,match,assigned,current['revision'])
+     return snapshot(root)
     room.update(ha_area_id=ident,ha_name=match['name'])
    else:room.pop('ha_area_id',None);room.pop('ha_name',None)
   elif action in ('assign','speaker_name'):
@@ -69,13 +76,14 @@ def save(root,data):
    else:
     if data.get('room_id') and room is None:raise ValueError('Nie znaleziono lokalnego pokoju.')
     if room and room.get('ha_area_id'):
-     # This user action applies an explicit mapping to HA. Never infer a room
-     # from names, and never report success before HA confirms its device area.
-     from device_onboarding import preflight
-     if not speaker.get('profile_ready'):preflight(speaker['discovery_id'],root)
-     from speaker_rooms import read,save as save_ha
-     before=read(speaker['speaker_id'],root)
-     save_ha(speaker['speaker_id'],room['ha_area_id'],before['expected'],root)
+     # This explicit choice is applied by the manager; do not claim success
+     # before HA confirms each device and previously active agents resume.
+     from panel_areas import areas
+     area=next((a for a in areas() if a['id']==room['ha_area_id']),None)
+     if area is None:raise ValueError('Pokój nie istnieje w HA. Odśwież listę.')
+     from local_room_ha import request
+     request(root,room,area,[speaker['discovery_id']],current['revision'],action='assign',speaker_id=speaker['speaker_id'])
+     return snapshot(root)
     if room:value['assignments'][speaker['discovery_id']]=room['id']
     else:value['assignments'].pop(speaker['discovery_id'],None)
   else:raise ValueError('Nieznana czynność lokalnych pokoi.')

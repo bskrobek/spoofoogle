@@ -16,6 +16,9 @@ npm run test:ui
 node tools/ui_onboarding_smoke.cjs runtime/ui-test-fixtures.json
 node tools/ui_commands_smoke.cjs runtime/ui-test-fixtures.json
 node tools/ui_deepseek_smoke.cjs runtime/ui-test-fixtures.json
+node tools/ui_instructions_smoke.cjs runtime/ui-test-fixtures.json
+node tools/ui_updates_smoke.cjs runtime/ui-test-fixtures.json
+node tools/ui_room_ha_smoke.cjs runtime/ui-test-fixtures.json
 node tools/ui_i18n_audit.cjs runtime/ui-test-fixtures.json
 ```
 
@@ -41,3 +44,13 @@ For a public release, export into a new directory:
 The exporter allowlists source/docs/protocol fixtures and public CA certificates. It excludes configuration, secrets, recordings, model weights, dependencies and git history; it creates SOURCE_MANIFEST.json and a tar.gz archive. Run the audit on that export, not the live tree. A private `--denylist FILE` can check additional known personal identifiers without putting them into public source. The denylist stays outside the export. Inspect the final manifest and archive before uploading.
 
 Before publishing, review LICENSE and third-party notices, configure GitHub private vulnerability reporting, and run source/browser checks. Public CI has no real HA account or speakers. Keep hardware model, firmware and test evidence distinct from automated results. Do not include an installation's diagnostic reports in a source release.
+
+Versioned updater assets must use the tested draft-to-public workflow in [the update guide](updates.md). Prepare version files with `tools/prepare_release.py`; do not manually publish an incomplete release.
+
+## Configuration and recovery regression coverage
+
+The isolated suite covers shared/per-speaker inheritance, rejecting incompatible voice overrides before writing, restoring partially written configuration and failed readback, and restarting an interrupted settings transaction. A durably committed save must remain successful when journal cleanup or the optional audit log fails.
+
+Updater tests include newly created user data, exact restoration of changed symlink targets, links replaced by files/directories, files replaced by directories, unsafe parent links and repeated rollback. Retain displaced data in private, separate objects; never follow retained symlinks or claim user files as source. Installer ownership checks must recognize the same project's panel/manager/updater/recovery units on a second run while rejecting other projects. Native timer tests cover cancelling all timers with an empty store and preserving native operations; voice timeouts must use the selected response language without replay.
+
+Command JSON catalogs, instruction catalogs and optional HA context vocabularies are managed source; user overrides and migration/transaction journals are not. New factory files must be included in the source exporter, updater allowlist and worker build identity where relevant. `speech_pipeline.py` is an internal voice-routing module; start the application through its managed services/dashboard.

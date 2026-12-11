@@ -31,6 +31,10 @@ Prawidłową kolejność opisuje [kreator pierwszej konfiguracji](first-run.md).
 | Angielski panel pokazuje polski przykład timera | Sprawdź oznaczenie języka rozpoznawania. Polski Whisper korzysta z polskich fraz niezależnie od UI; własne komendy są danymi użytkownika. |
 | Wersja firmware jest nieznana | Ponów skan z urządzeniem dostępnym w LAN. To opcjonalne metadane tylko do odczytu, a nie instalator firmware. |
 | Długa strona sprawia wrażenie przeładowywania | Zwykłe odświeżanie zachowuje formularze, fokus, zaznaczenie i rozwinięte szczegóły. Jeśli je resetuje, podaj dokładną stronę/sekcję i kroki odtworzenia. |
+| Wspólne ustawienia głosu są odrzucane | Sprawdź nadpisania głośników: głos Pipera musi pasować do języka odpowiedzi. Konflikt jest odrzucany przed zapisem; popraw nadpisanie lub zachowaj zgodny wspólny wybór. |
+| Zapis ustawień został przerwany | Inicjalizacja odtwarza niedokończoną transakcję z prywatnej kopii. Zachowaj runtime/settings_transaction.json i settings_backups prywatnie; nie usuwaj danych odzyskiwania, żeby ominąć błąd. |
+| Push na main nie pojawia się w Aktualizacjach | Aktualizator instaluje opublikowane, wersjonowane GitHub Releases, nie commity gałęzi. Wydanie wymaga sprawdzonego archiwum, metadanych i sum kontrolnych; zobacz instrukcję aktualizacji. |
+| Nowe dane pozostały w kopii po błędzie wydania | Rollback przywraca poprzednią bieżącą konfigurację, a nowe/zastąpione obiekty zachowuje w rollback-new-data w kopii aktualizacji. quarantine.json wskazuje pierwotne ścieżki; przed ręcznym przywróceniem sprawdź zgodność. |
 
 ## Czas OAuth i głośność w Google Home
 

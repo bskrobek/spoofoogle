@@ -32,3 +32,9 @@ Account reads do not send an AI prompt or run HA tools. DeepSeek receives its ke
 ## Sharing and source releases
 
 Installation backups contain sensitive configuration, logs and device identities. Do not publish runtime/, logs, models, OAuth files, recordings, packet captures, keys or Codex authentication. Use [the clean export workflow](development.md), inspect the manifest and run the release audit. A .gitignore does not redact an existing commit or archive. If credentials were disclosed, revoke them with the issuer and review the published history. Public source includes no household/account data or model weights. [Security](../../SECURITY.md).
+
+## Private backups
+
+Assistant instruction overrides, household facts, local room mappings and language-specific command edits are user data. Configuration transactions retain selected original files/links in `runtime/settings_backups/`; older command migrations retain their original settings in `runtime/config_migrations/`. Release backups under `runtime/updates/backups/` may also contain credentials, device identity data and worker logs/transcripts. These directories are private, excluded from source exports and retained locally.
+
+Six-hour transcript retention applies to the live transcript logs, not to an older private backup copy. Backup copies are not automatically pruned. Review completed backups before removing ones no longer needed; never remove a pending transaction or an environment used by `.venv`. [Update recovery and retention](updates.md).

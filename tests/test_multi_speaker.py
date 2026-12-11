@@ -179,7 +179,7 @@ class MultiSpeakerTests(unittest.TestCase):
  def test_effective_context_exposes_real_instructions_and_safe_device_fields(self):
   workspace=self.root/'voice_agent';workspace.mkdir();(workspace/'AGENTS.md').write_text('Shared instructions')
   result=settings(self.root,'primary')
-  self.assertTrue(result['system_instructions'].startswith('Shared instructions\n\nRespond in Polish (pl).'))
+  self.assertTrue(result['system_instructions'].startswith('Shared instructions\n\nOdpowiadaj po polsku (pl),'))
   self.assertEqual(result['automatic_context']['room'],'łazienka')
   self.assertNotIn('private',result['automatic_context'])
   self.assertIn('Shared instructions',settings(self.root,'all')['system_instructions'])
@@ -296,5 +296,31 @@ class MultiSpeakerTests(unittest.TestCase):
     self.assertEqual(item['firmware']['cast_version'],'3.78.synthetic')
     self.assertEqual(item['firmware']['build_number'],'123456')
     self.assertNotIn('secret',item['firmware'])
+
+
+ def test_assistant_presentation_defaults_and_speaker_override_stay_separate(self):
+  first,second=self.devices[0]['key'],self.devices[1]['key']
+  save(self.root,'all',{'agent':{'assistant_name':'Astra','grammatical_gender':'feminine','temperature_unit':'fahrenheit','time_format':'12h','timezone':'Europe/Warsaw'}})
+  save(self.root,first,{'agent':{'assistant_name':'Nova','timezone':'UTC'}})
+  self.assertEqual(settings(self.root,first)['agent']['assistant_name'],'Nova')
+  self.assertEqual(settings(self.root,second)['agent']['assistant_name'],'Astra')
+  self.assertEqual(settings(self.root,first)['agent']['temperature_unit'],'fahrenheit')
+  self.assertEqual(settings(self.root,second)['agent']['timezone'],'Europe/Warsaw')
+  before=settings(self.root,first)
+  with self.assertRaises(ValueError):save(self.root,first,{'agent':{'timezone':'Invalid/Zone'},'expected_revision':before['revision']})
+  self.assertEqual(settings(self.root,first)['revision'],before['revision'])
+
+ def test_instruction_edits_are_shared_revision_checked_and_preserve_other_languages(self):
+  first,second=self.devices[0]['key'],self.devices[1]['key']
+  before=settings(self.root,'all')
+  save(self.root,'all',{'context':{'instruction_overrides':{'pl':'Własna instrukcja PL'}},'expected_revision':before['revision']})
+  for key in (first,second):self.assertIn('Własna instrukcja PL',settings(self.root,key)['system_instructions'])
+  with self.assertRaises(ValueError):save(self.root,'all',{'context':{'instruction_overrides':{'pl':'stale edit'}},'expected_revision':before['revision']})
+  with self.assertRaises(ValueError):save(self.root,first,{'context':{'instruction_overrides':{'pl':'speaker override forbidden'}}})
+  save(self.root,'all',{'context':{'instruction_overrides':{'en':'Custom EN'}}})
+  self.assertEqual(settings(self.root,'all')['context']['instruction_overrides'],{'pl':'Własna instrukcja PL','en':'Custom EN'})
+  save(self.root,'all',{'context':{'instruction_overrides':{'pl':None}}})
+  current=settings(self.root,'all')
+  self.assertEqual(current['instruction_editor']['source'],'factory');self.assertEqual(current['context']['instruction_overrides']['en'],'Custom EN')
 
 if __name__=='__main__':unittest.main()

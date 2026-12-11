@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "language": "en",
+  "domains": {
+    "light": [
+      "light",
+      "lights",
+      "lamp",
+      "lamps",
+      "lighting"
+    ],
+    "climate": [
+      "thermostat",
+      "thermostats",
+      "heating",
+      "heater",
+      "heaters",
+      "climate"
+    ],
+    "cover": [
+      "blind",
+      "blinds",
+      "shade",
+      "shades",
+      "curtain",
+      "curtains",
+      "shutter",
+      "shutters"
+    ],
+    "media_player": [
+      "music",
+      "speaker",
+      "speakers",
+      "television",
+      "tv",
+      "playback",
+      "media"
+    ],
+    "sensor": [
+      "temperature",
+      "temperatures",
+      "humidity",
+      "sensor",
+      "sensors"
+    ],
+    "switch": [
+      "plug",
+      "plugs",
+      "socket",
+      "sockets",
+      "switch",
+      "switches",
+      "outlet",
+      "outlets"
+    ]
+  },
+  "read_prefixes": [
+    "which",
+    "what",
+    "are",
+    "is",
+    "check",
+    "show",
+    "list",
+    "how many",
+    "tell me which",
+    "tell me if",
+    "tell me what",
+    "can you check",
+    "could you check"
+  ],
+  "control_words": [
+    "turn",
+    "switch",
+    "toggle",
+    "set",
+    "dim",
+    "brighten",
+    "enable",
+    "disable",
+    "activate",
+    "deactivate",
+    "open",
+    "close",
+    "lock",
+    "unlock",
+    "play",
+    "stop",
+    "start",
+    "cancel",
+    "add",
+    "delete",
+    "remove",
+    "change",
+    "make",
+    "run"
+  ],
+  "politeness": [
+    "please"
+  ]
+}

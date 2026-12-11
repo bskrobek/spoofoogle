@@ -29,6 +29,13 @@ class PanelTests(unittest.TestCase):
         status,header,raw=self.request('POST','/api/login',{'password':'synthetic-test-password'},{'X-Mini-Panel':'1'})
         self.assertEqual(status,200)
         return {'X-Mini-Panel':'1','Cookie':header['Set-Cookie'].split(';')[0]}
+    def test_instruction_payload_above_old_limit_is_accepted_only_on_settings(self):
+        headers=self.login();text='Synthetic instruction. '*500
+        with patch('speaker_settings.save',return_value={'context':{'instruction_overrides':{'pl':text}}}) as save:
+            status,_,_=self.request('POST','/api/settings',{'speaker_id':'all','context':{'instruction_overrides':{'pl':text}}},headers)
+        self.assertEqual(status,200);save.assert_called_once()
+        self.assertEqual(self.request('POST','/api/login',{'password':'x'*9000},{'X-Mini-Panel':'1'})[0],413)
+
     def test_login_is_required_and_secrets_never_appear_in_snapshot(self):
         self.assertEqual(self.request('GET','/api/state')[0],401)
         headers=self.login()
@@ -176,3 +183,26 @@ class PanelTests(unittest.TestCase):
         with patch('speaker_panel.timer_action',return_value={'ok':True}) as action:
             self.assertEqual(self.request('POST','/api/timers',data,headers)[0],200)
         action.assert_called_once_with(data,self.root)
+
+
+    def test_release_update_actions_require_session_and_fixed_payload(self):
+        self.assertEqual(self.request('POST','/api/updates/check',{}, {'X-Mini-Panel':'1'})[0],401)
+        headers=self.login()
+        with patch('release_updates.check',return_value={'release':{'available':False}}) as check:
+            status,_,raw=self.request('POST','/api/updates/check',{'prereleases':True},headers)
+        self.assertEqual(status,200);check.assert_called_once_with(self.root.parent,True)
+        self.assertEqual(self.request('POST','/api/updates/install',{},headers)[0],409)
+        self.assertEqual(self.request('POST','/api/updates/check',{'prereleases':'yes'},headers)[0],409)
+
+    def test_loopback_health_has_no_user_data(self):
+        status,_,raw=self.request('GET','/api/health')
+        self.assertEqual(status,200);self.assertEqual(set(json.loads(raw)),{'version','ready'})
+
+    def test_updater_blocks_configuration_writes_but_preserves_session_access(self):
+        headers=self.login()
+        with patch('release_updates.public_state',return_value={'busy':True}),patch('speaker_settings.save') as save:
+            status,_,raw=self.request('POST','/api/settings',{'speaker_id':'all','agent':{'reply_style':'normal'}},headers)
+            self.assertEqual(status,409);self.assertEqual(json.loads(raw)['code'],'update_busy')
+            save.assert_not_called()
+            self.assertEqual(self.request('GET','/api/session',headers=headers)[0],200)
+            self.assertEqual(self.request('POST','/api/logout',{},headers)[0],200)

@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "language": "en",
+  "phrases": {
+    "timer_create": [
+      "set a timer for {duration}",
+      "set a timer for {duration} named {name}"
+    ],
+    "timer_cancel": [
+      "cancel timer",
+      "stop timer",
+      "turn off timer",
+      "cancel timer {name}"
+    ],
+    "timer_cancel_all": [
+      "cancel all timers",
+      "delete all timers"
+    ],
+    "timer_list": [
+      "list timers",
+      "show timers",
+      "how much time is left",
+      "how much time is left on the timer"
+    ],
+    "timer_silence": [
+      "silence timer",
+      "silence the timer",
+      "mute timer",
+      "mute the timer",
+      "stop ringing"
+    ],
+    "timer_stop": [
+      "stop",
+      "stop please"
+    ],
+    "conversation_end": [
+      "stop",
+      "stop please",
+      "thank you",
+      "thanks",
+      "that is all",
+      "that's all"
+    ],
+    "ha_sync": [
+      "sync devices",
+      "synchronize devices",
+      "refresh devices",
+      "refresh device list",
+      "sync home assistant devices",
+      "refresh home assistant devices"
+    ],
+    "ha_sync_status": [
+      "device sync status",
+      "check device sync"
+    ]
+  },
+  "units": {
+    "seconds": [
+      "second",
+      "seconds"
+    ],
+    "minutes": [
+      "minute",
+      "minutes"
+    ],
+    "hours": [
+      "hour",
+      "hours"
+    ]
+  },
+  "numbers": {
+    "one": 1,
+    "two": 2,
+    "three": 3,
+    "four": 4,
+    "five": 5,
+    "six": 6,
+    "seven": 7,
+    "eight": 8,
+    "nine": 9,
+    "ten": 10,
+    "eleven": 11,
+    "twelve": 12,
+    "thirteen": 13,
+    "fourteen": 14,
+    "fifteen": 15,
+    "sixteen": 16,
+    "seventeen": 17,
+    "eighteen": 18,
+    "nineteen": 19,
+    "twenty": 20,
+    "a": 1,
+    "an": 1,
+    "thirty": 30,
+    "forty": 40,
+    "fifty": 50,
+    "sixty": 60
+  }
+}

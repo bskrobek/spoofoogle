@@ -35,7 +35,13 @@ def attach_session(session):
         if context['cancelled'].is_set():raise TimeoutError('Voice budget exceeded before dispatch')
         context['session']=session
 
-def bounded_voice_answer(function):
+def bounded_voice_answer(function=None,*,root=None):
+    if function is None:return lambda target:bounded_voice_answer(target,root=root)
+    def timeout_message():
+        from pathlib import Path
+        from speech_system_messages import message
+        return message(root() if callable(root) else root or Path(__file__).parent,
+            'Odpowiedź trwała zbyt długo. Sprawdź stan urządzenia przed ponowieniem.')
     @functools.wraps(function)
     def answer(*args,**kwargs):
         check_cancelled()
@@ -70,10 +76,10 @@ def bounded_voice_answer(function):
         except queue.Empty:
             _stop(context)
             logging.warning('[voice-budget] deadline exceeded limit_seconds=%s; no replay',VOICE_BUDGET_SECONDS)
-            return 'Odpowiedź trwała zbyt długo. Sprawdź stan urządzenia przed ponowieniem.'
+            return timeout_message()
         if not ok:
             if isinstance(value,TimeoutError):
-                return 'Odpowiedź trwała zbyt długo. Sprawdź stan urządzenia przed ponowieniem.'
+                return timeout_message()
             raise value
         return value
     return answer

@@ -1,6 +1,6 @@
 # Spoofoogle
 
-[English](README.md) · [Kreator konfiguracji](docs/pl/first-run.md) · [Instalacja](docs/pl/installation.md) · [Konfiguracja](docs/pl/configuration.md) · [Rozwiązywanie problemów](docs/pl/troubleshooting.md)
+[English](README.md) · [Kreator konfiguracji](docs/pl/first-run.md) · [Instalacja](docs/pl/installation.md) · [Konfiguracja](docs/pl/configuration.md) · [Aktualizacje](docs/pl/updates.md) · [Rozwiązywanie problemów](docs/pl/troubleshooting.md)
 
 > **Projekt w aktywnym rozwoju · eksperymentalna wersja alfa.** Funkcje, instalacja i konfiguracja mogą się zmieniać. Mogą występować błędy i niedopracowane ścieżki obsługi; zgodność z każdym głośnikiem i wersją firmware nie jest gwarantowana. Sprawdź działanie u siebie przed codziennym użytkowaniem. Zgłoszenia błędów i pomoc w rozwoju są mile widziane.
 
@@ -8,7 +8,7 @@ Lokalny most asystenta głosowego dla Google Home Mini (Gen1) i Nest Mini (Gen2)
 
 **Natywne timery korzystają z protokołu głośnika i jego własnego dzwonka, zamiast dźwięku przesyłanego przez Cast.** Cast służy do odtwarzania muzyki i multimediów oraz wykrywania głośników; odpowiedzi głosowe i dzwonki natywnych timerów nie korzystają z Cast TTS. Projekt działa z oryginalnym firmware, bez instalowania własnego mechanizmu wybudzania.
 
-**Wydanie eksperymentalne.** Zgodność zależy od firmware. Mechanizm zgodności TLS zawiera znany unieważniony certyfikat pośredni. Wygenerowanie plików nie potwierdza, że głośnik je zaakceptuje. Każde urządzenie musi przejść test głosowy w konfiguratorze. Projekt nie jest alternatywnym firmware ani oficjalną integracją Google.
+**Zgodność firmware i TLS.** Zgodność zależy od firmware. Mechanizm zgodności TLS zawiera znany unieważniony certyfikat pośredni. Wygenerowanie plików nie potwierdza, że głośnik je zaakceptuje. Każde urządzenie musi przejść test głosowy w konfiguratorze. Projekt nie jest alternatywnym firmware ani oficjalną integracją Google.
 
 <p align="center"><img src="docs/assets/spoofoogle-logo.png" alt="Asystent głosowy Spoofoogle" width="720"></p>
 
@@ -89,11 +89,17 @@ Instalator zachowuje obecny Codex CLI lub instaluje przypiętą oficjalną paczk
 
 Cały panel obsługuje PL/EN niezależnie od języka mowy. Katalog głosów obejmuje polski, angielski, niemiecki, francuski, hiszpański, włoski i niderlandzki. Whisper może rozpoznawać wybrany język lub wykrywać go automatycznie. Modele: `tiny`, `base`, `small`, `medium`. Głosy Pipera można pobierać i odsłuchiwać w przeglądarce. Pobranie modelu nie zmienia głosu urządzenia; wybór trzeba zapisać po zakończeniu pobierania.
 
-Domyślne komendy wynikają z **języka rozpoznawania Whispera**: polskie dla PL, angielskie dla EN/auto/innych języków. W **Mowa i pokoje → Komendy lokalne** pola są już wypełnione bieżącymi frazami, jednostkami czasu i liczebnikami. Zmień, usuń lub dopisz linie i zapisz; **Przywróć domyślne** ponownie wypełni zestaw wybranego języka. Każdy język rozpoznawania zachowuje osobny profil, wspólny dla domu lub nadpisany dla głośnika.
+Komendy wynikają z **języka rozpoznawania Whispera**: wczytują pasujący katalog JSON, a gdy go brakuje — angielski (`auto` zawsze używa EN). To wydanie zawiera zestawy PL i EN. Własne zmiany są osobne i pozostają zachowane po aktualizacji katalogu. W **Mowa i pokoje → Komendy lokalne** pola są już wypełnione bieżącymi frazami, jednostkami czasu i liczebnikami. Zmień, usuń lub dopisz linie i zapisz; **Przywróć domyślne** ponownie wypełni zestaw wybranego języka. Każdy język rozpoznawania zachowuje osobny profil, wspólny dla domu lub nadpisany dla głośnika.
 
-Dostosujesz tworzenie/anulowanie timerów, zatrzymywanie dzwonka, kończenie rozmowy i synchronizację urządzeń HA. Szablony timerów przyjmują `{duration}` i opcjonalnie `{name}`; jednostki i liczebniki też można edytować. Dotychczasowe własne zakończenia rozmowy pozostają zachowane. [Przykłady i ustawienia komend](docs/pl/voice-commands.md).
+Dostosujesz tworzenie/anulowanie timerów, zatrzymywanie dzwonka, kończenie rozmowy i synchronizację urządzeń HA. Szablony timerów przyjmują `{duration}` i opcjonalnie `{name}`; jednostki i liczebniki też można edytować. Dawne własne frazy kończenia rozmowy są przenoszone do obecnych profili komend bez usuwania zmian użytkownika. [Przykłady i ustawienia komend](docs/pl/voice-commands.md).
 
 Dostępność języka nie oznacza testów sprzętowych wszystkich poleceń w każdym języku. Podstawowe komendy timerów mają testy automatyczne; interpretacja HA zależy od konfiguracji HA. Więcej: [konfiguracja](docs/pl/configuration.md).
+
+## Preferencje i instrukcje asystenta
+
+Nazwę i formę wypowiedzi asystenta ustawisz w **Asystent AI → Kontekst**, a Celsjusze/Fahrenheity, format 12/24 h i strefę serwera lub IANA w **Odpowiedziach**. Wspólne ustawienia i nadpisania głośników trafiają do tego samego kontekstu Codex CLI, OpenAI i DeepSeek. Nazwa wpływa na odpowiedzi; wybudzanie nadal używa **Hey Google**, a głos wynika z wybranego modelu Pipera.
+
+Bazowe instrukcje są widoczne w Kontekście. Odblokuj je do edycji i zapisz albo przywróć fabryczne jako wersję roboczą przed zapisem. Każdy język odpowiedzi zachowuje własną wersję w danych użytkownika. Fabryczne instrukcje bazowe są PL/EN; inne języki korzystają z angielskiej bazy z jawnym poleceniem odpowiadania w wybranym języku. Fakty o domu są osobne od instrukcji bazowych i automatycznych danych urządzenia/czasu. [Szczegóły ustawień](docs/pl/configuration.md).
 
 ## Panel i timery
 
@@ -102,6 +108,16 @@ Połączenie/model AI są wspólne; ustawienia odpowiedzi, mowy i komend obsług
 Natywne timery należą do głośnika. W **Timerach** wybierz urządzenie i wykonaj pięciosekundowy **test głosowy** według zapisanych fraz. Ustawianie z panelu i dawny trzysekundowy test Cast nie są dostępne dla timerów natywnych; zdalne wyłączanie timera innego głośnika nie jest zaimplementowane. Niepotwierdzona akcja HA lub anulowanie timera nie są przedstawiane jako potwierdzone. [Problemy timerów i API](docs/pl/troubleshooting.md).
 
 Język panelu nie zmienia Whispera ani własnych komend: angielski panel z polskim rozpoznawaniem pokazuje polskie przykłady mówienia, z oznaczeniem języka rozpoznawania.
+
+## Aktualizacje
+
+Na ekranie **Aktualizacje** sprawdzisz i zainstalujesz wydania GitHub Releases, z lokalną kopią i automatycznym odzyskiwaniem po nieudanym starcie. Konfiguracja, klucze, modele i profile pozostają zachowane. Istniejąca instalacja wymaga jednorazowej rejestracji aktualizatora. [Instrukcja aktualizacji](docs/pl/updates.md).
+
+Publikowanie wydania uruchamia testy dokładnego commita tagu i sprawdza przesłane pliki w szkicu, zanim staną się publiczne. Proces dla autora opisuje instrukcja aktualizacji.
+
+Aktualizator korzysta z opublikowanych, wersjonowanych Releases; sam push na main nie tworzy aktualizacji. Konflikt wspólnych ustawień z nadpisaniem głośnika jest odrzucany przed zapisem, a nieudany zapis może przywrócić wcześniejsze wartości. Odzyskiwanie po błędzie wydania zachowuje nowo utworzone lub zastąpione dane prywatnie, poza przywróconą bieżącą konfiguracją.
+
+Kopie zawierają dane prywatne i pozostają w instalacji. Instrukcja aktualizacji opisuje przygotowanie, odzyskiwanie i publikowanie wydań; pierwszą opublikowaną aktualizację sprawdź na osobnej instalacji.
 
 ## Bezpieczeństwo i prywatność
 

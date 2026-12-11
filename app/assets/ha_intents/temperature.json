@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "languages": {
+    "pl": {
+      "answer": "Temperatura wynosi {value} {unit}.",
+      "unavailable": "Czujnik temperatury jest teraz niedostępny.",
+      "units": {
+        "celsius": "stopni Celsjusza",
+        "fahrenheit": "stopni Fahrenheita"
+      },
+      "decimal_separator": ","
+    },
+    "en": {
+      "answer": "The temperature is {value} {unit}.",
+      "unavailable": "The temperature sensor is currently unavailable.",
+      "units": {
+        "celsius": "degrees Celsius",
+        "fahrenheit": "degrees Fahrenheit"
+      },
+      "decimal_separator": "."
+    },
+    "de": {
+      "answer": "Die Temperatur beträgt {value} {unit}.",
+      "unavailable": "Der Temperatursensor ist derzeit nicht verfügbar.",
+      "units": {
+        "celsius": "Grad Celsius",
+        "fahrenheit": "Grad Fahrenheit"
+      },
+      "decimal_separator": ","
+    },
+    "fr": {
+      "answer": "La température est de {value} {unit}.",
+      "unavailable": "Le capteur de température est indisponible.",
+      "units": {
+        "celsius": "degrés Celsius",
+        "fahrenheit": "degrés Fahrenheit"
+      },
+      "decimal_separator": ","
+    },
+    "es": {
+      "answer": "La temperatura es de {value} {unit}.",
+      "unavailable": "El sensor de temperatura no está disponible.",
+      "units": {
+        "celsius": "grados Celsius",
+        "fahrenheit": "grados Fahrenheit"
+      },
+      "decimal_separator": ","
+    },
+    "it": {
+      "answer": "La temperatura è di {value} {unit}.",
+      "unavailable": "Il sensore di temperatura non è disponibile.",
+      "units": {
+        "celsius": "gradi Celsius",
+        "fahrenheit": "gradi Fahrenheit"
+      },
+      "decimal_separator": ","
+    },
+    "nl": {
+      "answer": "De temperatuur is {value} {unit}.",
+      "unavailable": "De temperatuursensor is momenteel niet beschikbaar.",
+      "units": {
+        "celsius": "graden Celsius",
+        "fahrenheit": "graden Fahrenheit"
+      },
+      "decimal_separator": ","
+    }
+  }
+}

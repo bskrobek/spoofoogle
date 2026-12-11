@@ -31,6 +31,10 @@ For the normal setup sequence, use the [first-run guide](first-run.md). Expand *
 | English UI shows a Polish spoken timer example | Check the recognition-language label. PL Whisper uses PL phrases independently of UI language; custom commands are user data. |
 | Firmware version is unknown | Run a new scan with the device reachable on LAN. Metadata is best-effort/read-only; this is not a firmware installer. |
 | A long page seems to refresh | Normal polling preserves forms, focus, selection and expanded details. Report the exact page/section and reproduction if those reset. |
+| Shared voice settings are rejected | Check each speaker override: the Piper voice must match its response language. Conflicts are rejected before saving; fix the conflicting override or keep a matching shared choice. |
+| A settings save was interrupted | Initialization recovers an unfinished settings transaction from its private backup. Keep runtime/settings_transaction.json and settings_backups private; do not delete pending recovery data to bypass a failure. |
+| A push to main does not appear in Updates | The updater installs published versioned GitHub Releases, not branch commits. The release needs the verified archive, metadata and checksums; see the update guide. |
+| New data is retained after a failed release | Rollback restores the prior live configuration and keeps new/replaced objects in the update backup's rollback-new-data directory. Use quarantine.json to identify original paths; inspect compatibility before restoring them manually. |
 
 ## OAuth timing and the Google Home volume control
 

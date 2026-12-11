@@ -5,31 +5,11 @@ regular expressions or executable code. Device scope is speech_preferences.json.
 """
 import copy,re
 from functools import lru_cache
-from conversation_end import normalize,DEFAULT_PHRASES
+from conversation_end import normalize
 
-ACTIONS=('timer_create','timer_cancel','timer_cancel_all','timer_list','timer_silence','timer_stop','conversation_end','ha_sync','ha_sync_status')
-SYNC_COMMANDS={
- 'pl':('zsynchronizuj urządzenia','synchronizuj urządzenia','odśwież urządzenia','odśwież listę urządzeń','zsynchronizuj encje','zsynchronizuj urządzenia z home assistanta'),
- 'en':('sync devices','synchronize devices','refresh devices','refresh device list','sync home assistant devices','refresh home assistant devices')}
-STATUS_COMMANDS={'pl':('status synchronizacji urządzeń','sprawdź synchronizację urządzeń'),'en':('device sync status','check device sync')}
-DEFAULTS={
- 'pl':{'timer_create':['ustaw timer na {duration}','ustaw timer na {duration} o nazwie {name}'],
-       'timer_cancel':['anuluj timer','wyłącz timer','anuluj timer {name}'],
-       'timer_cancel_all':['anuluj wszystkie timery','usuń wszystkie timery'],
-       'timer_list':['ile zostało na timerze','ile czasu zostało na timerze','ile zostało do końca timera','pokaż timery','jakie są timery','ile zostało na minutniku','ile czasu zostało','ile zostało'],
-       'timer_silence':['wycisz timer','wycisz minutnik','ucisz timer','zatrzymaj dzwonienie'],
-       'timer_stop':['stop','stop proszę'],'conversation_end':DEFAULT_PHRASES},
- 'en':{'timer_create':['set a timer for {duration}','set a timer for {duration} named {name}'],
-       'timer_cancel':['cancel timer','stop timer','turn off timer','cancel timer {name}'],
-       'timer_cancel_all':['cancel all timers','delete all timers'],
-       'timer_list':['list timers','show timers','how much time is left','how much time is left on the timer'],
-       'timer_silence':['silence timer','silence the timer','mute timer','mute the timer','stop ringing'],
-       'timer_stop':['stop','stop please'],'conversation_end':['stop','stop please','thank you','thanks','that is all',"that's all"]}}
-for code in DEFAULTS:
- DEFAULTS[code].update(ha_sync=list(SYNC_COMMANDS[code]),ha_sync_status=list(STATUS_COMMANDS[code]))
+from local_command_catalog import ACTIONS,catalog,language_code
 
-
-def validate_profiles(value):
+def validate_profiles(value,*,check_defaults=True):
  if not isinstance(value,dict) or len(value)>12:raise ValueError('Nieprawidłowe profile komend głosowych.')
  result={};total=0
  for language,item in value.items():
@@ -45,7 +25,8 @@ def validate_profiles(value):
   if not isinstance(phrases,dict) or set(phrases)-set(ACTIONS):raise ValueError('Nieznana czynność komendy.')
   clean={};seen={}
   for action,entries in phrases.items():
-   if not isinstance(entries,list) or len(entries)>40:raise ValueError('Maksymalnie 40 własnych komend dla czynności.')
+   if action=='conversation_end' and isinstance(entries,list) and len(entries)>80:raise ValueError('Too many custom conversation endings (maximum 80).')
+   if not isinstance(entries,list) or action!='conversation_end' and len(entries)>40:raise ValueError('Maksymalnie 40 własnych komend dla czynności.')
    clean[action]=[]
    for phrase in entries:
     if not isinstance(phrase,str) or not 1<=len(phrase.strip())<=160 or any(ord(c)<32 for c in phrase):raise ValueError('Nieprawidłowa fraza komendy.')
@@ -92,11 +73,11 @@ def validate_profiles(value):
     for other,others in clean.items():
      if other==action or {other,action}=={'conversation_end','timer_stop'}:continue
      if any('{' not in x and _template(phrase).fullmatch(normalize(x)) for x in others):raise ValueError('Własne komendy mają nakładające się znaczenia.')
-  if enabled:
-   base='pl' if language=='pl' else 'en'
+  if enabled and check_defaults:
+   defaults_for_language=catalog(language)['phrases']
    for action,entries in clean.items():
     for phrase in entries:
-     for other,defaults in DEFAULTS[base].items():
+     for other,defaults in defaults_for_language.items():
       if other==action or other in replaced or {other,action}=={'conversation_end','timer_stop'}:continue
       if any('{' not in x and _template(phrase).fullmatch(normalize(x)) for x in defaults):raise ValueError('Własna fraza koliduje z inną komendą domyślną.')
   result[language]={'use_defaults':enabled,'phrases':clean,'units':clean_units,'numbers':clean_numbers,'replace_actions':list(dict.fromkeys(replaced)),'replace_units':list(dict.fromkeys(replaced_units)),'replace_numbers':item.get('replace_numbers',False)}
@@ -105,43 +86,32 @@ def validate_profiles(value):
 
 
 def default_time_data(language):
- from mini_timers import UNITS as polish_units,NUMBERS as polish_numbers
- from timer_language_commands import WORDS
- if language=='pl':
-  pretty={'sekunde':'sekundę','minute':'minutę','godzine':'godzinę'}
-  units={key:[pretty.get(word,word) for word,value in polish_units.items() if value==scale] for key,scale in (('seconds',1),('minutes',60),('hours',3600))}
-  numbers=dict(polish_numbers)
- else:
-  units={'seconds':['second','seconds'],'minutes':['minute','minutes'],'hours':['hour','hours']}
-  numbers={word:i for i,word in enumerate(WORDS['en'].split(),1)}
-  numbers.update(a=1,an=1,thirty=30,forty=40,fifty=50,sixty=60)
- return units,numbers
+ value=catalog(language)
+ return value['units'],value['numbers']
 
 
 def profile(settings):
- language=settings.get('whisper_language','en')
- if not isinstance(language,str):language='en'
- language=language.lower().replace('_','-').split('-')[0]
- base='pl' if language=='pl' else 'en'
+ language=language_code(settings.get('whisper_language','en'))
+ pack=catalog(language);base=pack['language']
  selected=copy.deepcopy(settings.get('voice_command_profiles',{}).get(language,{}))
- enabled=selected.get('use_defaults',True);defaults=copy.deepcopy(DEFAULTS[base]);custom=selected.get('phrases',{});replaced=list(selected.get('replace_actions',[]))
- # Preserve actual user edits from the older conversation-ending form.
- legacy=settings.get('conversation_end_phrases',[])
- if legacy:
-  from speech_languages import PROFILES
-  known=[DEFAULT_PHRASES,*[p['end_phrases'] for p in PROFILES.values()]]
-  if 'conversation_end' not in custom and {normalize(x) for x in legacy} not in [{normalize(x) for x in rows} for rows in known]:
-   custom['conversation_end']=list(legacy);replaced.append('conversation_end')
- phrases={key:list(dict.fromkeys((defaults[key] if enabled and key not in replaced else [])+custom.get(key,[]))) for key in ACTIONS}
- default_units,default_numbers=default_time_data(base)
- units={key:list(dict.fromkeys(([] if key in selected.get('replace_units',[]) else defaults)+selected.get('units',{}).get(key,[]))) for key,defaults in default_units.items()}
- numbers={**({} if selected.get('replace_numbers') else default_numbers),**selected.get('numbers',{})}
- return {'language':language,'base_language':base,'use_defaults':enabled,'custom':custom,'replace_actions':replaced,'units':units,'numbers':numbers,'default_units':default_units,'default_numbers':default_numbers,'phrases':phrases,'defaults':defaults}
+ enabled=selected.get('use_defaults',True);defaults=pack['phrases'];custom=selected.get('phrases',{});replaced=list(selected.get('replace_actions',[]))
+ # Existing custom commands take precedence over a newly installed factory catalog.
+ effective=copy.deepcopy(defaults)
+ for action,rows in effective.items():
+  effective[action]=[phrase for phrase in rows if not any(other!=action and {other,action}!={'conversation_end','timer_stop'} and (normalize(phrase)==normalize(own) or '{' not in own and _template(phrase).fullmatch(normalize(own)) or '{' not in phrase and _template(own).fullmatch(normalize(phrase))) for other,entries in custom.items() for own in entries)]
+ phrases={key:list(dict.fromkeys((effective[key] if enabled and key not in replaced else [])+custom.get(key,[]))) for key in ACTIONS}
+ default_units,default_numbers=pack['units'],pack['numbers']
+ own_units={normalize(word):key for key,rows in selected.get('units',{}).items() for word in rows}
+ own_numbers={normalize(word) for word in selected.get('numbers',{})}
+ units={key:list(dict.fromkeys(([] if key in selected.get('replace_units',[]) else [word for word in rows if own_units.get(normalize(word),key)==key and normalize(word) not in own_numbers])+selected.get('units',{}).get(key,[]))) for key,rows in default_units.items()}
+ numbers={**({} if selected.get('replace_numbers') else {word:count for word,count in default_numbers.items() if normalize(word) not in own_units and normalize(word) not in own_numbers}),**selected.get('numbers',{})}
+ sources={'phrases':{key:'custom' if key in replaced or custom.get(key) or not enabled else 'catalog' for key in ACTIONS},'units':{key:'custom' if key in selected.get('replace_units',[]) or selected.get('units',{}).get(key) else 'catalog' for key in default_units},'numbers':'custom' if selected.get('replace_numbers') or selected.get('numbers') else 'catalog'}
+ return {'sources':sources,'language':language,'base_language':base,'use_defaults':enabled,'custom':custom,'replace_actions':replaced,'units':units,'numbers':numbers,'default_units':default_units,'default_numbers':default_numbers,'phrases':phrases,'defaults':defaults}
 
 
 def for_root(root):
  from speech_preferences import load
- return profile(load(root,resolve_commands=False))
+ return profile(load(root))
 
 
 def matches(root,action,text):
@@ -163,11 +133,11 @@ def timer_alias(text,current):
  if not text or len(text)>500:return None
  for action in ('timer_cancel_all','timer_list','timer_silence','timer_create','timer_cancel'):
   # Built-in grammar is handled separately; these are literal user additions.
-  for phrase in current['custom'].get(action,[]):
+  for phrase in sorted(current['phrases'].get(action,[]),key=lambda value:'{name}' not in value):
    found=_template(phrase).fullmatch(text)
    if found is None:continue
    groups=found.groupdict();name=groups.get('name','')
-   if len(name)>60:return None
+   if len(name)>60 or action=='timer_cancel' and re.search(r'\b(?:and|then|but|und|nicht|not|dont|pas)\b',name):return None
    if action=='timer_create':
     seconds=duration(groups['duration'],current)
     return ('create',{'seconds':seconds,'name':name}) if seconds else ('invalid',{})
@@ -177,7 +147,7 @@ def timer_alias(text,current):
 
 
 def duration(text,current):
- units={};numbers=current.get('numbers',{})
+ units={};numbers={normalize(word):count for word,count in current.get('numbers',{}).items()}
  for key,scale in (('seconds',1),('minutes',60),('hours',3600)):
   for word in current.get('units',{}).get(key,[]):units[normalize(word)]=scale
  pending=[];total=0;seen=False

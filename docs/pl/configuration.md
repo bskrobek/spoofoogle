@@ -7,8 +7,8 @@ Zacznij od [kreatora pierwszej konfiguracji](first-run.md). Kreator i zwykłe za
 | Miejsce | Ustawienia i zakres |
 | --- | --- |
 | **Asystent AI → Połączenia** | Dostawca i model AI dla całego domu, saldo/limity konta i wspólne połączenie HA MCP |
-| **Asystent AI → Odpowiedzi** | Effort i styl odpowiedzi: domyślne dla głośników lub osobne dla urządzenia |
-| **Asystent AI → Kontekst** | Wspólne instrukcje domu oraz dodatkowy kontekst głośnika |
+| **Asystent AI → Odpowiedzi** | Effort, styl odpowiedzi, jednostki i czas: wspólne lub osobne dla urządzenia |
+| **Asystent AI → Kontekst** | Tożsamość asystenta, widoczny podgląd instrukcji, fakty domu i dodatkowy kontekst głośnika |
 | **Mowa i pokoje → Głos** | Whisper, Piper, języki rozpoznawania/odpowiedzi i nasłuch: domyślne lub dla urządzenia |
 | **Mowa i pokoje → Komendy** | Frazy lokalne, jednostki czasu, liczebniki i aliasy muzyki: domyślne lub dla urządzenia |
 | **Mowa i pokoje → Pokoje** | Wspólne pokoje lokalne, nazwy głośników i jawne mapowania HA |
@@ -75,7 +75,7 @@ Wykrywanie odczytuje ogłoszenia mDNS Google Cast i początkowo nazwę podaną p
 | Nazwa w Spoofoogle | Edytowalna etykieta lokalna; nie zmienia Google Home/HA ani tożsamości |
 | Pokój lokalny | Stały lokalny ID, dostępny bez HA; zmiana nazwy zachowuje przypisania |
 | Pokój HA | Stabilne ID obszaru/urządzenia z HA, dopasowanie przez UUID Cast głośnika |
-| Mapowanie do HA | Jawne; nazwy nie są automatycznie dopasowywane, a samo mapowanie nie przenosi wszystkich głośników |
+| Mapowanie do HA | Jawny wybór obszaru; zapis stosuje go do głośników przypisanych do tego lokalnego pokoju i włącza im HA po potwierdzonym odczycie |
 | Firmware/kompilacja | Odczytane metadane Cast z ostatniego skanu, zachowane w cache; brak danych oznacza nieudany odczyt |
 
 Przypisanie HA wymaga wykrycia głośnika przez Google Cast w HA. Wyłącz obsługę przed zmianą pokoju lub trybu HA, zastosuj przypisanie do każdego wybranego urządzenia i sprawdź zapis. Późniejsze dodanie HA nie wymaga reinstalacji. Informacja o firmware pokazuje wersję; nie pobiera, nie wgrywa ani nie aktualizuje firmware.
@@ -88,7 +88,7 @@ Udany test konfiguracji jest dowodem historycznym. Sam proces menedżera albo pl
 
 Sekcja **Głos** oddziela język/model rozpoznawania Whisper od języka odpowiedzi/głosu Piper. Pobierz i sprawdź model przed zapisaniem wyboru. Samo pobranie nie przełącza modelu. Automatyczne rozpoznawanie może pomylić język krótkiej komendy. Zaawansowane podpowiedzi Whispera kierują słownictwem, a nie zastępują transkrypcji.
 
-Zapisany język Whispera wybiera profil komend: PL ma domyślne polskie frazy, EN/auto/inne języki angielskie. Język UI nie tłumaczy własnych fraz, jednostek, aliasów pokojów ani kontekstu domu. Angielski panel z polskim rozpoznawaniem celowo pokazuje polskie przykłady mówienia, z oznaczeniem języka rozpoznawania. Inne komendy wybiera się w ustawieniach Whispera/profilu. [Edytowalne frazy, jednostki i liczebniki](voice-commands.md).
+Zapisany język Whispera wybiera pasujący, zweryfikowany katalog w `app/assets/local_commands/`; brakujący lub błędny zestaw oznacza EN, a `auto` zawsze używa EN. To wydanie zawiera PL/EN. Własne pola są zapisane osobno i pozostają zachowane po późniejszym dodaniu katalogu innego języka. Język UI nie tłumaczy własnych fraz, jednostek, aliasów pokojów ani kontekstu domu. Angielski panel z polskim rozpoznawaniem celowo pokazuje polskie przykłady mówienia, z oznaczeniem języka rozpoznawania. Inne komendy wybiera się w ustawieniach Whispera/profilu. [Edytowalne frazy, jednostki i liczebniki](voice-commands.md).
 
 ### Odświeżanie urządzeń Home Assistant głosem
 
@@ -105,3 +105,50 @@ Do testu dzwonka wybierz głośnik w **Timerach** i wykonaj pokazaną komendę n
 Wspólny tryb arbitrażu jest w **Ustawienia → Który głośnik odpowiada?**, a szczegółowe porównania w **Diagnostyce**. To reguła dla domu, nie pojedynczego profilu. Wydanie nie zmienia istniejącego trybu ani nie gwarantuje wygranej najbliższego mikrofonu. Porównuj prawdziwe wypowiedzi w sąsiednich pokojach: wzmocnienie, akustyka i czas zgłoszeń się różnią.
 
 Świeża instalacja włącza transkrypcje z **retencją sześciu godzin**; nagrania są wyłączone. Zapis i retencję zmienisz w **Ustawieniach**. Aktualizacja zachowuje wybory prywatności. [Przepływ danych i klucze](privacy.md).
+
+## Nazwa asystenta, jednostki i czas
+
+Nazwę asystenta (domyślnie **Spoofoogle**) i neutralną/żeńską/męską formę wypowiedzi ustawisz w **Asystent AI → Kontekst → Tożsamość asystenta**. Celsjusze/Fahrenheity, format 12/24 h i strefa czasowa są w **Odpowiedzi → Jednostki i czas**. Wybierz Wszystkie głośniki dla wspólnych ustawień lub jeden głośnik dla jego nadpisania. Forma wypowiedzi dotyczy słów modelu, nie głosu Pipera ani słowa wybudzającego Google.
+
+Domyślnie używamy Celsjuszy, 24 h, formy neutralnej i strefy `server`. `server` oznacza strefę systemu serwera Spoofoogle — może to być UTC. Nie zgadujemy lokalizacji głośnika ani nie pobieramy strefy HA. Możesz wpisać nazwę IANA, np. `Europe/Warsaw`. Zmiany czasu letniego i zimowego wynikają z bazy stref. Każde pytanie AI dostaje aktualny czas lokalny, przesunięcie UTC i żądany format. Preferencje nie zmieniają zegara serwera ani konfiguracji urządzeń.
+
+Codex CLI, OpenAI i DeepSeek otrzymują te same preferencje w rzeczywistych instrukcjach. Zmiany obowiązują od następnego pytania; trwała sesja Codexa odświeża instrukcje, gdy jest to potrzebne. Model może popełnić błąd mimo instrukcji. Lokalne odpowiedzi temperatury HA z jawną, obsługiwaną jednostką C/F są również formatowane do wybranej jednostki, bez zmieniania wartości czujnika. Gotowe odpowiedzi HA o godzinie/dacie pochodzą z HA i stosują jego konfigurację; preferencja zegara AI dotyczy odpowiedzi AI.
+
+Fabryczne instrukcje systemowe mają warianty PL/EN wybierane według **języka odpowiedzi Pipera**, niezależnie od języka panelu i rozpoznawania Whispera. Własne instrukcje i fakty domu pozostają w oryginalnym brzmieniu. Fabryczna instrukcja techniczna nie jest już pokazywana jako edytowalne fakty domu. W zwykłej instalacji wspólne fakty są zapisane osobno od kodu, więc ich edycja nie zmienia fabrycznego pliku instrukcji. Podgląd rzeczywistego kontekstu pokazuje instrukcje faktycznie przekazywane backendowi.
+
+Zakładka Kontekst pokazuje od razu bazowe instrukcje asystenta, domyślnie zablokowane z jawną opcją edycji. Osobne, opcjonalne pole na własne fakty uzupełnia te instrukcje; puste pole nie oznacza pustego kontekstu AI. Tekst podglądu nie jest kopiowany do zapisywanych informacji o domu.
+
+## Edycja bazowych instrukcji asystenta
+
+Otwórz **Asystent AI → Kontekst → Instrukcje asystenta** i wybierz **Wszystkie głośniki**. Pole jest początkowo zablokowane. **Odblokuj edycję** uruchamia szkic; **Zapisz instrukcje** zapisuje go i ponownie blokuje pole. **Anuluj** odrzuca szkic. **Przywróć fabryczne** wstawia bieżący tekst fabryczny jako szkic i też wymaga zapisu. Nie usuwa faktów domu, tożsamości ani instrukcji innych języków.
+
+Własne wersje są przypisane do **języka odpowiedzi Pipera**, niezależnie od języka panelu i rozpoznawania Whispera. Własne PL pozostaje zapisane po zmianie na EN; EN ma osobną wersję. Gdy brakuje fabrycznego zestawu języka, używamy EN, a edytor pokazuje różnicę między językiem zestawu i odpowiedzi. Zapis własnej wersji zachowuje jej tekst do następnej edycji lub przywrócenia; niezmienione fabryczne instrukcje mogą otrzymywać poprawki z wydaniami.
+
+Bazowe instrukcje są oddzielone od automatycznej nazwy, formy wypowiedzi, języka odpowiedzi, jednostek temperatury, preferencji zegara oraz danych urządzenia i czasu z danej tury. Te dane nadal pochodzą ze zwykłych ustawień. Fakty domu również pozostają osobne. Pełny podgląd pokazuje złożone instrukcje systemowe wybranego backendu; historia rozmowy oraz aktualne wyniki narzędzi są dołączane podczas pytania. Jako instrukcje podajemy tylko aktywny język; pozostałe zapisane wersje nie trafiają do danych tury modelu.
+
+Fabryczne pliki są razem w `app/voice_agent/`: `AGENTS.pl.md` i `AGENTS.en.md` zawierają zasady bazowe; `instructions.pl.json` i `instructions.en.json` zawierają szablony języka, preferencji, API i przygotowania sesji. Python sprawdza wersjonowany format i dopuszczalne pola szablonów, a następnie składa tekst. Zachowana jest zgodność ze starym plikiem wejściowym `AGENTS.md` i własnymi instrukcjami istniejących instalacji.
+
+Własne wersje są w `agent_context.json → instruction_overrides`, w dotychczasowym mechanizmie wspólnej konfiguracji i dziedziczenia. To dane użytkownika: nie trafiają do publicznych źródeł i są zachowywane w aktualizacjach oraz kopiach. Przywracanie zapisuje wybór wersji fabrycznej, zamiast kopiować jej tekst do danych użytkownika, dzięki czemu późniejsze poprawki fabryczne obowiązują. Limit jednej wersji to 16 000 znaków, a wszystkich razem 48 000. Dotychczasowe fakty domu i własne pliki instalacji pozostają zachowane.
+
+## Podpowiedzi kontekstu HA, temperatura i lista modeli
+
+Pomocniczy dobór kontekstu HA używa słownictwa PL/EN z `app/assets/ha_intents/`. Sprawdza granice słów i zapisane aliasy pokoi, ustawia trafne pokoje przed limitem wyników oraz zachowuje pozostałych kandydatów. Kontekst tożsamości zawiera nazwy/ID/pokoje, bez zapisanych stanów urządzeń. Opcjonalny bieżący odczyt świateł używa wyłącznie `ha_search`; rozpoznane polecenia sterujące i pytania złożone zawierające czasowniki sterowania pomijają to usprawnienie. Akcje nadal obsługuje zwykły tor HA/MCP.
+
+Opcjonalna ścieżka dokładnych pytań o temperaturę nadal wybiera czujnik przez `local_temperature_queries.json`. Odpowiedź nie wymyśla nazwy pokoju. Język wynika z Pipera, jednostki z preferencji asystenta, a przeliczane są tylko odczyty z jawną jednostką C/F. Brak odczytu daje przetłumaczony komunikat niedostępności. Teksty temperatury są w `ha_intents/temperature.json`.
+
+Lista modeli API pochodzi od wybranego dostawcy i konta; nie ukrywa nowych rodzin OpenAI ani wariantów pro przez sztywną listę generacji. Gdy dostawca podaje wejściowe/wyjściowe modalności tekstowe, uwzględniamy je; w pozostałych przypadkach wykluczamy znane nazwy zadań nietekstowych. Identyfikatory DeepSeek pozostają zgodne z dotychczasową walidacją dostawcy. To lista kandydatów, nie potwierdzenie zgodności z Responses i każdą opcją: [OpenAI zwraca podstawowe metadane dostępności](https://developers.openai.com/api/reference/resources/models/methods/list), a [DeepSeek opisuje dodatkowo modalności](https://api-docs.deepseek.com/api/list-models/). Pobieranie listy wykonuje odczyty metadanych, bez generowania odpowiedzi i automatycznej zmiany wybranego modelu.
+
+Starszy parser timerów zachowuje zgodność. Jednostki/liczebniki PL/EN i domyślne zakończenia rozmowy korzystają z katalogów komend lokalnych; pozostałe słownictwo zgodności jest w `app/assets/speech_compat/time_data.json`. Gramatyka zgodności pozostaje w Pythonie. Usunięto nieużywany słownik pokoi oraz tabelę WORDS.
+
+### Migracja dawnych ustawień kończenia rozmowy
+
+Podczas inicjalizacji konfiguracji stare pole `conversation_end_phrases` jest usuwane ze wspólnych ustawień, nadpisań głośników i ich wynikowych konfiguracji. Własne frazy trafiają do `voice_command_profiles[whisper_language].phrases.conversation_end`, zastępując domyślne frazy tylko tej czynności. Już zapisane zakończenia w nowym formacie, również jawna pusta lista, zachowują pierwszeństwo. Pozostałe komendy i zapisane profile językowe pozostają bez zmian. Rozpoznane dawne listy fabryczne są usuwane, aby wartości domyślne pochodziły z katalogu języka rozpoznawania. Nowe instalacje nie zapisują starego pola.
+
+Kopie zmienianych plików są przechowywane prywatnie w `runtime/config_migrations/conversation-end-*/`. Migracja sprawdza wszystkie planowane zmiany przed zapisem i nie powtarza wykonanych przeniesień. Wspólne ustawienia są zmieniane na końcu, aby można było wznowić przerwaną operację. Błąd zapisu przywraca wcześniejsze wartości. Kopia wykonywana przez aktualizator pozwala również odtworzyć pierwotną konfigurację, jeśli nowa wersja nie przejdzie kontroli uruchomienia. Tor głosowy korzysta wyłącznie z obecnych profili komend; stara nazwa jest obsługiwana tylko na granicy migracji/importu.
+
+### Nieudany zapis ustawie?
+
+Przed zapisem wsp?lnych ustawie? mowy lub AI backend sprawdza wynik dla wszystkich g?o?nik?w obj?tych zmian?, razem z ich nadpisaniami. Konflikt odrzuca zmian? przed zapisem konfiguracji. Zapis i odczyt kontrolny korzystaj? z transakcji z mo?liwo?ci? odzyskania: wcze?niejsze pliki i dowi?zania s? zachowane prywatnie w `runtime/settings_backups/`. Niedoko?czony zapis oznaczony plikiem `runtime/settings_transaction.json` jest odtwarzany przy inicjalizacji pod blokad? konfiguracji. B??d zapisu lub odczytu kontrolnego przywraca wcze?niejsze warto?ci. Kopie pozostaj? danymi u?ytkownika na serwerze i nie trafiaj? do publicznych eksport?w. B??d dopisania pomocniczego dziennika zmian nie zamienia poprawnie zatwierdzonego zapisu w komunikat o niepowodzeniu.
+
+
+Gdy transakcja ustawie? ma trwale zapisane zako?czenie, b??d usuwania jej pliku jedynie odk?ada sprz?tanie. Nie zamienia zatwierdzonego zapisu w niepowodzenie i nie przywraca starszych warto?ci.

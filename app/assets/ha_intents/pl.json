@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "language": "pl",
+  "domains": {
+    "light": [
+      "swiatl*",
+      "lamp*",
+      "oswietl*"
+    ],
+    "climate": [
+      "ogrzew*",
+      "termostat*"
+    ],
+    "cover": [
+      "rolet*",
+      "zaluz*"
+    ],
+    "media_player": [
+      "muzyk*",
+      "telewiz*",
+      "glosnik*"
+    ],
+    "sensor": [
+      "temperatur*",
+      "wilgotn*",
+      "czujnik*"
+    ],
+    "switch": [
+      "gniazd*",
+      "przelacznik*"
+    ]
+  },
+  "read_prefixes": [
+    "jakie",
+    "ktore",
+    "czy",
+    "sprawdz",
+    "pokaz",
+    "stan",
+    "jaki jest stan",
+    "ile"
+  ],
+  "control_words": [
+    "wlacz",
+    "wylacz",
+    "ustaw",
+    "zgas",
+    "zapal",
+    "przelacz",
+    "otworz",
+    "zamknij",
+    "zablokuj",
+    "odblokuj",
+    "usun",
+    "dodaj",
+    "anuluj",
+    "uruchom",
+    "zatrzymaj",
+    "wycisz",
+    "sciemnij",
+    "rozjasnij",
+    "wlaczyc",
+    "wylaczyc",
+    "ustawic",
+    "wlaczcie",
+    "wylaczcie"
+  ],
+  "politeness": [
+    "prosze"
+  ]
+}

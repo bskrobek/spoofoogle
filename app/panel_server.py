@@ -73,6 +73,10 @@ class Handler(BaseHTTPRequestHandler):
         if not self.allowed():return self.reply(403,{'error':'Dostęp tylko z sieci lokalnej.'})
         path=urlsplit(self.path).path
         if path=='/api/session':return self.reply(200,{'configured':self.server.auth_file.is_file(),'authenticated':self.authenticated()})
+        if path=='/api/health':
+            if not ipaddress.ip_address(self.client_address[0]).is_loopback:return self.reply(404,{'error':'Not found'})
+            from release_updates import version
+            return self.reply(200,{'version':version(self.server.root.parent),'ready':True})
         if path.startswith('/api/'):
             if not self.authenticated():return self.reply(401,{'error':'Zaloguj się.'})
             if path=='/api/state':
@@ -135,7 +139,7 @@ class Handler(BaseHTTPRequestHandler):
         if path=='/api/setup/tls' and not self.authenticated():return self.reply(401,{'error':'Zaloguj się.'})
         try:
             size=int(self.headers.get('Content-Length','0'))
-            if not 0<size<=(96000 if path=='/api/setup/tls' else 8192):return self.reply(413,{'error':'Żądanie jest zbyt duże.'})
+            if not 0<size<=(96000 if path=='/api/setup/tls' else 262144 if path=='/api/settings' else 8192):return self.reply(413,{'error':'Żądanie jest zbyt duże.'})
             data=json.loads(self.rfile.read(size))
             if not isinstance(data,dict):raise ValueError('Nieprawidłowe dane.')
         except (ValueError,UnicodeError):return self.reply(400,{'error':'Nieprawidłowe dane JSON.'})
@@ -148,6 +152,22 @@ class Handler(BaseHTTPRequestHandler):
             if token is None:return self.reply(401,{'error':'Nieprawidłowe hasło.'})
             return self.reply(200,{'ok':True},cookie=f'mini_session={token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800')
         if not self.authenticated():return self.reply(401,{'error':'Zaloguj się.'})
+        if path not in ('/api/login','/api/logout'):
+            from release_updates import public_state as update_state
+            if update_state(self.server.root.parent)['busy']:
+                return self.reply(409,{'error':'Aktualizacja już trwa.','code':'update_busy'})
+        if path in ('/api/updates/check','/api/updates/install'):
+            from release_updates import check,request_update,UpdateError
+            try:
+                if path.endswith('/check'):
+                    if type(data.get('prereleases',False)) is not bool:raise UpdateError('invalid_request')
+                    result=check(self.server.root.parent,data.get('prereleases',False))
+                else:
+                    if not isinstance(data.get('version'),str):raise UpdateError('check_required')
+                    result=request_update(self.server.root.parent,data['version'])
+                return self.reply(200,{'updates':result})
+            except UpdateError as error:return self.reply(409,{'error':error.code,'code':error.code})
+            except Exception:return self.reply(500,{'error':'update_failed','code':'update_failed'})
         if path=='/api/logout':
             with self.server.session_lock:self.server.sessions.pop(self.cookie(),None)
             return self.reply(200,{'ok':True},cookie='mini_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0')

@@ -41,7 +41,7 @@ for(const item of [...fixtures.devices.speakers,...fixtures.devices.devices]){
    await page.locator('.sidebar-logo').evaluate(image=>image.decode());
    assert.equal(await page.locator('.sidebar [data-page=setup]').count(),0);assert.equal(await page.locator('.header-actions [data-page=setup]').count(),1);
    assert(await page.locator('.sidebar-logo').evaluate(image=>image.naturalWidth>0),'sidebar logo loaded');
-   for(const name of ['overview','devices','ai','timers','diagnostics','speech','settings']){
+   for(const name of ['overview','devices','ai','timers','diagnostics','speech','settings','updates']){
     await page.locator('nav [data-page="'+name+'"]').click();await page.waitForTimeout(70);
     assert((await page.locator('#main').innerText()).length>20,name+' empty');
     const stableBackground=await page.evaluate(async()=>{
@@ -66,7 +66,7 @@ for(const item of [...fixtures.devices.speakers,...fixtures.devices.devices]){
      fs.mkdirSync(process.env.MINI_LAYOUT_SCREENSHOT_DIR,{recursive:true});await page.screenshot({path:path.join(process.env.MINI_LAYOUT_SCREENSHOT_DIR,uiLanguage+'-'+viewport.width+'-'+name+'.png'),fullPage:true});
     }
 
-    assert.equal(await page.locator('#speaker-scope').count(),name==='devices'?0:1,'speaker selector is shown only where the scope is meaningful');
+    assert.equal(await page.locator('#speaker-scope').count(),['devices','updates'].includes(name)?0:1,'speaker selector is shown only where the scope is meaningful');
     if(name==='ai'||name==='settings')assert(await page.evaluate(()=>{const global=document.querySelector('#ai-backend-form')||document.querySelector('#environment-form'),scope=document.querySelector('.speaker-scope');return !global||!!(global.compareDocumentPosition(scope)&Node.DOCUMENT_POSITION_FOLLOWING);}),'global configuration precedes speaker selection');
     if(name==='settings')assert(!(await page.locator('#main').innerText()).includes(uiLanguage==='pl'?'Co dalej?':"What's next?"),'removed next-steps card stays absent');
 

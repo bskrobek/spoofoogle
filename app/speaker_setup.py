@@ -119,6 +119,10 @@ def start(root,speaker_id,allow_google,standalone=False):
     from speaker_registry import resolve
     from device_onboarding import manager_ready
     speaker=resolve(speaker_id,root)
+    from local_room_ha import status as mapping_status
+    mapping=mapping_status(root)
+    if mapping['busy'] and any(row['key']==speaker['speaker_id'] for row in mapping.get('speakers',[])):
+        raise ValueError('Trwa stosowanie mapowania HA. Poczekaj na zakończenie.')
     if speaker['driver']!='managed':raise ValueError('Najpierw przenieś starszy profil do wspólnego menedżera.')
     if not manager_ready(root):raise ValueError('Uruchom usługę menedżera głośników.')
     if speaker.get('status') in ('testing','starting','stopping','queued','restarting','address_changed'):raise ValueError('Najpierw zakończ poprzednią operację tego głośnika.')

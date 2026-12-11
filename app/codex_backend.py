@@ -1,4 +1,5 @@
 """Voice adapter to the locally authenticated Codex CLI; no DeepSeek fallback."""
+from assistant_presentation import local_time,clock_context
 import datetime
 import json
 import logging
@@ -72,7 +73,7 @@ def command(output):
 
 from voice_agent_budget import bounded_voice_answer
 
-@bounded_voice_answer
+@bounded_voice_answer(root=lambda:ROOT)
 def answer(question,history=None):
     started=time.monotonic()
     if not isinstance(question,str) or not question.strip():
@@ -93,12 +94,14 @@ def answer(question,history=None):
     from agent_context import effective
     effective_context=effective(ROOT)
     voice_device=effective_context['current_voice_device']
-    prompt=json.dumps({'local_time':datetime.datetime.now().astimezone().isoformat(),
+    prompt=json.dumps({'local_time':local_time(ROOT).isoformat(),
+        'local_clock':clock_context(ROOT),
         'known_entity_identities_not_live_states':context(question) if not standalone else [],
         'fresh_ha_read_from_this_turn':fresh_states,
         'current_voice_device':voice_device,
         'configured_context':effective_context['configured_context'],
         'voice_preferences':load_agent_preferences(ROOT),
+        'system_instructions':effective_context['system_instructions'],
         'speech_language':effective_context['speech_language'],
         'conversation_history':previous[-8:],'current_user_request':question},ensure_ascii=False)
     from codex_session import get_session

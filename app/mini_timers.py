@@ -108,10 +108,9 @@ class Store:
    for item in keys:db.execute("UPDATE timers SET state=?,ended=? WHERE id=?",('silenced' if ringing_only else 'cancelled',time.time(),item))
   return keys
 
-UNITS={'sekunda':1,'sekunde':1,'sekundy':1,'sekund':1,'sekundach':1,'sek':1,
- 'minuta':60,'minute':60,'minuty':60,'minut':60,'minutach':60,'min':60,
- 'godzina':3600,'godzine':3600,'godziny':3600,'godzin':3600,'godzinach':3600}
-NUMBERS={'jeden':1,'jedna':1,'jednej':1,'dwa':2,'dwie':2,'dwoch':2,'trzy':3,'cztery':4,'piec':5,'szesc':6,'siedem':7,'osiem':8,'dziewiec':9,'dziesiec':10,'jedenascie':11,'dwanascie':12,'trzynascie':13,'czternascie':14,'pietnascie':15,'szesnascie':16,'siedemnascie':17,'osiemnascie':18,'dziewietnascie':19,'dwadziescia':20,'trzydziesci':30,'czterdziesci':40,'piecdziesiat':50,'szescdziesiat':60}
+from timer_vocabulary import time_data
+UNITS,NUMBERS=time_data('pl')
+
 def number(words):
  if len(words)==1 and words[0].isdigit():return int(words[0])
  if len(words)==1:return NUMBERS.get(words[0])
@@ -144,9 +143,10 @@ def _parse_builtin(text,language=None,duration_parser=None):
   seconds=(duration_parser or duration)(tail)
   return ('create',{'seconds':seconds,'name':name}) if seconds and len(name)<=60 else ('invalid',{})
  if re.match(r'^(?:ustaw|nastaw|uruchom|wlacz) (?:timer|tajmer|tajemer|taimer|minutnik)(?: |$)',text):return 'invalid',{}
- from local_voice_commands import DEFAULTS as command_defaults
+ from local_command_catalog import catalog
+ command_defaults=catalog('pl')['phrases']
  for action in ('timer_list','timer_cancel_all','timer_silence'):
-  if text in {normalize(p) for p in command_defaults['pl'][action]}:return action.removeprefix('timer_'),{}
+  if text in {normalize(p) for p in command_defaults[action]}:return action.removeprefix('timer_'),{}
  m=re.fullmatch(r'(?:anuluj|usun|wylacz|zatrzymaj) (timer|tajmer|tajemer|taimer|minutnik)(?: (.+))?',text)
  if m:return 'cancel',{'name':m[2] or ''}
  if re.search(r'\b(?:timer|tajmer|tajemer|taimer|minutnik)(?:a|ze|y|ow)?\b',text) and not re.match(r'^(?:co|jak|dlaczego|czym|czy) ',text) and (language is None or re.match(r'^(?:timer|tajmer|tajemer|taimer|minutnik|ustaw|nastaw|uruchom|wlacz|anuluj|usun|wylacz|zatrzymaj|wycisz|ucisz)(?: |$)',text)):
@@ -159,11 +159,13 @@ def parse(text,root=None):
  from local_voice_commands import for_root,timer_alias,duration as profile_duration
  current=for_root(root)
  normalized=normalize(text)
+ # Personal non-timer commands retain priority over compatibility grammar.
+ if any(normalized==normalize(phrase) for action,rows in current['custom'].items() if action in ('ha_sync','ha_sync_status','conversation_end','timer_stop') for phrase in rows):return None
  for action in ('timer_cancel_all','timer_list','timer_silence'):
   if normalized in {normalize(p) for p in current['phrases'][action]}:return action.removeprefix('timer_'),{}
  custom=timer_alias(text,current)
  if custom:return custom
- if not current['use_defaults']:return None
+ if not current['use_defaults'] or current['base_language'] not in ('pl','en'):return None
  value=_parse_builtin(text,language=current['base_language'],duration_parser=lambda tail:profile_duration(tail,current))
  if value and 'timer_'+('create' if value[0] in ('invalid','clarify') else value[0]) in current['replace_actions']:return None
  return value if value and value[0] in ('create','cancel','invalid','clarify') else None
@@ -299,7 +301,7 @@ class Runtime:
    hint=other_timer_owner(root=self.root) if not active else None
    if hint:return hint
   if action=='silence':return system_message(self.root,'Dzwonek wyciszony.') if self.cancel(ringing_only=True) else system_message(self.root,'Żaden timer teraz nie dzwoni.')
-  if action=='cancel_all':return system_message(self.root,'Anulowano timerów: {count}.',count=len(self.cancel()))
+  if action=='cancel_all':return system_message(self.root,'Anulowano timerów: {count}.',count=self.cancel())
   selected=choices
   if not selected:return say('not_found')
   if len(selected)>1:return say('ambiguous')

@@ -24,7 +24,7 @@ When the wizard requests a power restart, start the download window first, unplu
 
 The default AI backend is Codex CLI. If no CLI is found, the installer downloads the pinned official package, verifies SHA-256, installs it under `~/.local/lib/mini-codex-VERSION` and creates `~/bin/codex`. An existing CLI is kept. Sign in through the panel after installation; authentication is not automated or copied. Home Assistant is optional: prepare the speaker without HA, or configure the shared connection in AI Assistant → Connections → Home Assistant connection.
 
-OpenAI API and DeepSeek API are experimental opt-ins: `bash install.sh --ai-backend openai` or `bash install.sh --ai-backend deepseek`. Configure the selected provider’s own key/model in **AI Assistant → Connections** after installation. Codex CLI remains the default. Automated adapters are tested; a complete API voice success on a physical speaker still needs your own verification. Installer reruns preserve an existing backend selection; change it in the panel.
+OpenAI API and DeepSeek API are optional backends: `bash install.sh --ai-backend openai` or `bash install.sh --ai-backend deepseek`. Configure the selected provider’s own key/model in **AI Assistant → Connections** after installation. Codex CLI remains the default. Automated adapters are tested; a complete API voice success on a physical speaker still needs your own verification. Installer reruns preserve an existing backend selection; change it in the panel.
 
 ## Options
 
@@ -41,7 +41,7 @@ Prerequisites installed by apt: python3-venv, python3-dev, build-essential, ipro
 
 Models are selected from a bounded public catalog. Piper downloads use a fixed repository revision, sizes and checksums, followed by a synthesis check. Whisper downloads resolve an explicit repository revision and are loaded locally before publication. Downloaded model provenance is saved beside the weights. Read the selected Piper model card before redistributing it.
 
-Existing preferences and password are preserved on rerun. Change installed speech choices in the dashboard. Back up the entire installation privately before updating; a clean source release is not a settings backup. Stop workers before replacing runtime code, preserve local configuration/model/runtime directories, then restart services and repeat a voice test.
+Existing preferences and password are preserved on rerun. Change installed speech choices in the dashboard. For version upgrades, use [Updates](updates.md); rerunning the installer repairs/prepares the current source, not a factory reset. A clean source export is not a settings backup. Before manual code replacement, make a private backup, stop workers, retain configuration/models/runtime, then restart and repeat the voice test.
 
 ## Restarting and configuring again
 
@@ -60,12 +60,16 @@ journalctl -u mini-device-manager -n 100 --no-pager
 
 Do not run the application as root or apply broad firewall flush commands. Each speaker receives scoped transport resources. Keep host and speakers on the same L2 LAN, allow mDNS, and reserve the server address in DHCP. Details: [troubleshooting](troubleshooting.md).
 
-## Stop or remove
+## Stop and remove
 
-Stop speaker handling from the panel first, then:
+First disable speaker handling in the dashboard. Check `bash update.sh status`: do not uninstall during an active or unresolved update. Keep a private backup if the data is needed.
+
+After verifying that the units belong to this installation, stop and disable its managed services:
 
 ```bash
-sudo systemctl disable --now mini-device-manager.service mini-panel.service
+sudo systemctl disable --now mini-device-manager.service mini-panel.service mini-update.service mini-update-recovery.service
 ```
 
-Verify scoped speaker rules have been removed before deleting files. To remove the units, remove only `/etc/systemd/system/mini-device-manager.service` and `/etc/systemd/system/mini-panel.service` after checking their ExecStart points at this installation, then run `sudo systemctl daemon-reload`. Optional legacy voice/network units exist only after legacy migration and need separate review. Preserve private backups if needed; deleting the project also deletes its local device configuration and model files.
+Confirm that the speakers' interception rules have been removed. Remove only this installation's four verified unit files from `/etc/systemd/system/` and reload systemd with `sudo systemctl daemon-reload`. Legacy voice/network units need separate ownership checks and stopping when present. Remove `/etc/polkit-1/rules.d/49-mini-speakers.rules` only after verifying that it belongs to the installation's service user and is not needed by another installation.
+
+Deleting the project directory also removes local device data, backups, updater environments and downloaded models. Keep any required private backup first. Do not remove an environment targeted by `.venv` while services are still running.

@@ -6,7 +6,6 @@ import tempfile
 import time
 import tomllib
 from speech_preferences import load as load_speech_preferences
-import unicodedata
 import urllib.request
 from urllib.parse import urlsplit
 
@@ -14,16 +13,6 @@ ROOT=Path(__file__).parent
 from ai_backend_settings import shared_root
 CACHE=shared_root(ROOT)/'ha_entity_catalog.json'
 MCP_TIMEOUT_SECONDS=12
-
-# Vocabulary only; never select an action or discard other room candidates.
-AREA_VOCABULARY={
-    'office': ('gabinet', 'gabinec', 'biur'),
-    'bathroom': ('lazien',), 'bedroom': ('sypial',),
-    'kitchen': ('kuchni',), 'living room': ('salon',),
-    'hallway': ('korytarz', 'przedpok'), 'wardrobe': ('garderob',),
-}
-
-
 
 def refresh_in_background():
     try:
@@ -133,23 +122,18 @@ def context(question):
         report=json.loads(CACHE.read_text(encoding='utf-8'))
         if time.time()-report['updated']>3600: return []
     except (OSError,ValueError,KeyError): return []
-    def normalize(text):
-        return ''.join(c for c in unicodedata.normalize('NFKD',text.lower().replace('ł','l')) if not unicodedata.combining(c))
-    query=normalize(question)
-    domains=set()
-    for domain,words in {'light':['swiatl','lamp','oswietl'], 'climate':['ogrzew','termostat'],
-        'cover':['rolet','zaluz'], 'media_player':['muzyk','telewiz','glosnik'],
-        'sensor':['temperatur','wilgotn','czujnik'], 'switch':['gniazd','przelacznik']}.items():
-        if any(word in query for word in words): domains.add(domain)
-    room_aliases=load_speech_preferences(ROOT)['room_aliases']
+    from conversation_end import normalize
+    from ha_intent_vocabulary import domains as hint_domains,mentions
+    domains=hint_domains(question)
+    room_aliases={normalize(area):stems for area,stems in load_speech_preferences(ROOT)['room_aliases'].items()}
     candidates=[]
     for item in report['entities']:
         if item['entity_id'].split('.')[0] not in domains: continue
         clean={key:item[key] for key in ('entity_id','friendly_name','area') if key in item}
         area=normalize(str(clean.get('area') or ''))
         stems=room_aliases.get(area, ())
-        if stems: clean['polish_area_word_stems']=list(stems)
-        relevant=bool(area and area in query) or any(normalize(stem) in query for stem in stems)
+        if stems: clean['area_aliases']=list(stems)
+        relevant=mentions(question,area) or any(mentions(question,stem,stem=True) for stem in stems)
         candidates.append((relevant,clean))
     candidates.sort(key=lambda pair:not pair[0])
     return [item for _,item in candidates[:80]]
@@ -157,12 +141,8 @@ def context(question):
 
 def prefetch_states(question):
     """Read-only light questions: fetch fresh state once, not an old cache value."""
-    query=''.join(c for c in unicodedata.normalize('NFKD',question.lower().replace('ł','l')) if not unicodedata.combining(c))
-    light_hint=any(word in query for word in ('swiatl','lamp','oswietl'))
-    light_hint|='swiat' in query and any(word in query for word in ('wlacz','wylacz','ktore','sprawdz'))
-    if not light_hint: return None
-    if any(word in query for word in ('wlacz ','wylacz ','ustaw','zgas','zapal','przelacz')): return None
-    if not any(word in query for word in ('jakie','ktore','czy ','sprawdz','stan','wlaczone','wylaczone')): return None
+    from ha_intent_vocabulary import is_light_state_query
+    if not is_light_state_query(question):return None
     started=time.monotonic()
     try:
         result=Client(timeout=3).rpc('tools/call',{'name':'ha_search','arguments':{

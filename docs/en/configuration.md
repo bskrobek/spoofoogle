@@ -7,8 +7,8 @@ Start with the [first-run wizard](first-run.md). The wizard and normal tabs use 
 | Location | Settings and scope |
 | --- | --- |
 | **AI Assistant → Connections** | AI provider and model for the whole house, account balance/limits, and shared HA MCP connection |
-| **AI Assistant → Responses** | Effort and reply style for shared speaker defaults or one speaker |
-| **AI Assistant → Context** | Shared household instructions and additional context for one speaker |
+| **AI Assistant → Responses** | Effort, reply style, units and time for shared settings or one speaker |
+| **AI Assistant → Context** | Assistant identity, visible instruction preview, shared household facts and additional speaker context |
 | **Speech and rooms → Voice** | Whisper, Piper, response/recognition language and listening behavior; shared defaults or one speaker |
 | **Speech and rooms → Commands** | Local command phrases, time units, number words and music aliases; shared defaults or one speaker |
 | **Speech and rooms → Rooms** | Shared local rooms, speaker display names and explicit HA mappings |
@@ -75,7 +75,7 @@ Discovery reads Google Cast mDNS advertisements, initially using the name suppli
 | Spoofoogle display name | An editable local label; does not rename Google Home/HA or change identity |
 | Local room | Stable local ID, available without HA; renaming retains assignments |
 | HA room | Read from HA using its stable area/device IDs and matched through the speaker’s Cast UUID |
-| Local-to-HA mapping | Explicit; names are not automatically matched, and mapping alone does not move every speaker |
+| Local-to-HA mapping | Explicit area selection; saving applies it to speakers assigned to that local room and enables their HA access after verified readback |
 | Firmware/build | Read-only Cast metadata from the last network scan, cached when available; unknown means it could not be read |
 
 For HA binding, Google Cast must discover the speaker in HA. Stop handling before changing its HA room or HA mode, apply an assignment to each intended speaker and verify the saved result. Adding HA later does not require reinstalling. The firmware label reports versions; it does not download, flash or update firmware.
@@ -88,7 +88,7 @@ A successful setup test is historical. A running manager/process or existing TLS
 
 **Voice** separates Whisper recognition language/model from response language/Piper voice. Download and verify weights before saving their selection. A download alone does not switch models. Automatic recognition can misidentify short commands. Advanced recognition hints guide vocabulary; they do not replace a transcript.
 
-The saved Whisper language selects the local command profile: PL gets Polish defaults; EN, auto and other languages get English defaults. UI language never translates custom phrases, units, room aliases or household context. An English panel with Polish recognition intentionally shows Polish spoken examples, with an explicit recognition-language label. Change Whisper/profile settings to use different spoken commands. [Editable phrases, units and number words](voice-commands.md).
+The saved Whisper language selects a matching validated catalog in `app/assets/local_commands/`; missing or invalid catalogs fall back to EN, and `auto` always uses EN. This release ships PL/EN. Custom fields are stored separately and survive the later addition of another language catalog. UI language never translates custom phrases, units, room aliases or household context. An English panel with Polish recognition intentionally shows Polish spoken examples, with an explicit recognition-language label. Change Whisper/profile settings to use different spoken commands. [Editable phrases, units and number words](voice-commands.md).
 
 ### Refreshing Home Assistant devices by voice
 
@@ -105,3 +105,50 @@ For a sound test, select a speaker in **Timers** and follow the displayed five-s
 The shared arbitration mode is in **Settings → Which speaker responds?**; technical comparisons remain in **Diagnostics**. It is a household policy, not an individual speaker setting. This release does not change an existing mode or guarantee the closest microphone wins. Compare real utterances in adjacent rooms: gain, acoustics and timing differ.
 
 Fresh installations enable transcripts with **six-hour retention**; audio recording is off. Change saving/retention in **Settings**. Upgrades preserve existing privacy choices. [Data flow and credentials](privacy.md).
+
+## Assistant identity, units and time
+
+Set the assistant name (default **Spoofoogle**) and neutral/feminine/masculine grammatical form in **AI Assistant → Context → Assistant identity**. Set Celsius/Fahrenheit, 12/24-hour time and timezone in **Responses → Units and time**. Choose All speakers for shared settings or one speaker for an override. The grammatical form controls AI wording, not the Piper voice or Google wake word.
+
+Defaults are Celsius, 24-hour time, neutral form and `server` timezone. `server` uses the operating system timezone of the Spoofoogle host, which may be UTC; it does not guess the speaker's location or read the HA timezone. Enter an IANA zone such as `Europe/Warsaw` to override it. Daylight-saving changes use the timezone database. Each AI request receives fresh local time, its UTC offset and the requested display format. These presentation settings do not change the host clock or device configuration.
+
+Codex CLI, OpenAI and DeepSeek receive the same preferences in their effective instructions. Changes apply on the next question; a persistent Codex session refreshes its instructions when needed. Model adherence is not a physical guarantee. Local HA temperature answers with explicit supported Celsius/Fahrenheit units are also formatted into the selected unit without changing sensor values. Ready-made HA clock/date wording is produced by HA and follows its configuration; the AI clock preference applies to AI answers.
+
+Factory system instructions have PL/EN variants selected by the **Piper response language**, not the dashboard locale or Whisper recognition language. Existing custom instruction text and household facts are preserved as written. Factory technical instructions no longer appear as editable household facts. Shared facts are stored separately from managed source on a standard installation, so editing them does not modify the packaged instruction file. The effective context preview shows the instructions actually supplied to the backend.
+
+The Context tab shows base assistant instructions immediately, locked by default with an explicit editing option. The separate optional household facts field supplements those instructions; an empty field does not mean an empty AI context. Preview text is never copied into saved household facts.
+
+## Editing the assistant's base instructions
+
+Open **AI Assistant → Context → Assistant instructions** and select **All speakers**. The editor starts locked. **Unlock editing** enables a draft; **Save instructions** stores it and locks the field again. **Cancel** discards the draft. **Restore factory version** loads the current factory text as a draft and still requires Save. It does not erase household facts, identity settings or other languages.
+
+Overrides are keyed by the **Piper response language**, not the dashboard locale or Whisper language. A custom PL version stays saved when switching to EN; EN has its own version. Unsupported factory languages use the English catalog and the editor shows the factory and response language when they differ. Saving a custom version freezes that base text until you edit or reset it; untouched factory instructions can receive release improvements.
+
+Base instructions are separate from automatic name, grammatical form, response language, temperature units, clock preferences and per-turn device/time data. Those still come from their normal settings. Household facts remain separate too. The full backend preview shows the composed system instructions for the selected provider; conversation history and fresh tool/device results arrive during the turn. Only the active language's base is supplied as instructions; other saved language overrides are not added to model turn data.
+
+Factory files live together in `app/voice_agent/`: `AGENTS.pl.md` and `AGENTS.en.md` hold the base rules; `instructions.pl.json` and `instructions.en.json` hold speech, presentation, API and session-preparation templates. Python validates the versioned schema and allowed placeholders before composing them. The old `AGENTS.md` entrypoint and existing custom installation instructions remain compatible.
+
+User overrides live in `agent_context.json → instruction_overrides`, under the existing shared configuration/inheritance mechanism. They are user data, excluded from public source and preserved by updates/backups. A reset records factory selection instead of copying factory text into user data, so later factory improvements apply. Each override is limited to 16,000 characters, with a combined 48,000-character limit. Existing household facts and custom installation files are preserved.
+
+## HA context hints, temperature answers and model discovery
+
+The read-only HA context helper uses PL/EN vocabulary from `app/assets/ha_intents/`. It matches word boundaries and configured room aliases, ranks relevant rooms before the result limit and keeps other candidates. Identity context contains names/IDs/areas, not cached device states. Optional fresh light-state reads use only `ha_search`; recognized control commands and compound questions containing control verbs skip this optimization. Ordinary HA/MCP routing remains responsible for actions.
+
+The optional exact-query temperature path still uses `local_temperature_queries.json` to identify a sensor. Its answer does not invent a room name. Response language follows Piper, units follow assistant preferences, and only explicit Celsius/Fahrenheit source values are converted. Missing sensor readings receive a localized unavailable message. Temperature phrases live in `ha_intents/temperature.json`.
+
+API model discovery uses the chosen provider/account and keeps future OpenAI model families and pro tiers visible. Declared text input/output modalities are used when present; otherwise only known non-text task names are excluded. DeepSeek identifiers remain consistent with the provider's existing validation. The result is a candidate list, not a Responses/options compatibility certificate: [OpenAI lists basic availability metadata](https://developers.openai.com/api/reference/resources/models/methods/list), while [DeepSeek additionally documents modalities](https://api-docs.deepseek.com/api/list-models/). Listing performs metadata reads, with no inference or automatic model selection change.
+
+Older timer parsing remains compatible. PL/EN time vocabulary and default conversation endings reuse the local-command catalogs; the remaining compatibility vocabulary is in `app/assets/speech_compat/time_data.json`. Compatibility grammar remains in Python. Unused room vocabulary and the unused WORDS table were removed.
+
+### Migration of old conversation-ending settings
+
+During configuration initialization, an old `conversation_end_phrases` value is removed from shared defaults, speaker overrides and materialized speaker settings. Actual custom phrases move into `voice_command_profiles[whisper_language].phrases.conversation_end`, with replacement enabled for that action only. Existing new-format endings, including an explicit empty list, keep priority; other actions and saved language profiles stay unchanged. Recognized historical factory lists are discarded so the current recognition-language catalog supplies defaults. New installations never write the legacy field.
+
+Original changed files are backed up privately under `runtime/config_migrations/conversation-end-*/`. Conversion is idempotent and validates all planned changes before writing; shared defaults are converted last so an interrupted run can resume. A write failure restores the original values. The updater's own backup also restores the original configuration if a release fails its startup checks. Runtime matching reads only the current command profiles; the old name is accepted solely at the migration/import boundary.
+
+### Failed settings writes
+
+Before saving shared speech or AI preferences, the backend validates the result for every affected speaker, including its overrides. A conflict rejects the change before any configuration file is written. Settings writes and their readback use a recoverable transaction: original files and links are retained privately in `runtime/settings_backups/`, and an unfinished `runtime/settings_transaction.json` is recovered under the configuration lock at initialization. A write/readback failure restores the earlier values. Backups remain local user data and are not included in public exports. A failure to append the nonessential audit log does not turn a successfully committed settings change into an error.
+
+
+Once a settings transaction is durably marked complete, a failure to remove its journal only defers cleanup; it does not report the committed save as failed or restore older values.

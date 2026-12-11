@@ -1,8 +1,9 @@
 """Match an entire standalone utterance, never a keyword inside a question."""
 import re,unicodedata
-DEFAULT_PHRASES=['koniec','stop','dziękuję','dzięki','to wszystko','wystarczy','nie trzeba',
- 'do widzenia','zakończ rozmowę','koniec rozmowy','dziękuję bardzo','dzięki wielkie',
- 'dziękuję to wszystko','dzięki to wszystko','proszę zakończ rozmowę','stop proszę']
+import json
+from pathlib import Path
+DEFAULT_PHRASES=json.loads((Path(__file__).parent/'assets/local_commands/pl.json').read_text(encoding='utf-8-sig'))['phrases']['conversation_end']
+
 def normalize(text):
     text=''.join(c for c in unicodedata.normalize('NFKD',text.casefold().replace('ł','l')) if not unicodedata.combining(c))
     return ' '.join(re.findall(r'[^\W_]+',text))

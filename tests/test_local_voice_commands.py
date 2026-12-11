@@ -44,7 +44,7 @@ class VoiceCommandProfileTests(unittest.TestCase):
   self.settings('en',{'timer_silence':['quiet now'],'conversation_end':['bye robot']},False)
   self.assertEqual(parse('quiet now',self.root),('silence',{}))
   self.assertIsNone(parse('mute timer',self.root));self.assertFalse(matches(self.root,'conversation_end','stop'))
-  self.assertIn('bye robot',load(self.root)['conversation_end_phrases'])
+  self.assertIn('bye robot',for_root(self.root)['phrases']['conversation_end'])
  def test_different_recognition_profiles_survive_language_switches(self):
   profiles={'pl':{'phrases':{'timer_list':['stan minutników']}},'en':{'phrases':{'timer_list':['countdowns please']}}}
   atomic_json(self.root/'speech_preferences.json',{'whisper_language':'pl','voice_command_profiles':profiles})
@@ -53,11 +53,10 @@ class VoiceCommandProfileTests(unittest.TestCase):
   self.assertEqual(parse('countdowns please',self.root),('list',{}));self.assertIsNone(parse('stan minutników',self.root))
  def test_custom_ending_phrases_from_previous_settings_are_preserved(self):
   atomic_json(self.root/'speech_preferences.json',{'whisper_language':'pl','conversation_end_phrases':['mój własny koniec'],'voice_command_profiles':{'pl':{'phrases':{'ha_sync':['aktualizuj dom']}}}})
-  self.assertIn('mój własny koniec',load(self.root)['conversation_end_phrases'])
+  self.assertIn('mój własny koniec',for_root(self.root)['phrases']['conversation_end'])
   self.assertTrue(matches(self.root,'conversation_end','Mój własny koniec.'))
  def test_default_ending_phrases_follow_input_language_without_overwriting_raw_data(self):
-  from speech_languages import PROFILES
-  raw={'whisper_language':'pl','conversation_end_phrases':PROFILES['en']['end_phrases']}
+  raw={'whisper_language':'pl','conversation_end_phrases':['stop','thank you','thanks','that is all']}
   atomic_json(self.root/'speech_preferences.json',raw)
   self.assertTrue(matches(self.root,'conversation_end','dziękuję'));self.assertFalse(matches(self.root,'conversation_end','thank you'))
   self.assertEqual(json.loads((self.root/'speech_preferences.json').read_text()),raw)

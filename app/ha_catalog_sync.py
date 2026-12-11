@@ -21,7 +21,7 @@ SYNC_BUDGET_SECONDS=30
 VOICE_WAIT_SECONDS=1.5
 COOLDOWN_SECONDS=10
 _windows_lock=threading.Lock()
-from local_voice_commands import SYNC_COMMANDS as COMMANDS,STATUS_COMMANDS,for_root as command_profile
+from local_voice_commands import for_root as command_profile
 
 def _status_path(root):return shared_root(root).parent/'runtime/ha_catalog_sync.json'
 

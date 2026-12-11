@@ -1,6 +1,5 @@
 """Validated live speech settings shared by Whisper, Piper and the panel."""
 import copy,json,re
-from conversation_end import DEFAULT_PHRASES
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent
 DEFAULT_PROMPT='Nazwy pomieszczeń: gabinet, w gabinecie, biuro, w biurze, łazienka, w łazience, kuchnia, w kuchni, salon, w salonie, sypialnia, w sypialni, garderoba, w garderobie, korytarz, na korytarzu. Polecenia domowe: Włącz światła w gabinecie. Wyłącz światła w gabinecie. Włącz światło w kuchni. Wyłącz światło w kuchni. Jaka jest temperatura w łazience?'
@@ -9,10 +8,40 @@ DEFAULT_ALIASES={'office':['gabinet','gabinec','biur'],'bathroom':['lazien'],
  'hallway':['korytarz','przedpok'],'wardrobe':['garderob']}
 DEFAULTS={'music_language':'auto','music_aliases':{},'whisper_model':'base','whisper_beam_size':3,'whisper_prompt':DEFAULT_PROMPT,'room_aliases':DEFAULT_ALIASES,
  'piper_voice':'pl_PL-gosia-medium','piper_speed':1.0,'speech_delivery_mode':'buffered',
- 'speech_end_silence':0.5,'speech_endpoint_mode':'observe','followup_idle_seconds':4.0,'conversation_end_phrases':DEFAULT_PHRASES}
+ 'speech_end_silence':0.5,'speech_endpoint_mode':'observe','followup_idle_seconds':4.0}
 DEFAULTS.update(speech_language='pl',whisper_language='pl',voice_command_profiles={})
 
+
+def upgrade(data,inherited=None):
+ """Convert the old storage field once; never modify the caller's mapping.
+
+ Runtime command matching only uses voice_command_profiles. This boundary also
+ accepts an old backup/import until installation initialization can persist it.
+ """
+ if not isinstance(data,dict) or 'conversation_end_phrases' not in data:return data
+ result=copy.deepcopy(data);legacy=result.pop('conversation_end_phrases')
+ if not isinstance(legacy,list) or not 1<=len(legacy)<=80 or any(not isinstance(p,str) or not 1<=len(p.strip())<=80 or any(ord(c)<32 for c in p) for p in legacy):
+  raise ValueError('Invalid legacy conversation endings')
+ from conversation_end import normalize
+ from local_command_catalog import language_code
+ old=json.loads((ROOT/'assets/speech_compat/legacy_endings.json').read_text(encoding='utf-8-sig'))
+ if old.get('schema')!=1:raise ValueError('Invalid speech migration catalog')
+ if {normalize(p) for p in legacy} in [{normalize(p) for p in rows} for rows in old['factory_lists']]:return result
+ inherited=inherited or {}
+ language=language_code(result.get('whisper_language',inherited.get('whisper_language','pl')))
+ profiles=copy.deepcopy(result.get('voice_command_profiles',inherited.get('voice_command_profiles',{})))
+ selected=profiles.setdefault(language,{})
+ phrases=selected.setdefault('phrases',{})
+ # An explicit new-format choice, including an empty list, already won before
+ # migration. Do not resurrect or combine the superseded legacy choice.
+ if 'conversation_end' in phrases:return result
+ phrases['conversation_end']=list(dict.fromkeys(p.strip() for p in legacy))
+ selected['replace_actions']=list(dict.fromkeys([*selected.get('replace_actions',[]),'conversation_end']))
+ result['voice_command_profiles']=profiles
+ return result
+
 def validate(data):
+ data=upgrade(data)
  if not isinstance(data,dict) or set(data)-set(DEFAULTS):raise ValueError('Nieznane ustawienie mowy.')
  result={**copy.deepcopy(DEFAULTS),**data}
  if result['speech_endpoint_mode'] not in ('vad','observe','hybrid'):raise ValueError('Nieprawidłowy tryb kończenia nasłuchu.')
@@ -47,17 +76,24 @@ def validate(data):
  for key,low,high in [('speech_end_silence',.35,1.2),('followup_idle_seconds',2,10)]:
   value=result[key]
   if isinstance(value,bool) or not isinstance(value,(int,float)) or not low<=value<=high:raise ValueError('Nieprawidłowy czas nasłuchu.')
- phrases=result['conversation_end_phrases']
- if not isinstance(phrases,list) or not 1<=len(phrases)<=80 or any(not isinstance(p,str) or not 1<=len(p.strip())<=80 or any(ord(c)<32 for c in p) for p in phrases):raise ValueError('Nieprawidłowe komendy kończące rozmowę.')
- result['conversation_end_phrases']=list(dict.fromkeys(p.strip() for p in phrases))
  from local_voice_commands import validate_profiles
- result['voice_command_profiles']=validate_profiles(result['voice_command_profiles'])
+ result['voice_command_profiles']=validate_profiles(result['voice_command_profiles'],check_defaults=False)
  return result
 
-def load(root=ROOT,*,resolve_commands=True):
+def load(root=ROOT):
  path=Path(root)/'speech_preferences.json'
- result=validate(json.loads(path.read_text(encoding='utf-8-sig'))) if path.exists() else copy.deepcopy(DEFAULTS)
- if resolve_commands:
-  from local_voice_commands import profile
-  result['conversation_end_phrases']=profile(result)['phrases']['conversation_end']
- return result
+ return validate(json.loads(path.read_text(encoding='utf-8-sig'))) if path.exists() else copy.deepcopy(DEFAULTS)
+
+
+def align_default_prompt(current,changes):
+    """Follow STT language only for an unchanged factory hint; preserve custom text."""
+    from speech_languages import PROFILES,normalize_language
+    result=dict(changes)
+    if 'whisper_language' not in result:return result
+    language=normalize_language(result['whisper_language'],allow_auto=True)
+    if language=='auto':return result
+    previous=current.get('whisper_prompt',DEFAULT_PROMPT)
+    presets={DEFAULT_PROMPT}|{profile['prompt'] for profile in PROFILES.values()}
+    if previous in presets and result.get('whisper_prompt',previous)==previous:
+        result['whisper_prompt']=PROFILES[language]['prompt']
+    return result

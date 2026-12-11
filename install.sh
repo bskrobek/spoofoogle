@@ -21,7 +21,7 @@ while (($#)); do
    [[ $# -ge 2 ]] || { echo "Missing $1 value" >&2; exit 2; }; configure_args+=("$1" "$2"); shift 2 ;;
   --help|-h)
    echo 'bash install.sh [--speech-language en|pl|de|fr|es|it|nl] [--whisper-language auto|LANG]'
-   echo ' [--ai-backend codex|openai|deepseek] (default: codex; API backends are experimental)'
+   echo ' [--ai-backend codex|openai|deepseek] (default: codex; API backends have separate billing)'
    echo ' [--whisper-model tiny|base|small|medium] [--piper-voice ID] [--python PATH]'
    echo ' [--yes] [--skip-system-deps] [--no-services] [--skip-models] [--dry-run]'
    echo 'Unattended first install: set SPOOFOOGLE_PANEL_PASSWORD in the environment.'
@@ -40,7 +40,7 @@ if [[ $(id -u) -eq 0 ]]; then echo 'Run as your normal project owner, without su
 if $system_deps; then
  command -v apt-get >/dev/null || { echo 'Install prerequisites manually and pass --skip-system-deps.' >&2; exit 1; }
  sudo apt-get update
- sudo apt-get install -y python3-venv python3-dev build-essential iproute2 nftables libsndfile1 ffmpeg
+ sudo apt-get install -y python3-venv python3-dev build-essential iproute2 nftables libsndfile1 ffmpeg polkitd
 fi
 "$python_bin" -m venv .venv
 .venv/bin/python -m pip install --upgrade pip
@@ -71,10 +71,10 @@ fi
 printf '\nOpen http://SERVER_LAN_IP:8088 on your trusted LAN. Choose PL/EN at login.\n'
 printf 'Selected AI backend: %s\n' "$ai_backend"
 if [[ "$ai_backend" == codex ]]; then
- echo 'Sign in with your own ChatGPT account in the panel and configure Home Assistant MCP.'
+ echo 'Sign in with your own ChatGPT account in the panel. Home Assistant MCP is optional.'
 else
- echo 'Configure your OpenAI API key and Home Assistant MCP in the panel.'
- echo 'OpenAI API is experimental; full voice operation on physical speakers has not been confirmed.'
+ echo 'Configure the selected provider API key and model in AI Assistant -> Connections.'
+ echo 'API usage is billed separately from ChatGPT. Home Assistant MCP is optional.'
 fi
 echo 'Then discover and prepare each speaker.'
 echo 'Keep this panel on the LAN; do not forward its port to the Internet.'

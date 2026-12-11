@@ -10,3 +10,5 @@
 *.bin binary
 *.png binary
 *.ico binary
+
+VERSION text eol=lf
