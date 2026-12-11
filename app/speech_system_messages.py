@@ -1,28 +1,44 @@
-"""Localized application-owned voice responses; never translate user/device data."""
+"""Load application-owned spoken messages; user and device data stay unchanged."""
+import json,re,string
+from functools import lru_cache
+from pathlib import Path
 from speech_languages import selected
-CODES=('en','de','fr','es','it','nl')
-MESSAGES={
- 'Odpowiedź trwała zbyt długo. Sprawdź stan urządzenia przed ponowieniem.':('The response took too long. Check the device state before trying again.', 'Die Antwort hat zu lange gedauert. Prüfe den Gerätestatus, bevor du es erneut versuchst.', 'La réponse a pris trop de temps. Vérifiez l’état de l’appareil avant de réessayer.', 'La respuesta tardó demasiado. Comprueba el estado del dispositivo antes de volver a intentarlo.', 'La risposta ha impiegato troppo tempo. Controlla lo stato del dispositivo prima di riprovare.', 'Het antwoord duurde te lang. Controleer de apparaatstatus voordat je het opnieuw probeert.'),
- 'Powtórz proszę, nie zrozumiałam dokładnie.':('Please repeat that; I did not understand clearly.','Bitte wiederhole das, ich habe es nicht genau verstanden.','Veuillez répéter, je n’ai pas bien compris.','Repite, por favor; no entendí bien.','Ripeti, per favore; non ho capito bene.','Herhaal dat alsjeblieft, ik heb het niet goed verstaan.'),
- 'Nie rozpoznałam polecenia lub urządzenia. Powtórz je dokładniej.':('I did not recognize the command or device. Please be more specific.','Befehl oder Gerät nicht erkannt. Bitte formuliere genauer.','Commande ou appareil non reconnu. Veuillez préciser.','No reconocí la orden o el dispositivo. Indícalo con más detalle.','Non ho riconosciuto il comando o il dispositivo. Specifica meglio.','Opdracht of apparaat niet herkend. Wees alsjeblieft specifieker.'),
- 'Home Assistant nie potwierdził wykonania polecenia.':('Home Assistant did not confirm the action.','Home Assistant hat die Ausführung nicht bestätigt.','Home Assistant n’a pas confirmé l’action.','Home Assistant no confirmó la acción.','Home Assistant non ha confermato l’azione.','Home Assistant heeft de actie niet bevestigd.'),
- 'Home Assistant nie wykonał całego polecenia.':('Home Assistant did not complete the entire request.','Home Assistant hat den Auftrag nicht vollständig ausgeführt.','Home Assistant n’a pas exécuté toute la demande.','Home Assistant no completó toda la orden.','Home Assistant non ha completato l’intera richiesta.','Home Assistant heeft niet de hele opdracht uitgevoerd.'),
- 'Wykonano polecenie w Home Assistant.':('The Home Assistant action completed.','Der Home-Assistant-Auftrag wurde ausgeführt.','L’action Home Assistant est terminée.','La acción de Home Assistant se completó.','L’azione Home Assistant è stata completata.','De Home Assistant-opdracht is uitgevoerd.'),
- 'Home Assistant nie zwrócił odpowiedzi głosowej.':('Home Assistant returned no spoken response.','Home Assistant hat keine Sprachantwort geliefert.','Home Assistant n’a fourni aucune réponse vocale.','Home Assistant no devolvió una respuesta de voz.','Home Assistant non ha restituito una risposta vocale.','Home Assistant heeft geen gesproken antwoord gegeven.'),
- 'Nie mogę potwierdzić wykonania polecenia w Home Assistant. Nie ponawiam go automatycznie.':('I cannot confirm the Home Assistant action. I will not retry it automatically.','Ich kann den Home-Assistant-Auftrag nicht bestätigen und wiederhole ihn nicht automatisch.','Je ne peux pas confirmer l’action Home Assistant. Je ne la relance pas automatiquement.','No puedo confirmar la acción de Home Assistant. No la repetiré automáticamente.','Non posso confermare l’azione Home Assistant. Non la ripeterò automaticamente.','Ik kan de Home Assistant-actie niet bevestigen. Ik herhaal deze niet automatisch.'),
- 'Nie wysłałam polecenia wyłączenia. Powiedz: wyłącz timer, na głośniku z timerem.':('I did not send a stop command. Say cancel the timer at the speaker with the timer.','Kein Stoppbefehl gesendet. Sage Timer stoppen am Lautsprecher mit dem Timer.','Aucune commande d’arrêt envoyée. Dites annule le minuteur près de son enceinte.','No envié la orden de detenerlo. Di cancela el temporizador junto a su altavoz.','Non ho inviato il comando di arresto. Di annulla il timer vicino al suo altoparlante.','Geen stopopdracht verstuurd. Zeg annuleer de timer bij de luidspreker met de timer.'),
- 'Obsługa timerów jest teraz niedostępna. Nie ustawiłam timera.':('Timers are currently unavailable. I did not set a timer.','Timer sind derzeit nicht verfügbar. Ich habe keinen Timer gestellt.','Les minuteurs sont indisponibles. Aucun minuteur réglé.','Los temporizadores no están disponibles. No configuré ninguno.','I timer non sono disponibili. Non ho impostato alcun timer.','Timers zijn nu niet beschikbaar. Ik heb geen timer ingesteld.'),
- 'wysłano wyłączenie, brak potwierdzenia z głośnika':('stop requested, not confirmed by the speaker','Stopp angefordert, vom Lautsprecher nicht bestätigt','arrêt demandé, non confirmé par l’enceinte','detención solicitada, sin confirmación del altavoz','arresto richiesto, non confermato dall’altoparlante','stop aangevraagd, niet bevestigd door de luidspreker'),
- 'czas upłynął':('time elapsed','Zeit abgelaufen','temps écoulé','tiempo agotado','tempo scaduto','tijd verstreken'),
- 'dzwoni':('ringing','klingelt','sonne','sonando','suona','gaat af'),
- 'pozostało ':('remaining ','verbleibend ','temps restant ','tiempo restante ','tempo rimanente ','resterend '),
- 'Dzwonek wyciszony.':('Alert silenced.','Signal stummgeschaltet.','Sonnerie coupée.','Alerta silenciada.','Suoneria silenziata.','Signaal gedempt.'),
- 'Żaden timer teraz nie dzwoni.':('No timer is ringing.','Kein Timer klingelt.','Aucun minuteur ne sonne.','No está sonando ningún temporizador.','Nessun timer sta suonando.','Er gaat geen timer af.'),
- 'Anulowano timerów: {count}.':('Timers cancelled: {count}.','Abgebrochene Timer: {count}.','Minuteurs annulés : {count}.','Temporizadores cancelados: {count}.','Timer annullati: {count}.','Geannuleerde timers: {count}.'),
- 'Nie ma tu lokalnego timera. Timer zapisany na: {owners}. Powiedz „wyłącz timer” przy właściwym głośniku.':('No timer on this speaker. Timer stored on: {owners}. Say cancel the timer at that speaker.','Hier gibt es keinen Timer. Timer auf: {owners}. Sage Timer stoppen an diesem Lautsprecher.','Aucun minuteur ici. Minuteur sur : {owners}. Dites annule le minuteur près de cette enceinte.','No hay temporizador aquí. Está en: {owners}. Di cancela el temporizador junto a ese altavoz.','Nessun timer qui. Timer su: {owners}. Di annulla il timer vicino a quell’altoparlante.','Geen timer hier. Timer op: {owners}. Zeg annuleer de timer bij die luidspreker.'),
-}
+CATALOG=Path(__file__).parent/'assets/speech_messages/system.json'
 
-def message(root,text,**values):
- code=selected(root)
- template=text if code=='pl' else dict(zip(CODES,MESSAGES[text]))[code]
- return template.format(**values)
+def unique_object(pairs):
+ value={}
+ for key,item in pairs:
+  if key in value:raise ValueError('Duplicate system message key')
+  value[key]=item
+ return value
+
+def parameters(text):
+ if not isinstance(text,str) or not text.strip() or len(text)>2000:raise ValueError('Invalid system message')
+ fields=set()
+ for _,field,spec,conversion in string.Formatter().parse(text):
+  if field is not None:
+   if not re.fullmatch('[a-z][a-z0-9_]*',field) or spec or conversion:raise ValueError('Invalid system message placeholder')
+   fields.add(field)
+ return fields
+
+def validate_catalog(value):
+ if not isinstance(value,dict) or set(value)!={'schema','languages'} or type(value['schema']) is not int or value['schema']!=1:raise ValueError('Invalid system message catalog')
+ languages=value['languages']
+ if not isinstance(languages,dict) or not isinstance(languages.get('en'),dict) or not languages['en']:raise ValueError('Missing English system messages')
+ expected={key:parameters(text) for key,text in languages['en'].items()}
+ if any(not isinstance(key,str) or not re.fullmatch('[a-z][a-z0-9_]*',key) for key in expected):raise ValueError('Invalid system message identifier')
+ for code,messages in languages.items():
+  if not isinstance(code,str) or not re.fullmatch('[a-z]{2,3}',code) or not isinstance(messages,dict) or set(messages)!=set(expected):raise ValueError('Incomplete system message translations')
+  for key,text in messages.items():
+   if parameters(text)!=expected[key]:raise ValueError('Mismatched system message placeholders')
+ return languages
+
+@lru_cache(maxsize=1)
+def catalog():
+ raw=CATALOG.read_bytes()
+ if len(raw)>65536:raise ValueError('Oversized system message catalog')
+ return validate_catalog(json.loads(raw.decode('utf-8-sig'),object_pairs_hook=unique_object))
+
+def message(root,key,**values):
+ languages=catalog();messages=languages.get(selected(root),languages['en'])
+ return messages[key].format(**values)

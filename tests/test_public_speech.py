@@ -24,7 +24,7 @@ class PublicSpeechTests(unittest.TestCase):
     (root/'speech_preferences.json').write_text(json.dumps(data))
     context=effective(root)
     self.assertEqual(context['speech_language'],code)
-    self.assertIn('Odpowiadaj po polsku' if code=='pl' else 'Respond in '+languages.PROFILES[code]['english_name'],context['system_instructions'])
+    self.assertIn(languages.instruction(root),context['system_instructions'])
     self.assertEqual(context['current_voice_device']['room'],'Łazienka')
    self.assertIsNone(languages.transcription_language({'whisper_language':'auto'}))
    with self.assertRaises(ValueError):preferences.validate({'speech_language':'de','piper_voice':'pl_PL-gosia-medium'})

@@ -18,8 +18,8 @@ class InstructionCatalogTests(unittest.TestCase):
  def test_language_templates_and_api_policy_are_selected_from_files(self):
   self.speech('pl');self.assertIn('Odpowiadaj po polsku',speech_instruction(self.root));self.assertIn('Celsjusza',presentation(self.root,'pl'))
   self.speech('en');self.assertIn('Respond in English',speech_instruction(self.root));self.assertIn('degrees Celsius',presentation(self.root,'en'))
-  self.speech('de');self.assertIn('Respond in German',speech_instruction(self.root))
-  self.assertEqual(catalogs.catalog('de')['language'],'en')
+  self.speech('de');self.assertIn('Antworte auf Deutsch',speech_instruction(self.root))
+  self.assertEqual(catalogs.catalog('de')['language'],'de')
  def test_invalid_catalog_structure_and_executable_format_fields_are_rejected(self):
   original=catalogs.catalog('en')
   for bad in ({**original,'schema':2},{**original,'speech':'{language_name.__class__}'},{**original,'speech':'{language_code!r}'},{**original,'api_policy':'{unknown}'},{**original,'base_file':'../../private.md'}):

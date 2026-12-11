@@ -91,17 +91,21 @@ Cały panel obsługuje PL/EN niezależnie od języka mowy. Katalog głosów obej
 
 Komendy wynikają z **języka rozpoznawania Whispera**: wczytują pasujący katalog JSON, a gdy go brakuje — angielski (`auto` zawsze używa EN). To wydanie zawiera zestawy PL, EN, DE, FR, ES, IT i NL dla timerów, kończenia rozmowy i synchronizacji HA. Własne zmiany są osobne i pozostają zachowane po aktualizacji katalogu. W **Mowa i pokoje → Komendy lokalne** pola są już wypełnione bieżącymi frazami, jednostkami czasu i liczebnikami. Zmień, usuń lub dopisz linie i zapisz; **Przywróć domyślne** ponownie wypełni zestaw wybranego języka. Każdy język rozpoznawania zachowuje osobny profil, wspólny dla domu lub nadpisany dla głośnika.
 
-Panel obsługuje PL/EN; lokalne komendy timerów, kończenia rozmowy i synchronizacji HA — PL/EN/DE/FR/ES/IT/NL. Komendy muzyczne mają osobne zestawy PL/EN/DE. Język rozpoznawania (Whisper) i odpowiedzi (Piper) są niezależne. Zobacz [gotowe przykłady i edycję komend](docs/pl/voice-commands.md#gotowe-przykłady).
+Panel obsługuje PL/EN; lokalne komendy timerów, kończenia rozmowy i synchronizacji HA — PL/EN/DE/FR/ES/IT/NL. Komendy muzyczne mają osobne zestawy PL/EN/DE/FR/ES/IT/NL. Język rozpoznawania (Whisper) i odpowiedzi (Piper) są niezależne. Zobacz [gotowe przykłady i edycję komend](docs/pl/voice-commands.md#gotowe-przykłady).
 
 Dostosujesz tworzenie/anulowanie timerów, zatrzymywanie dzwonka, kończenie rozmowy i synchronizację urządzeń HA. Szablony timerów przyjmują `{duration}` i opcjonalnie `{name}`; jednostki i liczebniki też można edytować. Dawne własne frazy kończenia rozmowy są przenoszone do obecnych profili komend bez usuwania zmian użytkownika. [Przykłady i ustawienia komend](docs/pl/voice-commands.md).
 
 Dostępność języka nie oznacza testów sprzętowych wszystkich poleceń w każdym języku. Podstawowe komendy timerów mają testy automatyczne; interpretacja HA zależy od konfiguracji HA. Więcej: [konfiguracja](docs/pl/configuration.md).
 
+Dla francuskiego zapisz w **Mowa i pokoje → Głos**: **język rozpoznawania Whispera: FR**, **język odpowiedzi asystenta: FR** oraz pobrany francuski głos Pipera, np. `fr_FR-siwis-medium`. Język muzyki zostaw jako **Według języka rozpoznawania Whispera** albo jawnie wybierz FR. Ustawienia wspólne obowiązują głośniki bez nadpisań; osobne nadpisania sprawdź przy danym urządzeniu. Własne instrukcje, fakty domu, aliasy i nazwy pozostają zapisane w oryginalnym brzmieniu, bez automatycznego tłumaczenia.
+
+Fabryczne komunikaty głosowe są w [katalogu komunikatów systemowych](app/assets/speech_messages/system.json): 18 identyfikatorów, każdy w siedmiu językach. Komunikaty błędów API i słownictwo ponownego rozpoznawania mają osobne katalogi JSON w tym samym folderze. Program wybiera język odpowiedzi i podstawia np. liczbę timerów lub nazwy głośników; pliki fabryczne pozostają oddzielone od prywatnej konfiguracji użytkownika.
+
 ## Preferencje i instrukcje asystenta
 
 Nazwę i formę wypowiedzi asystenta ustawisz w **Asystent AI → Kontekst**, a Celsjusze/Fahrenheity, format 12/24 h i strefę serwera lub IANA w **Odpowiedziach**. Wspólne ustawienia i nadpisania głośników trafiają do tego samego kontekstu Codex CLI, OpenAI i DeepSeek. Nazwa wpływa na odpowiedzi; wybudzanie nadal używa **Hey Google**, a głos wynika z wybranego modelu Pipera.
 
-Bazowe instrukcje są widoczne w Kontekście. Odblokuj je do edycji i zapisz albo przywróć fabryczne jako wersję roboczą przed zapisem. Każdy język odpowiedzi zachowuje własną wersję w danych użytkownika. Fabryczne instrukcje bazowe są PL/EN; inne języki korzystają z angielskiej bazy z jawnym poleceniem odpowiadania w wybranym języku. Fakty o domu są osobne od instrukcji bazowych i automatycznych danych urządzenia/czasu. [Szczegóły ustawień](docs/pl/configuration.md).
+Bazowe instrukcje są widoczne w Kontekście. Odblokuj je do edycji i zapisz albo przywróć fabryczne jako wersję roboczą przed zapisem. Każdy język odpowiedzi zachowuje własną wersję w danych użytkownika. Fabryczne instrukcje bazowe, preferencje asystenta i zasady API mają zestawy PL/EN/DE/FR/ES/IT/NL wybierane według języka odpowiedzi. Dopiero brak katalogu oznacza EN. Fakty o domu są osobne od instrukcji bazowych i automatycznych danych urządzenia/czasu. [Szczegóły ustawień](docs/pl/configuration.md).
 
 ## Panel i timery
 

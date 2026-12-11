@@ -41,7 +41,7 @@ def bounded_voice_answer(function=None,*,root=None):
         from pathlib import Path
         from speech_system_messages import message
         return message(root() if callable(root) else root or Path(__file__).parent,
-            'Odpowiedź trwała zbyt długo. Sprawdź stan urządzenia przed ponowieniem.')
+            'response_timeout')
     @functools.wraps(function)
     def answer(*args,**kwargs):
         check_cancelled()

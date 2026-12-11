@@ -22,6 +22,7 @@
 - Check rollback of new data and changed file/link/directory types. Preserve displaced data outside live configuration and verify repeated recovery never follows a retained symlink.
 - Verify a second installer run recognizes all four owned units, and cancel-all handles an empty timer store without attempting native cancellation through Cast.
 - Verify command/instruction catalog updates preserve language-scoped edits, migrate old endings, and keep factory/user data ownership separate.
+- Check the seven-language instruction, music, API-error, retry and system-message catalogs. Preserve message IDs/placeholders/spaces and user text; confirm every source asset is exported, updater-owned and visible in worker snapshots.
 
 ## Packaging and publication
 

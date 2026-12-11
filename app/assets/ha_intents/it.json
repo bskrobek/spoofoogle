@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "language": "it",
+  "domains": {
+    "light": [
+      "luce",
+      "luci",
+      "lampada",
+      "lampade",
+      "illuminazione"
+    ],
+    "climate": [
+      "termostato",
+      "riscaldamento",
+      "radiatore"
+    ],
+    "cover": [
+      "tapparella",
+      "tapparelle",
+      "tenda",
+      "tende"
+    ],
+    "media_player": [
+      "musica",
+      "altoparlante",
+      "altoparlanti",
+      "televisore",
+      "riproduzione"
+    ],
+    "sensor": [
+      "temperatura",
+      "umidità",
+      "sensore"
+    ],
+    "switch": [
+      "presa",
+      "prese",
+      "interruttore"
+    ]
+  },
+  "read_prefixes": [
+    "quale",
+    "quali",
+    "è",
+    "sono",
+    "controlla",
+    "mostra",
+    "quante"
+  ],
+  "control_words": [
+    "accendi",
+    "spegni",
+    "imposta",
+    "apri",
+    "chiudi",
+    "avvia",
+    "ferma",
+    "riproduci",
+    "elimina",
+    "cambia",
+    "blocca",
+    "sblocca",
+    "attiva",
+    "disattiva"
+  ],
+  "politeness": []
+}

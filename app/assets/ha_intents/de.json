@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "language": "de",
+  "domains": {
+    "light": [
+      "licht",
+      "lichter",
+      "lampe",
+      "lampen",
+      "beleuchtung"
+    ],
+    "climate": [
+      "thermostat",
+      "heizung",
+      "heizkörper"
+    ],
+    "cover": [
+      "rollladen",
+      "rollläden",
+      "jalousie",
+      "jalousien",
+      "vorhang",
+      "vorhänge"
+    ],
+    "media_player": [
+      "musik",
+      "lautsprecher",
+      "fernseher",
+      "wiedergabe"
+    ],
+    "sensor": [
+      "temperatur",
+      "feuchtigkeit",
+      "sensor"
+    ],
+    "switch": [
+      "steckdose",
+      "steckdosen",
+      "schalter"
+    ]
+  },
+  "read_prefixes": [
+    "welche",
+    "welches",
+    "ist",
+    "sind",
+    "prüfe",
+    "zeige",
+    "wie viele"
+  ],
+  "control_words": [
+    "schalte",
+    "schalt",
+    "stell",
+    "stelle",
+    "setze",
+    "dimme",
+    "öffne",
+    "schließe",
+    "starte",
+    "stoppe",
+    "spiele",
+    "lösche",
+    "ändere",
+    "entriegle",
+    "verriegle",
+    "deaktiviere",
+    "aktiviere"
+  ],
+  "politeness": [
+    "bitte"
+  ]
+}

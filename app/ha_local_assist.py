@@ -147,7 +147,7 @@ class Router:
                         route = 'fallback'
                         return None
                     route = 'handled_error'
-                    return speech(response) or system_message(root,'Home Assistant nie potwierdził wykonania polecenia.')
+                    return speech(response) or system_message(root,'ha_action_unconfirmed')
                 if response_type not in ('action_done', 'query_answer'):
                     raise ValueError('Unexpected native response type')
                 route = 'handled_partial' if failures else 'handled'
@@ -159,8 +159,8 @@ class Router:
                         from assistant_presentation import format_temperatures
                         return format_temperatures(answer,root)
                     return answer
-                if failures: return system_message(root,'Home Assistant nie wykonał całego polecenia.')
-                return system_message(root,'Wykonano polecenie w Home Assistant.') if response_type == 'action_done' else system_message(root,'Home Assistant nie zwrócił odpowiedzi głosowej.')
+                if failures: return system_message(root,'ha_action_partial')
+                return system_message(root,'ha_action_done') if response_type == 'action_done' else system_message(root,'ha_no_spoken_response')
             except Exception as error:
                 self.client = None
                 self.prepared_at = 0
@@ -171,7 +171,7 @@ class Router:
                 if not dispatched and not isinstance(error, (ValueError, KeyError, TypeError)):
                     route = 'unavailable_fallback'
                     return None
-                return system_message(root,'Nie mogę potwierdzić wykonania polecenia w Home Assistant. Nie ponawiam go automatycznie.')
+                return system_message(root,'ha_action_uncertain')
             finally:
                 if outcome is not None:
                     outcome['route']=route

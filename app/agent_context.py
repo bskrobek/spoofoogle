@@ -1,6 +1,7 @@
 """Explicit household facts plus supplementary speaker facts; no conversation storage."""
 import json
 from pathlib import Path
+from assistant_instruction_catalog import LANGUAGES
 LIMITS={'shared':6000,'speaker':3000}
 SHARED_BOUNDARY='# Lokalnie zainstalowana instrukcja Home Assistant Best Practices'
 
@@ -50,8 +51,8 @@ def factory_text(text):
  from assistant_instruction_catalog import catalog
  import hashlib
  normalized=text.strip()
- known={mark for code in ('pl','en') for mark in catalog(code)['legacy_factory_sha256']}
- return bool(normalized) and (hashlib.sha256(normalized.encode()).hexdigest() in known or any(normalized==factory_template(code).strip() for code in ('pl','en')))
+ known={mark for code in LANGUAGES for mark in catalog(code)['legacy_factory_sha256']}
+ return bool(normalized) and (hashlib.sha256(normalized.encode()).hexdigest() in known or any(normalized==factory_template(code).strip() for code in LANGUAGES))
 
 def instructions(root):
  from speech_languages import selected
@@ -66,8 +67,9 @@ def instructions(root):
   return localized.replace('Spoofoogle',preferences(root)['assistant_name'],1)
  if SHARED_BOUNDARY in text:
   prefix,tail=text.split(SHARED_BOUNDARY,1)
-  if any(tail.strip()==factory_template(code).split(SHARED_BOUNDARY,1)[-1].strip() for code in ('pl','en')):
-   return prefix+SHARED_BOUNDARY+localized.split(SHARED_BOUNDARY,1)[-1]
+  if any(tail.strip()==factory_template(code).split(SHARED_BOUNDARY,1)[-1].strip() for code in LANGUAGES):
+   heading=localized.find('\n# ')
+   return prefix.rstrip()+'\n\n'+(localized[heading+1:] if heading>=0 else localized)
  return text
 
 

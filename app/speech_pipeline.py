@@ -4,44 +4,55 @@ Does not change ARP, DNS, TLS or device configuration.
 """
 import json
 from pathlib import Path
+from functools import lru_cache
 from speech_system_messages import message as system_message
 
 ROOT = Path(__file__).parent
 
 
-def confident_general_question(question):
+def recognition_language(root):
+    from speech_preferences import load
+    code=load(root)['whisper_language']
+    return 'en' if code=='auto' else code
+
+
+def retry_policy(language):
+    return _retry_policies().get(language,_retry_policies()['en'])
+
+
+@lru_cache(maxsize=1)
+def _retry_policies():
+    value=json.loads((Path(__file__).parent/'assets/speech_messages/retry.json').read_text(encoding='utf-8-sig'))
+    fields={'home_stems','general_prefixes','math_prefixes','math_operators','zero','control_verbs','connectors','politeness'}
+    if value.get('schema')!=1 or not isinstance(value.get('languages'),dict) or 'en' not in value['languages']:raise ValueError('Invalid speech retry catalog')
+    for policy in value['languages'].values():
+        if set(policy)!=fields or any(not isinstance(rows,list) or any(not isinstance(word,str) or not word.strip() or len(word)>80 for word in rows) for rows in policy.values()):raise ValueError('Invalid speech retry vocabulary')
+    return value['languages']
+
+
+def confident_general_question(question,language='pl'):
     """Only explicit general questions may skip retry, after HA no-match."""
     import re
-    import unicodedata
-    text = ''.join(c for c in unicodedata.normalize('NFKD', question.lower().replace('ł', 'l'))
-                   if not unicodedata.combining(c))
-    words = re.findall(r'[a-z0-9]+', text)
-    home = ('wlacz', 'wylacz', 'zapal', 'zgas', 'ustaw', 'nastaw', 'otw', 'zamkn',
-            'sciem', 'rozjas', 'swiatl', 'lamp', 'oswietl', 'temperatur', 'wilgot',
-            'czuj', 'ogrzew', 'termost', 'rolet', 'zaluz', 'gniazd', 'drzwi',
-            'bram', 'wentyl', 'klimat', 'odkurz', 'glosn', 'telewiz', 'timer',
-            'minutnik', 'alarm', 'dom', 'mieszkan', 'pokoj', 'pokoju', 'gabine',
-            'kuch', 'salon', 'sypial', 'lazien', 'garaz', 'balkon', 'ogrod')
-    if any(w.startswith(home) for w in words):
-        return False
-    normalized = ' '.join(words)
-    number = r'(?:[0-9]+|zero|jeden|jedna|dwa|dwie|trzy|cztery|piec|szesc|siedem|osiem|dziewiec|dziesiec)'
-    if re.fullmatch(r'ile (?:jest|to jest|to|wynosi) ' + number +
-                    r' (?:plus|minus|razy|podzielone przez) ' + number, normalized):
-        return True
-    return len(words) >= 4 and bool(re.match(
-        r'^(?:dlaczego |kim (?:jest|byl|byla) |co (?:to jest|oznacza) |wyjasnij (?:czym|dlaczego) )',
-        normalized))
-
-
-def short_unresolved_action(question):
-    import re
     from conversation_end import normalize
-    words=normalize(question).split()
-    if not words or len(words)>6:return False
-    if any(w in words for w in ('i','oraz','jesli','gdy','potem','nastepnie')):return False
-    if words[0]=='prosze':words=words[1:]
-    return bool(words and re.fullmatch(r'wlacz|wylacz|ustaw|nastaw|otworz|zamknij|zapal|zgas|anuluj|zatrzymaj',words[0]))
+    from local_command_catalog import catalog
+    policy=retry_policy(language);words=normalize(question).split()
+    if any(word.startswith(tuple(normalize(stem) for stem in policy['home_stems'])) for word in words):return False
+    text=' '.join(words)
+    def alternatives(values):return '(?:'+'|'.join(re.escape(normalize(word)) for word in values)+')'
+    number=alternatives([*policy['zero'],*catalog(language)['numbers']])+r'|[0-9]+'
+    if re.fullmatch(alternatives(policy['math_prefixes'])+' ('+number+') '+alternatives(policy['math_operators'])+' ('+number+')',text):return True
+    return len(words)>=4 and any(text.startswith(normalize(prefix)+' ') for prefix in policy['general_prefixes'])
+
+
+def short_unresolved_action(question,language='pl'):
+    from conversation_end import normalize
+    words=normalize(question).split();policy=retry_policy(language)
+    if not words or len(words)>6 or any(word in {normalize(item) for item in policy['connectors']} for word in words):return False
+    for polite in policy['politeness']:
+        prefix=normalize(polite).split()
+        if words[:len(prefix)]==prefix:words=words[len(prefix):];break
+    return bool(words) and any(words[:len(normalize(verb).split())]==normalize(verb).split() for verb in policy['control_verbs'])
+
 
 def answer(question, history=None, retry_transcription=None):
     from ha_catalog_sync import handle as handle_sync
@@ -62,7 +73,7 @@ def answer(question, history=None, retry_transcription=None):
     # Only an explicit no-match with no successful/failed actions permits retry.
     # Disabled/unavailable HA and ambiguous dispatch failures never enter here.
     if (retry_transcription is not None and outcome.get('route')=='fallback'
-            and not confident_general_question(question)):
+            and not confident_general_question(question,recognition_language(ROOT))):
         candidate=retry_transcription()
         if isinstance(candidate,str) and candidate.strip():
             candidate=candidate.strip()
@@ -76,8 +87,8 @@ def answer(question, history=None, retry_transcription=None):
                 if timer_response is not None:return timer_response
                 local_response=handle(question,history=history,root=ROOT)
                 if local_response is not None:return local_response
-    if outcome.get('route')=='fallback' and short_unresolved_action(question):
-        return system_message(ROOT,'Nie rozpoznałam polecenia lub urządzenia. Powtórz je dokładniej.')
+    if outcome.get('route')=='fallback' and short_unresolved_action(question,recognition_language(ROOT)):
+        return system_message(ROOT,'command_unrecognized')
     path=ROOT/'assistant_backend.json'
     backend=json.loads(path.read_text(encoding='utf-8-sig')).get('backend','deepseek') if path.exists() else 'deepseek'
     if backend=='openai':
