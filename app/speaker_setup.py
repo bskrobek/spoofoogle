@@ -13,12 +13,14 @@ MESSAGES={
  'binding':'Sprawdzam przypisanie do Home Assistant.', 'starting':'Uruchamiam lokalną obsługę urządzenia.',
  'awaiting_restart':'Brakuje własnej konfiguracji urządzenia. Rozpocznij etap pobrania przed jego restartem.',
  'starting_capture':'Przygotowuję ograniczone okno pobrania konfiguracji.',
- 'capturing':'Odłącz głośnik na 10 sekund i podłącz ponownie. Po uruchomieniu otwórz ten głośnik w aplikacji Google Home i zmień jego głośność. Następnie powiedz Hey Google i zadaj pytanie.',
+ 'capturing':'Odłącz głośnik na 10 sekund i podłącz ponownie. Gdy już się uruchomi, powiedz Hey Google i zadaj pytanie.',
  'awaiting_voice':'Powiedz Hey Google i zadaj krótkie pytanie przy tym głośniku.',
+ 'awaiting_voice_after_restart':'Gdy głośnik już się uruchomi, powiedz Hey Google i zadaj przy nim krótkie pytanie.',
  'awaiting_confirmation':'Odpowiedź została wysłana. Potwierdź, czy była słyszalna i nie było błędu.',
  'activating':'Włączam stałą obsługę głośnika.', 'ready':'Konfiguracja i test głośnika zostały potwierdzone.',
  'cancelled':'Przygotowanie anulowane.', 'interrupted':'Przygotowanie zostało przerwane. Możesz uruchomić je ponownie.'}
 ERRORS={
+ 'capture_wait_hint':'Nie dotarło jeszcze żądanie OAuth. Jeśli głośnik już się uruchomił, powiedz Hey Google i zadaj krótkie pytanie podczas odliczania.',
  'needs_discovery':'Nie udało się ponownie wykryć tego głośnika. Sprawdź zasilanie i Google Home, ponów skanowanie i wybierz aktualny wpis.',
  'device_unreachable':'Głośnik nie odpowiada w LAN. Sprawdź zasilanie, konfigurację Google Home i aktualny adres IP, a następnie ponów skanowanie.',
  'capture_no_oauth':'Nie otrzymano żądania OAuth od głośnika. Sprawdź, czy po restarcie głośnik jest dostępny w Google Home i pod tym samym adresem IP.',
@@ -43,6 +45,10 @@ ERRORS={
  'transport_failed':'Lokalny proces głośnika nie uruchomił się poprawnie. Sprawdź diagnostykę urządzenia.',
  'test_rejected':'Test nie został potwierdzony. Konfiguracja pozostaje zapisana; możesz powtórzyć test.',
  'timeout':'Minął czas przygotowania. Nie uruchomiono kolejnego pobrania z Google.',
+ 'voice_connection_missing':'Głośnik nie nawiązał połączenia głosowego z serwerem. Ponów sprawdzenie i wykonaj restart zasilania dopiero, gdy panel o niego poprosi.',
+ 'voice_audio_missing':'Połączenie głosowe działa, ale nie dotarło audio pytania. Sprawdź mikrofon i ponów test przy tym głośniku.',
+ 'voice_response_missing':'Audio dotarło, ale nie wysłano odpowiedzi. Sprawdź diagnostykę rozpoznawania i backendu AI.',
+ 'voice_reconnect_hint':'Nie dotarło jeszcze połączenie głosowe. Jeśli po pytaniu słyszysz „Something went wrong”, odłącz głośnik na 10 sekund, podłącz i po uruchomieniu ponów pytanie.',
  'identity_changed':'Tożsamość urządzenia zmieniła się. Wykryj je ponownie.',
  'setup_failed':'Przygotowanie nie powiodło się. Sprawdź konfigurację urządzenia i instalacji.'}
 
@@ -91,7 +97,7 @@ def status(root,key,profile=None):
     if job and job.get('phase') not in TERMINAL and time.time()-job.get('updated',0)>20 and not alive(job):
         job={**job,'phase':'interrupted','message':MESSAGES['interrupted']}
     phase=job.get('phase');pending=(folder(root,key)/'command.json').exists()
-    fields=('id','phase','message','updated','error_code','checks','remaining_seconds','google_requests','confirmed_at')
+    fields=('id','phase','message','updated','error_code','checks','remaining_seconds','google_requests','confirmed_at','restart_required')
     value={k:job[k] for k in fields if k in job}
     value['busy']=bool(job and phase not in TERMINAL)
     value['mcp_configured']=mcp_configured(root)

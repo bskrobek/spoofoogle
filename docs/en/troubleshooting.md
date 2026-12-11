@@ -7,7 +7,7 @@ For the normal setup sequence, use the [first-run guide](first-run.md). Expand *
 | No speakers found | Same L2 subnet; mDNS/UDP 5353; guest/client isolation; correct server interface; speaker paired and controllable in Google Home. Discovery itself does not require HA. |
 | Google Home pairing fails while Spoofoogle runs | Use the wizard's pause action and wait for interception to stop. Check other Spoofoogle servers and router Internet restrictions before pairing. |
 | A second speaker fails after configuring the first | The original scan may be over five minutes old. Preparation attempts fresh discovery for an unprepared device; if it still fails, scan again and select the current identity. Restarting the whole wizard is unnecessary. |
-| No OAuth request after a restart | Start the download window before restart, then ask a short question during its five-minute countdown. Check Google Home availability, LAN reachability and current IP. **For Gen1**, if the request is still missing, try changing that speaker’s volume in Google Home while the window remains open and ask again. This is an optional bootstrap/OAuth workaround, not a TLS certificate operation. |
+| No OAuth request after a restart | Start the download window before restarting, wait for the speaker to start and ask a question during the countdown. Check Google Home availability, LAN reachability, current IP and preparation diagnostics. Use an updated build that supports the device-specific baseconfig response. |
 | The OAuth countdown expired | Repeat preparation/download for that speaker. A later question does not reopen capture. A power restart is sufficient; do not factory-reset just for this error. |
 | TLS files ready but device data missing | These are separate checks. Preparation automatically handles shared TLS; use the permitted one-time download for the speaker's own missing bootstrap/OAuth data. |
 | Speaker answered but preparation still waits | Check whether it is waiting for OAuth or for your audible-response confirmation. Voice delivery and OAuth capture are separate. If awaiting confirmation, accept only an actually audible, correct answer. |
@@ -36,9 +36,9 @@ For the normal setup sequence, use the [first-run guide](first-run.md). Expand *
 | A push to main does not appear in Updates | The updater installs published versioned GitHub Releases, not branch commits. The release needs the verified archive, metadata and checksums; see the update guide. |
 | New data is retained after a failed release | Rollback restores the prior live configuration and keeps new/replaced objects in the update backup's rollback-new-data directory. Use quarantine.json to identify original paths; inspect compatibility before restoring them manually. |
 
-## OAuth timing and the Google Home volume control
+## OAuth timing and device configuration
 
-Gen1 may boot and even establish voice transport before the expected OAuth request arrives. In an observed setup, the request arrived after changing that speaker's volume in Google Home; the helper then saved an HTTP 200 response. This supports an optional troubleshooting tip for Gen1 when OAuth is missing after restart; it does not make volume changes a required step for Gen1/Gen2. It concerns a device OAuth request/configuration response, not issuing or generating TLS certificates, and may not help on every firmware.
+The speaker can start before its OAuth request arrives. Preparation handles its device-specific baseconfig and OAuth through the bounded helper. If no request arrives, distinguish missing local connectivity, a helper/upstream error and the absence of an OAuth request. These are configuration/download checks, separate from issuing TLS certificates.
 
 Use the current five-minute window, not a previous attempt's timer. The countdown stops early when the required data is saved; complete the voice test and audible-response confirmation afterwards. If capture repeatedly fails despite LAN reachability, include the sanitized preparation phase, generation and timing in a bug report. Do not share the OAuth response.
 
@@ -59,3 +59,7 @@ Logs may contain local addresses and device identity. Review and redact before s
 ### Timer sound test
 
 Gen1/Gen2 use native timers. Their create/stop commands are sent inside a voice conversation, so selecting a speaker does not enable an out-of-session panel sound test. The Timers page shows a five-second spoken test using that speaker’s configured command phrases and seconds unit. Wake the selected speaker, say the shown command, wait for the ring and use the shown stop phrase. The old three-second panel test belongs to the legacy local/Cast timer transport and is not offered for native speakers.
+
+## Rechecking a prepared speaker
+
+Checking an active speaker keeps its existing worker and requires a newly submitted response, followed by audible confirmation. After handling was paused, a speaker may not reconnect S3 immediately and may say “Something went wrong”. The panel then shows **Restore the voice connection**, a power-cycle hint and a bounded countdown. Follow it while the check is active; a successful earlier OAuth download is retained. The final error distinguishes no voice connection, no question audio and no submitted response. Auxiliary endpoint HTTP/TLS failures alone are not proof that the voice route failed. During first preparation, the device-specific baseconfig and OAuth may both be downloaded through the bounded PC-side helper while the speaker’s WAN block remains in place.

@@ -6,7 +6,7 @@ Kreator otwiera się po pierwszym zalogowaniu do panelu i wraca do zapisanego et
 
 Dodaj każdy Google Home Mini (Gen1) lub Nest Mini (Gen2) w **aplikacji Google Home**, połącz z Wi-Fi i sprawdź, czy działają jego elementy sterowania. Telefon, głośnik i serwer Spoofoogle muszą móc komunikować się w LAN. Podczas parowania w Google Home zapewnij głośnikowi Internet.
 
-Jeśli Spoofoogle już obsługuje urządzenia, kliknij **Wstrzymaj obsługę na czas Google Home**. Przed parowaniem lub resetem poczekaj na potwierdzenie zatrzymania przechwytywania. Dotyczy to tylko tego serwera; inne uruchomione instalacje sprawdź osobno. Kreator nie zmienia reguł routera. Przejście dalej zwalnia wstrzymanie i może wznowić wcześniej skonfigurowane głośniki.
+Jeśli Spoofoogle już obsługuje urządzenia, kliknij **Wstrzymaj wszystkie głośniki**. Przed parowaniem lub resetem poczekaj na potwierdzenie zatrzymania przechwytywania. Dotyczy to tylko tego serwera; inne uruchomione instalacje sprawdź osobno. Kreator nie zmienia reguł routera. Po kliknięciu panel pokazuje zatrzymywanie, a następnie potwierdzenie wstrzymania. Przejście dalej odblokowuje przygotowanie, ale pozostawia głośniki wyłączone. Obsługę każdego uruchamia się osobno przyciskiem „Przygotuj głośnik” w etapie Testy głośników.
 
 ## 2. Połącz AI
 
@@ -31,12 +31,14 @@ Przygotowuj wybrane urządzenia kolejno:
 1. Kliknij **Przygotuj głośnik**. Pliki TLS zostaną sprawdzone lub przygotowane automatycznie. Zgoda na jednorazowe pobranie danych jest domyślnie zaznaczona; można ją odznaczyć. Brakujące dane urządzenia nadal wymagają ich pobrania.
 2. Gdy pojawi się **Rozpocznij pobranie i restart urządzenia**, kliknij przycisk **przed** odłączeniem zasilania. Poczekaj na instrukcję potwierdzającą otwarcie okna pobierania.
 3. Odłącz wskazany głośnik na **10 sekund** i podłącz ponownie. Okno pobierania trwa **do 5 minut**; zamyka się wcześniej po zapisaniu wymaganych danych.
-4. Powiedz **„Hey Google”** i zadaj krótkie pytanie, gdy licznik nadal odlicza. **Wskazówka przy problemie z Gen1:** jeśli panel nadal pokazuje brak żądania OAuth, spróbuj otworzyć dokładnie ten głośnik w Google Home i zmienić jego głośność, a potem ponów pytanie przed końcem okna. Pomogło to wywołać OAuth w zaobserwowanej konfiguracji Gen1; nie jest to obowiązkowy krok każdego urządzenia ani gwarancja dla każdego firmware. Żądanie służy pobraniu danych bootstrap/OAuth; certyfikaty TLS są przygotowywane osobno.
+4. Powiedz **„Hey Google”** i zadaj krótkie pytanie, gdy licznik nadal odlicza. Ten etap pobiera własną konfigurację bootstrap/OAuth urządzenia; certyfikaty TLS są przygotowywane osobno.
 5. Wykonuj bieżącą instrukcję. Po wysłaniu odpowiedzi kliknij **Słyszałem odpowiedź bez błędu** tylko wtedy, gdy rzeczywiście była słyszalna i poprawna. W przeciwnym razie wybierz wynik negatywny i sprawdź problem przed kontynuacją.
 
 Karta pokazuje jeden status przygotowania i bieżącą instrukcję. **Szczegóły i diagnostyka** zawierają dane TLS, własne pliki bootstrap/OAuth urządzenia, publiczną konfigurację oraz problemy transportu. Uruchomiony proces, gotowe pliki czy HTTP 200 nie potwierdzają słyszalnej odpowiedzi.
 
-Jeśli okno OAuth zakończy się bez żądania, ponów przygotowanie tego głośnika, uruchom pobieranie i wykonaj restart oraz zadaj pytanie; jeśli Gen1 nadal nie wysyła OAuth, wypróbuj powyższą opcjonalną wskazówkę ze zmianą głośności w Google Home. Pytanie zadane po zakończeniu licznika nie otwiera ponownie okna. W tym kroku wystarczy restart zasilania; reset fabryczny nie jest potrzebny.
+Jeśli okno OAuth zakończy się bez żądania, ponów przygotowanie tego głośnika, uruchom pobieranie, wykonaj restart i zadaj pytanie. Pytanie zadane po zakończeniu licznika nie otwiera ponownie okna. Wystarczy restart zasilania; reset fabryczny nie jest potrzebny.
+
+Ponowne sprawdzenie aktywnego głośnika zachowuje jego proces i wymaga nowej odpowiedzi; wcześniejsze potwierdzenie nie zalicza nowego testu. Jeśli po zatrzymaniu obsługi głośnik nie zestawi połączenia głosowego, panel pokaże wskazówkę dla komunikatu „Something went wrong” i odliczanie. Restart zasilania wykonaj w czasie aktywnego sprawdzenia. Przy wskazówce pozostają do 3 minut na ponowne połączenie, a cały test głosu trwa najwyżej 5 minut. Brak połączenia S3, brak audio i brak wysłanej odpowiedzi mają osobne komunikaty błędów; nie wymagają automatycznie nowego pobierania OAuth.
 
 ## 6. Zakończ lub konfiguruj później
 
@@ -51,7 +53,9 @@ Zakończenie jest dostępne po potwierdzonym teście każdego wybranego głośni
 | Sieć, preferencja lokalnego HA, zapis i retencja transkrypcji | **Ustawienia** |
 | Błędy transportu i szczegółowe zdarzenia | **Diagnostyka** |
 
-Kreator i te zakładki zapisują tę samą konfigurację. Przed zmianą trybu HA lub przypisania pokoju HA wyłącz obsługę danego głośnika. Zmiana lokalnej etykiety nie zastępuje identyfikatorów urządzeń.
+Kreator i te zakładki zapisują tę samą konfigurację. Przed zmianą trybu HA lub użyciem ręcznego edytora pokoju urządzenia wyłącz obsługę; bezpośredni wybór pokoju HA i mapowania lokalne same zarządzają zatrzymaniem/wznowieniem. Zmiana lokalnej etykiety nie zastępuje identyfikatorów urządzeń.
+
+Przy dostępnych pokojach HA wybierz pokój bezpośrednio przy głośniku; nie trzeba tworzyć ani mapować jego lokalnej kopii. Zapis aktualizuje przypisanie również w HA i potwierdza odczyt przed uznaniem operacji za zakończoną. Sekcja **Pokoje lokalne i mapowanie HA** jest domyślnie zwinięta. Pozostaje rozwinięta bez HA, przy pustej lub niedostępnej liście HA oraz gdy wybrany głośnik nadal korzysta z niemapowanego pokoju lokalnego. Dodanie HA nie zmienia automatycznie istniejących przypisań.
 
 ## Połączenie z Home Assistant
 

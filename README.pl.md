@@ -36,7 +36,7 @@ Przerywana ramka obejmuje Twój serwer Linux i sieć lokalną; AI w chmurze znaj
 - Po konfiguracji w Google Home oraz udanym przygotowaniu i teście głosowym w Spoofoogle możesz zablokować **dostęp głośnika do Internetu** na routerze. Pozostaw komunikację lokalną z serwerem Spoofoogle i Home Assistant, również wykrywanie urządzeń. Serwer Linux nadal potrzebuje Internetu do AI w chmurze i pobierania plików. Przy ponownym przygotowaniu reguły routera muszą umożliwić prowadzony przez kreator, tymczasowy etap pobrania konfiguracji.
 - Stale włączony host Linux: Ubuntu 24.04+ lub Debian 13, Python 3.12+, systemd i prywatna sieć IPv4 LAN.
 - Serwer i głośniki w tej samej sieci lokalnej, działające mDNS i bezpośrednia komunikacja. Sieć gościnna, izolacja klientów i routowane VLAN-y wymagają dodatkowej konfiguracji.
-- Opcjonalnie, do sterowania domem przez HA i powiązania pokoi HA: Home Assistant z głośnikami wykrytymi przez Google Cast i przypisanymi pokojami oraz zgodny serwer HA MCP udostępniający `ha_search`, `ha_get_state`, `ha_call_service`, `ha_get_device`, `ha_list_floors_areas`, `ha_set_device`, `ha_set_area_or_floor` i `ha_get_skill_guide`. Sama wbudowana integracja MCP w HA nie zapewnia tego samego zestawu narzędzi.
+- Opcjonalnie, do sterowania domem przez HA i powiązania pokoi HA: Home Assistant z głośnikami wykrytymi przez Google Cast oraz zgodny serwer HA MCP udostępniający `ha_search`, `ha_get_state`, `ha_call_service`, `ha_get_device`, `ha_list_floors_areas`, `ha_set_device`, `ha_set_area_or_floor` i `ha_get_skill_guide`. Sama wbudowana integracja MCP w HA nie zapewnia tego samego zestawu narzędzi.
 - Codex CLI z własnym obsługiwanym logowaniem ChatGPT (domyślny backend; instalowany automatycznie, jeśli go brakuje). OpenAI API i DeepSeek API są opcjami z osobnym rozliczeniem.
 - Internet do instalacji zależności, pobrania modeli, AI i jednorazowego pobrania własnej konfiguracji głośnika po wyraźnym uruchomieniu tego etapu. Whisper i Piper działają lokalnie. Cały asystent nie jest w pełni offline.
 
@@ -58,16 +58,17 @@ Wybierz język odpowiedzi i model Whispera, ustaw hasło panelu i otwórz `http:
 
 1. Potwierdź sparowanie w Google Home; w razie potrzeby wstrzymaj lokalne przechwytywanie.
 2. Połącz AI, następnie przeskanuj sieć i wybierz głośniki.
-3. Połącz HA albo pomiń ten krok; lokalne pokoje działają bez HA.
+3. Połącz HA i wybierz pokoje bezpośrednio albo pomiń ten krok i użyj opcjonalnych pokoi lokalnych.
 4. Przygotuj każdy głośnik, wykonaj restart i pobieranie według instrukcji, a potem potwierdź słyszalną odpowiedź.
 
 Okno pobierania danych urządzenia trwa **do 5 minut**. Po restarcie powiedz „Hey Google” i zadaj pytanie podczas odliczania. Zgoda na jednorazowe pobranie jest domyślnie zaznaczona i można ją odznaczyć; wspólny TLS przygotowuje się automatycznie.
 
-> **Gen1 — po restarcie nie nadchodzi żądanie OAuth?** Spróbuj otworzyć ten głośnik w aplikacji Google Home i zmienić jego głośność, gdy okno pobierania nadal jest otwarte, a potem ponów pytanie. Pomogło to wywołać żądanie w zaobserwowanej konfiguracji Gen1. To opcjonalna wskazówka przy brakujących danych bootstrap/OAuth, a nie etap certyfikatów TLS ani wymóg każdego głośnika.
 
 Kreator można uruchomić ponownie, a te same ustawienia zmieniać również w zwykłych zakładkach panelu. Paczka nie zawiera prywatnej konfiguracji, danych logowania ani wag modeli.
 
 [Szczegółowa instalacja, tryb bezobsługowy i usuwanie](docs/pl/installation.md).
+
+Przy dostępnych pokojach HA wybierz pokój bezpośrednio przy głośniku; pokoje lokalne są w opcjonalnej rozwijanej sekcji. Bez HA, przy pustej/niedostępnej liście HA albo niemapowanym lokalnym przypisaniu nadal można używać pokoi lokalnych. Zapis pokoju HA aktualizuje również przypisanie urządzenia w HA i wymaga potwierdzonego odczytu. Ponowne sprawdzenie aktywnego głośnika zachowuje jego proces; brak połączenia głosowego po wstrzymaniu otrzymuje osobną wskazówkę i ograniczone odliczanie.
 
 ## Backend AI i stan konta
 

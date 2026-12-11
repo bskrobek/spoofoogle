@@ -10,11 +10,14 @@
 - Verify balance/limit reads use the saved account with a 60-second cache, report actual Codex windows/optional UTC token activity and never imply account-wide data is Spoofoogle-only. Keep OpenAI billing access separate from its standard project key.
 - Check first sign-in, wizard reload/resume, previous-step navigation, locked completed steps and explicit rerun without losing durable configuration.
 - Exercise standalone voice/timers without HA and the optional MCP/HA room-binding route separately. Check both documented HA-MCP endpoint paths and that a verified connection enables local HA only when no preference exists.
-- On Gen1 and Gen2, verify five-minute restart/capture and explicit audible-response confirmation. Describe the Google Home volume change only as an optional Gen1 workaround for a missing OAuth request, not a required step for every speaker. Record model/firmware and keep observed hardware evidence separate from mocked tests.
+- On Gen1 and Gen2, verify five-minute restart/capture and explicit audible-response confirmation. Verify the device-specific baseconfig response and OAuth capture. Record model/firmware and keep observed hardware evidence separate from mocked tests.
 - Verify Cast identity after a factory reset, inactive-profile removal, room display names/stable IDs, explicit HA mapping and no OAuth transfer between speakers.
 - Check read-only firmware/build metadata and its unavailable/cached states.
 - Verify native Timers offers actual-profile voice-test instructions, not an unavailable Cast test. Test separate timers and unconfirmed cancellation without claiming remote cross-speaker support.
-- Confirm background refresh preserves forms, revisions, focus, reading selection and open details.
+- Confirm background refresh preserves forms, revisions, focus, reading selection and open details. Run `npm run test:ui:unit` and `ui_room_selection_smoke.cjs` for HA-first rooms, explicit local choices and aligned forms.
+- Check pause progress and confirmed network cleanup. Continuing Google Home setup must leave speakers stopped until their test; rechecking an already active speaker must not restart it or accept historical response counters.
+- Test device-specific baseconfig before OAuth, strict endpoint validation for cached private replies, bounded reconnect hints and separate no-S3/no-audio/no-response errors.
+- Verify explicit installer speech flags skip only their own prompts, the dashboard password is still requested, and external Codex sessions/settings are documented separately from application data.
 - Confirm fresh installs enable transcripts with six-hour retention, recordings remain off and reruns preserve an explicit opt-out.
 - Review both READMEs, all EN/PL guides, the backend contract and generated diagrams/screenshots for consistent behavior. Artwork must use synthetic data only.
 

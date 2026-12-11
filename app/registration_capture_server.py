@@ -89,13 +89,14 @@ def guard_seconds(root,server_pid,forwarder_pid,now=None):
     return max(0,min(150,expiry-now))
 
 
-def request_data(value,oauth_only=False):
+def request_data(value,oauth_only=False,allow_baseconfig=False):
     if not isinstance(value,dict):
         raise ValueError('Invalid capture IPC message')
     path=value.get('path','')
     method=value.get('method','POST')
     parts=urlsplit(path)
     allowed=(('POST',OAUTH_PATH),) if oauth_only else (('POST',PATH),('GET',BASECONFIG_PATH))
+    if oauth_only and allow_baseconfig:allowed+=(("GET",BASECONFIG_PATH),)
     if (parts.scheme or parts.netloc or parts.fragment or (method,parts.path) not in allowed):
         raise ValueError('Wrong registration endpoint')
     raw=base64.b64decode(value['body'],validate=True)
@@ -139,7 +140,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 class Capture:
-    def __init__(self,root,server_pid,forwarder_pid,clock=time.time,save_baseconfig=False,oauth_only=False):
+    def __init__(self,root,server_pid,forwarder_pid,clock=time.time,save_baseconfig=False,oauth_only=False,allow_baseconfig=False):
         self.root,self.server_pid,self.forwarder_pid=Path(root),server_pid,forwarder_pid
         self.clock=clock
         self.lock=threading.Lock()
@@ -154,6 +155,7 @@ class Capture:
         self.save_baseconfig=save_baseconfig
         self.baseconfig_saved=False
         self.oauth_only=oauth_only
+        self.allow_baseconfig=allow_baseconfig
         self.oauth_deadline=time.monotonic()+600
         self.oauth_started=False
 
@@ -192,16 +194,19 @@ class Capture:
     def capture(self,value):
         from registration_capture_data import load_response, save_response
         with self.lock:
-            if self.oauth_only and self.saved:
-                from owned_oauth_data import load
-                return load(self.root)
-            if not self.oauth_only and self.saved and value.get('method','POST')=='POST':
+            if self.saved and isinstance(value,dict) and value.get('method','POST')=='POST':
+                # Validate scope even when returning private cached data; this
+                # does not open a new upstream request after the window closes.
+                request_data(value,self.oauth_only,self.allow_baseconfig)
+                if self.oauth_only:
+                    from owned_oauth_data import load
+                    return load(self.root)
                 return load_response(self.root)
             remaining=self.remaining()
             if remaining<2:
                 raise PermissionError('Capture window inactive or request limit reached')
-            url,headers,body,method=request_data(value,self.oauth_only)
-            if self.oauth_only and not self.oauth_started:
+            url,headers,body,method=request_data(value,self.oauth_only,self.allow_baseconfig)
+            if self.oauth_only and method=='POST' and not self.oauth_started:
                 self.oauth_deadline=min(self.oauth_deadline,time.monotonic()+150)
                 self.oauth_started=True
                 remaining=min(remaining,150)

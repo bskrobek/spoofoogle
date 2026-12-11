@@ -18,8 +18,9 @@ class WizardTests(unittest.TestCase):
  def test_fresh_installation_starts_with_google_home_and_persists_across_refreshes(self):
   self.assertEqual(wizard.status(self.root)['step'],'google_home')
   self.assertEqual(wizard.status(self.root)['revision'],wizard.status(self.root)['revision'])
-  with patch('provisioning_control.resume'):
+  with patch('provisioning_control.resume') as resume:
    self.action(confirmed=True)
+  resume.assert_called_once_with(self.root,restore=False)
   self.assertEqual(wizard.status(self.root)['step'],'ai')
   self.assertTrue(wizard.status(self.root)['google_home_confirmed'])
  def test_existing_voice_evidence_does_not_complete_a_wizard_that_was_never_run(self):

@@ -4,7 +4,8 @@
   "scripts": {
     "test:ui": "node tools/ui_smoke.cjs",
     "build:i18n": "node tools/build_i18n.cjs",
-    "check:i18n": "node tools/build_i18n.cjs --check"
+    "check:i18n": "node tools/build_i18n.cjs --check",
+    "test:ui:unit": "node --test tests/*.cjs"
   },
   "devDependencies": {
     "acorn": "8.15.0",

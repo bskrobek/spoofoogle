@@ -20,7 +20,7 @@ After successful Spoofoogle preparation and voice testing, you can block the spe
 
 Fresh installations enable **panel transcripts with 6-hour retention**; audio recordings stay off. Change these options under **Settings**. The installer preserves an existing privacy configuration, including disabled transcripts.
 
-When the wizard requests a power restart, start the download window first, unplug the indicated speaker for 10 seconds, then reconnect it. Say “Hey Google” and ask a question during the countdown. The device download window lasts **up to 5 minutes** and ends earlier on successful capture. **For Gen1 with no OAuth request yet**, try changing that speaker’s volume in the Google Home app while the window is open, then ask again. This helped in an observed Gen1 setup and is optional troubleshooting, not a routine requirement for all devices. The missing data is device bootstrap/OAuth configuration, separate from automatic TLS preparation. Confirm an audible response for each speaker; TLS files alone are not a successful test.
+When the wizard requests a power restart, start the download window first, unplug the indicated speaker for 10 seconds, then reconnect it. Once it has started, say “Hey Google” and ask a question during the countdown. The device download window lasts **up to 5 minutes** and ends earlier on successful capture. The missing data is device bootstrap/OAuth configuration, separate from automatic TLS preparation. Confirm an audible response for each speaker; TLS files alone are not a successful test.
 
 The default AI backend is Codex CLI. If no CLI is found, the installer downloads the pinned official package, verifies SHA-256, installs it under `~/.local/lib/mini-codex-VERSION` and creates `~/bin/codex`. An existing CLI is kept. Sign in through the panel after installation; authentication is not automated or copied. Home Assistant is optional: prepare the speaker without HA, or configure the shared connection in AI Assistant → Connections → Home Assistant connection.
 
@@ -43,6 +43,8 @@ Models are selected from a bounded public catalog. Piper downloads use a fixed r
 
 Existing preferences and password are preserved on rerun. Change installed speech choices in the dashboard. For version upgrades, use [Updates](updates.md); rerunning the installer repairs/prepares the current source, not a factory reset. A clean source export is not a settings backup. Before manual code replacement, make a private backup, stop workers, retain configuration/models/runtime, then restart and repeat the voice test.
 
+Explicit `--speech-language`, `--whisper-language` and `--whisper-model` values skip their corresponding questions. Omitted choices remain interactive unless `--yes` is used. A first installation still asks for its own dashboard password. Package installation waits up to 180 seconds for another apt/dpkg operation. If that still times out, let the other operation finish and rerun `bash install.sh` in the same project directory; do not delete dpkg lock files or repeat a destructive cleanup.
+
 ## Restarting and configuring again
 
 Installed system services start with the host. After a reboot, sign in at the server's current LAN address and resume the wizard or dashboard; a configured speaker may wait for a new voice question. Reserve the host address in DHCP.
@@ -50,6 +52,8 @@ Installed system services start with the host. After a reboot, sign in at the se
 **Run setup again** restarts wizard progress, not the software installation: credentials, device OAuth data and local rooms are retained, and new voice confirmations are required. Use the normal AI, Speakers, Speech and rooms, and Settings tabs to edit the same saved configuration without the wizard.
 
 Running `bash install.sh` again updates/prepares an existing directory and preserves its settings/password; it is not a factory reset. A genuinely fresh installation requires stopping the existing services, making a private backup and using a clean source directory. Verify unit paths before switching installations and avoid running two interceptors for the same speaker. Google Home pairing does not need to be removed merely to reinstall the dashboard.
+
+A clean application directory does not clear a Linux user’s external Codex session or `~/.codex/config.toml` MCP settings. The installer intentionally reuses an existing CLI and does not sign it out. For a completely isolated first-run test, use a separate Linux account, or stop the services and privately back up/move that user’s `~/.codex` as well as the application before reinstalling. Moving it resets that user’s other Codex settings/history too. Never copy those backups into a repository or release.
 
 ## Service checks
 
