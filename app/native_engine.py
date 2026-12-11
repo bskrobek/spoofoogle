@@ -253,7 +253,7 @@ class Engine:
                     if native_probe:
                         response=''
                     elif uncertain:
-                        response = system_message(ROOT,'Powtórz proszę, nie zrozumiałam dokładnie.')
+                        response = system_message(ROOT,'repeat_unclear')
                     elif not ending and question:
                         def retry_transcription():
                             nonlocal question,ending,native_probe

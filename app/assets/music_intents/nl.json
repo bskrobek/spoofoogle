@@ -1,0 +1,66 @@
+{
+  "sentences": {
+    "language": "nl",
+    "intents": {
+      "HassMediaSearchAndPlay": {
+        "data": [
+          {
+            "sentences": [
+              "speel {search_query} op deze luidspreker",
+              "speel {search_query} hier"
+            ],
+            "slots": {
+              "media_class": "artist"
+            }
+          }
+        ]
+      }
+    },
+    "lists": {
+      "search_query": {
+        "wildcard": true
+      }
+    }
+  },
+  "responses": {
+    "ambiguous": "Ik heb meerdere artiesten met die naam gevonden. Maak je verzoek specifieker.",
+    "playing": "Ik speel {artist}.",
+    "unconfirmed": "Het afspeelverzoek is verstuurd, maar de luidspreker heeft het afspelen nog niet bevestigd.",
+    "dispatch_error": "Ik kan niet bevestigen dat het afspelen is gestart. Controleer de luidspreker.",
+    "search_error": "Music Assistant heeft niet op de muziekzoekopdracht geantwoord.",
+    "stopped": "Afspelen gestopt.",
+    "paused": "Afspelen gepauzeerd.",
+    "inactive": "De muziek is al gestopt.",
+    "control_unconfirmed": "De opdracht is verstuurd, maar de luidspreker heeft het stoppen nog niet bevestigd.",
+    "control_error": "Ik kan het stoppen niet bevestigen. Controleer de luidspreker.",
+    "control_unavailable": "De luidspreker is niet beschikbaar in Home Assistant.",
+    "control_missing": "Voor deze luidspreker is geen Home Assistant-mediaspeler ingesteld."
+  },
+  "label": "Nederlands",
+  "controls": {
+    "language": "nl",
+    "settings": {
+      "ignore_whitespace": true
+    },
+    "intents": {
+      "HassMediaStop": {
+        "data": [
+          {
+            "sentences": [
+              "stop (de muziek|het afspelen)[ (op deze luidspreker|hier)]"
+            ]
+          }
+        ]
+      },
+      "HassMediaPause": {
+        "data": [
+          {
+            "sentences": [
+              "pauzeer (de muziek|het afspelen)[ (op deze luidspreker|hier)]"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

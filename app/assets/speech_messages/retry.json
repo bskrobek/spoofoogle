@@ -1,0 +1,571 @@
+{
+  "schema": 1,
+  "languages": {
+    "pl": {
+      "home_stems": [
+        "wlacz",
+        "wylacz",
+        "zapal",
+        "zgas",
+        "ustaw",
+        "nastaw",
+        "otw",
+        "zamkn",
+        "sciem",
+        "rozjas",
+        "swiatl",
+        "lamp",
+        "oswietl",
+        "temperatur",
+        "wilgot",
+        "czuj",
+        "ogrzew",
+        "termost",
+        "rolet",
+        "zaluz",
+        "gniazd",
+        "drzwi",
+        "bram",
+        "wentyl",
+        "klimat",
+        "odkurz",
+        "glosn",
+        "telewiz",
+        "timer",
+        "minutnik",
+        "alarm",
+        "dom",
+        "mieszkan",
+        "pokoj",
+        "pokoju",
+        "gabine",
+        "kuch",
+        "salon",
+        "sypial",
+        "lazien",
+        "garaz",
+        "balkon",
+        "ogrod"
+      ],
+      "general_prefixes": [
+        "dlaczego",
+        "kim jest",
+        "kim byl",
+        "kim byla",
+        "co to jest",
+        "co oznacza",
+        "wyjasnij czym",
+        "wyjasnij dlaczego"
+      ],
+      "math_prefixes": [
+        "ile jest",
+        "ile to jest",
+        "ile to",
+        "ile wynosi"
+      ],
+      "math_operators": [
+        "plus",
+        "minus",
+        "razy",
+        "podzielone przez"
+      ],
+      "zero": [
+        "zero"
+      ],
+      "control_verbs": [
+        "wlacz",
+        "wylacz",
+        "ustaw",
+        "nastaw",
+        "otworz",
+        "zamknij",
+        "zapal",
+        "zgas",
+        "anuluj",
+        "zatrzymaj"
+      ],
+      "connectors": [
+        "i",
+        "oraz",
+        "jesli",
+        "gdy",
+        "potem",
+        "nastepnie"
+      ],
+      "politeness": [
+        "prosze"
+      ]
+    },
+    "en": {
+      "home_stems": [
+        "turn",
+        "switch",
+        "light",
+        "lamp",
+        "temperatur",
+        "humid",
+        "sensor",
+        "heat",
+        "thermostat",
+        "blind",
+        "curtain",
+        "socket",
+        "plug",
+        "door",
+        "gate",
+        "fan",
+        "climate",
+        "vacuum",
+        "speaker",
+        "television",
+        "timer",
+        "alarm",
+        "home",
+        "room",
+        "kitchen",
+        "bedroom",
+        "bathroom",
+        "garage",
+        "garden"
+      ],
+      "general_prefixes": [
+        "why",
+        "who is",
+        "who was",
+        "what is",
+        "what does",
+        "explain why",
+        "explain what"
+      ],
+      "math_prefixes": [
+        "what is",
+        "how much is",
+        "calculate"
+      ],
+      "math_operators": [
+        "plus",
+        "minus",
+        "times",
+        "divided by"
+      ],
+      "zero": [
+        "zero"
+      ],
+      "control_verbs": [
+        "turn on",
+        "turn off",
+        "switch on",
+        "switch off",
+        "set",
+        "open",
+        "close",
+        "cancel",
+        "stop"
+      ],
+      "connectors": [
+        "and",
+        "then",
+        "if",
+        "when",
+        "after",
+        "before"
+      ],
+      "politeness": [
+        "please"
+      ]
+    },
+    "de": {
+      "home_stems": [
+        "schalt",
+        "stell",
+        "licht",
+        "lampe",
+        "temperatur",
+        "feucht",
+        "sensor",
+        "heiz",
+        "thermostat",
+        "rollladen",
+        "jalous",
+        "vorhang",
+        "steckdose",
+        "schalter",
+        "tür",
+        "tor",
+        "lüfter",
+        "klima",
+        "sauger",
+        "lautsprecher",
+        "fernseh",
+        "timer",
+        "wecker",
+        "alarm",
+        "haus",
+        "zimmer",
+        "küche",
+        "schlaf",
+        "bad",
+        "garage",
+        "garten"
+      ],
+      "general_prefixes": [
+        "warum",
+        "wer ist",
+        "wer war",
+        "was ist",
+        "was bedeutet",
+        "erkläre warum",
+        "erkläre was"
+      ],
+      "math_prefixes": [
+        "was ist",
+        "wie viel ist",
+        "berechne"
+      ],
+      "math_operators": [
+        "plus",
+        "minus",
+        "mal",
+        "geteilt durch"
+      ],
+      "zero": [
+        "null"
+      ],
+      "control_verbs": [
+        "schalte",
+        "stelle",
+        "setze",
+        "öffne",
+        "schließe",
+        "stoppe",
+        "beende",
+        "lösche"
+      ],
+      "connectors": [
+        "und",
+        "dann",
+        "wenn",
+        "sobald",
+        "danach",
+        "bevor"
+      ],
+      "politeness": [
+        "bitte"
+      ]
+    },
+    "fr": {
+      "home_stems": [
+        "allume",
+        "éteins",
+        "règle",
+        "lumière",
+        "lampe",
+        "températur",
+        "humid",
+        "capteur",
+        "chauff",
+        "thermostat",
+        "volet",
+        "store",
+        "rideau",
+        "prise",
+        "interrupteur",
+        "porte",
+        "portail",
+        "ventil",
+        "clim",
+        "aspirateur",
+        "enceinte",
+        "télévis",
+        "minuteur",
+        "alarme",
+        "maison",
+        "pièce",
+        "cuisine",
+        "chambre",
+        "bain",
+        "garage",
+        "jardin"
+      ],
+      "general_prefixes": [
+        "pourquoi",
+        "qui est",
+        "qui était",
+        "qu est ce que",
+        "que signifie",
+        "explique pourquoi",
+        "explique ce"
+      ],
+      "math_prefixes": [
+        "combien font",
+        "combien fait",
+        "calcule"
+      ],
+      "math_operators": [
+        "plus",
+        "moins",
+        "fois",
+        "divisé par"
+      ],
+      "zero": [
+        "zéro"
+      ],
+      "control_verbs": [
+        "allume",
+        "éteins",
+        "règle",
+        "ouvre",
+        "ferme",
+        "annule",
+        "arrête"
+      ],
+      "connectors": [
+        "et",
+        "puis",
+        "si",
+        "quand",
+        "ensuite",
+        "avant"
+      ],
+      "politeness": [
+        "s il te plaît",
+        "s il vous plaît"
+      ]
+    },
+    "es": {
+      "home_stems": [
+        "enciende",
+        "apaga",
+        "ajusta",
+        "luz",
+        "luces",
+        "lámpara",
+        "temperatur",
+        "humedad",
+        "sensor",
+        "calef",
+        "termost",
+        "persiana",
+        "cortina",
+        "enchufe",
+        "interruptor",
+        "puerta",
+        "portón",
+        "ventil",
+        "clima",
+        "aspirador",
+        "altavoz",
+        "televis",
+        "temporizador",
+        "alarma",
+        "casa",
+        "habitación",
+        "cocina",
+        "dormitorio",
+        "baño",
+        "garaje",
+        "jardín"
+      ],
+      "general_prefixes": [
+        "por qué",
+        "quién es",
+        "quién fue",
+        "qué es",
+        "qué significa",
+        "explica por qué",
+        "explica qué"
+      ],
+      "math_prefixes": [
+        "cuánto es",
+        "calcula"
+      ],
+      "math_operators": [
+        "más",
+        "menos",
+        "por",
+        "dividido entre"
+      ],
+      "zero": [
+        "cero"
+      ],
+      "control_verbs": [
+        "enciende",
+        "apaga",
+        "ajusta",
+        "abre",
+        "cierra",
+        "cancela",
+        "detén"
+      ],
+      "connectors": [
+        "y",
+        "luego",
+        "si",
+        "cuando",
+        "después",
+        "antes"
+      ],
+      "politeness": [
+        "por favor"
+      ]
+    },
+    "it": {
+      "home_stems": [
+        "accendi",
+        "spegni",
+        "imposta",
+        "luce",
+        "luci",
+        "lampada",
+        "temperatur",
+        "umid",
+        "sensor",
+        "riscald",
+        "termost",
+        "tapparella",
+        "tenda",
+        "presa",
+        "interrutt",
+        "porta",
+        "cancello",
+        "ventil",
+        "clima",
+        "aspirapolver",
+        "altoparlant",
+        "televis",
+        "timer",
+        "allarme",
+        "casa",
+        "stanza",
+        "cucina",
+        "camera",
+        "bagno",
+        "garage",
+        "giardino"
+      ],
+      "general_prefixes": [
+        "perché",
+        "chi è",
+        "chi era",
+        "che cos è",
+        "cosa significa",
+        "spiega perché",
+        "spiega cosa"
+      ],
+      "math_prefixes": [
+        "quanto fa",
+        "quanto è",
+        "calcola"
+      ],
+      "math_operators": [
+        "più",
+        "meno",
+        "per",
+        "diviso"
+      ],
+      "zero": [
+        "zero"
+      ],
+      "control_verbs": [
+        "accendi",
+        "spegni",
+        "imposta",
+        "apri",
+        "chiudi",
+        "annulla",
+        "ferma"
+      ],
+      "connectors": [
+        "e",
+        "poi",
+        "se",
+        "quando",
+        "dopo",
+        "prima"
+      ],
+      "politeness": [
+        "per favore"
+      ]
+    },
+    "nl": {
+      "home_stems": [
+        "schakel",
+        "stel",
+        "licht",
+        "lamp",
+        "temperatuur",
+        "vocht",
+        "sensor",
+        "verwarm",
+        "thermostaat",
+        "rolluik",
+        "jaloezie",
+        "gordijn",
+        "stopcontact",
+        "stekker",
+        "schakelaar",
+        "deur",
+        "poort",
+        "ventil",
+        "klima",
+        "stofzuiger",
+        "luidspreker",
+        "televis",
+        "timer",
+        "wekker",
+        "alarm",
+        "huis",
+        "kamer",
+        "keuken",
+        "slaap",
+        "bad",
+        "garage",
+        "tuin"
+      ],
+      "general_prefixes": [
+        "waarom",
+        "wie is",
+        "wie was",
+        "wat is",
+        "wat betekent",
+        "leg uit waarom",
+        "leg uit wat"
+      ],
+      "math_prefixes": [
+        "hoeveel is",
+        "wat is",
+        "bereken"
+      ],
+      "math_operators": [
+        "plus",
+        "min",
+        "maal",
+        "gedeeld door"
+      ],
+      "zero": [
+        "nul"
+      ],
+      "control_verbs": [
+        "zet",
+        "doe",
+        "schakel",
+        "stel",
+        "open",
+        "sluit",
+        "annuleer",
+        "stop"
+      ],
+      "connectors": [
+        "en",
+        "dan",
+        "als",
+        "wanneer",
+        "daarna",
+        "voordat"
+      ],
+      "politeness": [
+        "alsjeblieft"
+      ]
+    }
+  }
+}

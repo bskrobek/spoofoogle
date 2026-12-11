@@ -49,7 +49,7 @@ Przycisk **Odśwież saldo / limity** odczytuje zapisane konto wybranego dostawc
 - **Codex CLI:** rzeczywiste długości okien limitów i terminy odnowienia, zwykle pięć godzin i tydzień. Krótsze okno nie jest nazywane limitem dziennym. Gdy CLI to obsługuje, panel pokazuje tokeny dziś i z ostatnich siedmiu dni, według UTC. Dane obejmują inne sesje tego samego konta. Starszy CLI może udostępniać limity bez statystyk tokenów.
 - **OpenAI:** link do panelu rozliczeń. Organizacyjne Costs/Usage wymaga osobnego klucza administracyjnego; Spoofoogle o niego nie prosi i nie zapisuje go do tej funkcji.
 
-Aktywność i Diagnostyka rozróżniają **Brak środków API**, **Limit wydatków**, **Środki / limit API**, **Limit zapytań**, odrzucony klucz, niedostępny model, przekroczenie czasu i awarię dostawcy. Odpowiednie komunikaty głosowe są w PL/EN. Znany błąd wpływa na stan połączenia; zmiana klucza unieważnia ten status, a udana odpowiedź głosowego API go usuwa. Test dostępu do modelu nie usuwa błędu salda. Starszy wpis bez kodu pozostaje ogólnym błędem API. Po wysłaniu akcji HA pierwszeństwo ma brak potwierdzenia jej wykonania: przed ponowieniem sprawdź stan urządzenia. [Rozwiązywanie problemów](troubleshooting.md#środki-api-i-limity-zapytań).
+Aktywność i Diagnostyka rozróżniają **Brak środków API**, **Limit wydatków**, **Środki / limit API**, **Limit zapytań**, odrzucony klucz, niedostępny model, przekroczenie czasu i awarię dostawcy. Odpowiednie komunikaty głosowe obsługują siedem języków odpowiedzi. Znany błąd wpływa na stan połączenia; zmiana klucza unieważnia ten status, a udana odpowiedź głosowego API go usuwa. Test dostępu do modelu nie usuwa błędu salda. Starszy wpis bez kodu pozostaje ogólnym błędem API. Po wysłaniu akcji HA pierwszeństwo ma brak potwierdzenia jej wykonania: przed ponowieniem sprawdź stan urządzenia. [Rozwiązywanie problemów](troubleshooting.md#środki-api-i-limity-zapytań).
 
 ## Home Assistant
 
@@ -114,7 +114,7 @@ Domyślnie używamy Celsjuszy, 24 h, formy neutralnej i strefy `server`. `server
 
 Codex CLI, OpenAI i DeepSeek otrzymują te same preferencje w rzeczywistych instrukcjach. Zmiany obowiązują od następnego pytania; trwała sesja Codexa odświeża instrukcje, gdy jest to potrzebne. Model może popełnić błąd mimo instrukcji. Lokalne odpowiedzi temperatury HA z jawną, obsługiwaną jednostką C/F są również formatowane do wybranej jednostki, bez zmieniania wartości czujnika. Gotowe odpowiedzi HA o godzinie/dacie pochodzą z HA i stosują jego konfigurację; preferencja zegara AI dotyczy odpowiedzi AI.
 
-Fabryczne instrukcje systemowe mają warianty PL/EN wybierane według **języka odpowiedzi Pipera**, niezależnie od języka panelu i rozpoznawania Whispera. Własne instrukcje i fakty domu pozostają w oryginalnym brzmieniu. Fabryczna instrukcja techniczna nie jest już pokazywana jako edytowalne fakty domu. W zwykłej instalacji wspólne fakty są zapisane osobno od kodu, więc ich edycja nie zmienia fabrycznego pliku instrukcji. Podgląd rzeczywistego kontekstu pokazuje instrukcje faktycznie przekazywane backendowi.
+Fabryczne instrukcje systemowe mają warianty PL/EN/DE/FR/ES/IT/NL wybierane według **języka odpowiedzi Pipera**, niezależnie od języka panelu i rozpoznawania Whispera. Własne instrukcje i fakty domu pozostają w oryginalnym brzmieniu. Fabryczna instrukcja techniczna nie jest już pokazywana jako edytowalne fakty domu. W zwykłej instalacji wspólne fakty są zapisane osobno od kodu, więc ich edycja nie zmienia fabrycznego pliku instrukcji. Podgląd rzeczywistego kontekstu pokazuje instrukcje faktycznie przekazywane backendowi.
 
 Zakładka Kontekst pokazuje od razu bazowe instrukcje asystenta, domyślnie zablokowane z jawną opcją edycji. Osobne, opcjonalne pole na własne fakty uzupełnia te instrukcje; puste pole nie oznacza pustego kontekstu AI. Tekst podglądu nie jest kopiowany do zapisywanych informacji o domu.
 
@@ -132,7 +132,7 @@ Własne wersje są w `agent_context.json → instruction_overrides`, w dotychcza
 
 ## Podpowiedzi kontekstu HA, temperatura i lista modeli
 
-Pomocniczy dobór kontekstu HA używa słownictwa PL/EN z `app/assets/ha_intents/`. Sprawdza granice słów i zapisane aliasy pokoi, ustawia trafne pokoje przed limitem wyników oraz zachowuje pozostałych kandydatów. Kontekst tożsamości zawiera nazwy/ID/pokoje, bez zapisanych stanów urządzeń. Opcjonalny bieżący odczyt świateł używa wyłącznie `ha_search`; rozpoznane polecenia sterujące i pytania złożone zawierające czasowniki sterowania pomijają to usprawnienie. Akcje nadal obsługuje zwykły tor HA/MCP.
+Pomocniczy dobór kontekstu HA używa słownictwa PL/EN/DE/FR/ES/IT/NL z `app/assets/ha_intents/`. Sprawdza granice słów i zapisane aliasy pokoi, ustawia trafne pokoje przed limitem wyników oraz zachowuje pozostałych kandydatów. Kontekst tożsamości zawiera nazwy/ID/pokoje, bez zapisanych stanów urządzeń. Opcjonalny bieżący odczyt świateł używa wyłącznie `ha_search`; rozpoznane polecenia sterujące i pytania złożone zawierające czasowniki sterowania pomijają to usprawnienie. Akcje nadal obsługuje zwykły tor HA/MCP.
 
 Opcjonalna ścieżka dokładnych pytań o temperaturę nadal wybiera czujnik przez `local_temperature_queries.json`. Odpowiedź nie wymyśla nazwy pokoju. Język wynika z Pipera, jednostki z preferencji asystenta, a przeliczane są tylko odczyty z jawną jednostką C/F. Brak odczytu daje przetłumaczony komunikat niedostępności. Teksty temperatury są w `ha_intents/temperature.json`.
 
@@ -152,3 +152,19 @@ Przed zapisem wsp?lnych ustawie? mowy lub AI backend sprawdza wynik dla wszystki
 
 
 Gdy transakcja ustawie? ma trwale zapisane zako?czenie, b??d usuwania jej pliku jedynie odk?ada sprz?tanie. Nie zamienia zatwierdzonego zapisu w niepowodzenie i nie przywraca starszych warto?ci.
+
+## Zakres języków mowy
+
+Panel pozostaje PL/EN. Funkcje głosowe mają pasujące zestawy PL, EN, DE, FR, ES, IT i NL:
+
+| Funkcja | Źródło języka |
+| --- | --- |
+| Komendy timerów/synchronizacji/kończenia rozmowy, rozpoznawanie muzyki i reguły ponownego rozpoznawania | Zapisany język Whispera; auto używa EN |
+| Bazowe instrukcje, zasady API, instrukcje nazwy/rodzaju/jednostek/czasu | Język odpowiedzi asystenta (Piper) |
+| Odpowiedzi timerów/synchronizacji/systemu/błędów API, muzyki i nazwy jednostek temperatury | Język odpowiedzi asystenta (Piper) |
+
+Muzyka pozwala też jawnie nadpisać język rozpoznawanych komend. Fakty domu, własne instrukcje, nadpisania komend, nazwy, aliasy i identyfikatory encji nigdy nie są automatycznie tłumaczone. Przełączenie języka wybiera zapisany profil; nie nadpisuje innego języka. Reset instrukcji dotyczy tylko danego języka odpowiedzi. Synteza wymaga pobranego, zgodnego modelu Pipera. HA/MCP może zwrócić własny tekst; obsługa języka przez natywny tor HA i dostępność encji zależą od instalacji HA, nie tylko od pliku tłumaczenia Spoofoogle.
+
+Fabryczne instrukcje są w `app/voice_agent/AGENTS.KOD.md` i `instructions.KOD.json`. Komunikaty API i słownictwo ponownego rozpoznawania są w `app/assets/speech_messages/`. Należą do manifestu kodu i identyfikatora wersji procesu. Własne zmiany pozostają w prywatnej konfiguracji; aktualizator je zachowuje.
+
+Gotowe komunikaty głosowe są w `app/assets/speech_messages/system.json`, pod stałymi identyfikatorami, z tłumaczeniami PL/EN/DE/FR/ES/IT/NL. `speech_system_messages.py` tylko wczytuje i sprawdza katalog, wybiera język odpowiedzi oraz wstawia argumenty szablonu, np. `count` i `owners`. Treść, interpunkcja i odstępy pozostają zachowane. Kod wywołujący używa identyfikatorów zamiast polskich zdań. Brak zestawu języka oznacza EN; nieznany identyfikator wywołuje błąd zamiast trafiać do wypowiedzi. To plik kodu zarządzanego aktualizacjami, osobny od własnych komend i instrukcji użytkownika.

@@ -28,7 +28,9 @@ def handle(question,root):
     action=control_request(question,language,settings['music_aliases'])
     name=artist_request(question,language,settings['music_aliases']) if action is None else None
     if action is None and name is None:return None
-    def say(key,**values):return localized_response(language,key,**values)
+    from speech_languages import selected
+    response_language=selected(root)
+    def say(key,**values):return localized_response(response_language,key,**values)
     target=device(root);entity=target.get('music_assistant_entity_id');entry=target.get('music_assistant_config_entry_id')
     if action is not None:
         entity=entity or target.get('cast_entity_id')

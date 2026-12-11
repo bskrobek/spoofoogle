@@ -97,17 +97,21 @@ The complete dashboard supports English and Polish, independently of speech. The
 
 Local commands follow **Whisper recognition language** and load a matching JSON catalog when available, otherwise English (`auto` always uses EN). This release includes PL, EN, DE, FR, ES, IT and NL catalogs for timers, conversation endings and HA synchronization. Your saved edits stay separate and survive catalog updates. In **Speech and rooms → Local voice commands**, the fields already contain the current phrases, time units and number words. Edit, remove or add lines and save; **Restore defaults** fills the selected language’s preset again. Each recognition language keeps its own saved profile, with shared settings or per-speaker overrides.
 
-The dashboard is PL/EN; local timer, conversation-ending and HA sync commands are PL/EN/DE/FR/ES/IT/NL. Music commands have separate PL/EN/DE catalogs. Recognition language (Whisper) and response language (Piper) are independent. See [built-in examples and customization](docs/en/voice-commands.md#built-in-examples).
+The dashboard is PL/EN; local timer, conversation-ending and HA sync commands are PL/EN/DE/FR/ES/IT/NL. Music commands have separate PL/EN/DE/FR/ES/IT/NL catalogs. Recognition language (Whisper) and response language (Piper) are independent. See [built-in examples and customization](docs/en/voice-commands.md#built-in-examples).
 
 Customize timer creation/cancellation, ringing-stop, conversation-ending and HA device-sync phrases. Timer templates accept `{duration}` and optional `{name}`; time-unit and number-word lists are editable too. Older custom conversation-ending settings are migrated into the current command profiles without discarding user edits. [Examples and command settings](docs/en/voice-commands.md).
 
 Language availability does not mean every command has been tested on hardware in every language. Basic timer grammar has automated coverage; HA interpretation depends on your HA configuration. Local command handling and AI availability have different failure modes; see [configuration](docs/en/configuration.md).
 
+For French, save **Whisper recognition language: FR**, **Assistant response language: FR**, and a downloaded French Piper voice (for example `fr_FR-siwis-medium`) in **Speech and rooms → Voice**. Leave music language on **Follow Whisper recognition language**, or select FR explicitly. Shared settings apply to speakers without overrides; check individual overrides separately. Custom instructions, household facts, aliases and names are preserved as written, not automatically translated.
+
+Factory spoken messages are stored in [the system message catalog](app/assets/speech_messages/system.json), with 18 message IDs and seven translations each. API-error messages and retry vocabulary are separate JSON catalogs in the same directory. The runtime selects the response language and inserts values such as timer counts or speaker names; these factory files stay separate from private user configuration.
+
 ## Assistant preferences and instructions
 
 Set the assistant's name and grammatical form in **AI Assistant → Context**, and Celsius/Fahrenheit, 12/24-hour time and server/IANA timezone in **Responses**. Shared settings and speaker overrides reach Codex CLI, OpenAI and DeepSeek through the same context. The name affects replies; the built-in **Hey Google** wake phrase stays the same, and the selected Piper model determines the voice.
 
-Base instructions are visible in Context. Unlock to edit, Save to apply, or restore the factory text as a draft before saving. Each response language keeps its own custom version in user configuration. Factory base instructions are PL/EN; other response languages use the English base with an explicit instruction to answer in the selected language. Household facts remain separate from base instructions and automatic device/time data. [Detailed settings](docs/en/configuration.md).
+Base instructions are visible in Context. Unlock to edit, Save to apply, or restore the factory text as a draft before saving. Each response language keeps its own custom version in user configuration. Factory base instructions, assistant preferences and API policy have PL/EN/DE/FR/ES/IT/NL catalogs selected by response language. A genuinely missing catalog falls back to EN. Household facts remain separate from base instructions and automatic device/time data. [Detailed settings](docs/en/configuration.md).
 
 ## Dashboard and timers
 

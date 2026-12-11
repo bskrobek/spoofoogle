@@ -1,0 +1,66 @@
+{
+  "sentences": {
+    "language": "it",
+    "intents": {
+      "HassMediaSearchAndPlay": {
+        "data": [
+          {
+            "sentences": [
+              "riproduci {search_query} su questo altoparlante",
+              "riproduci {search_query} qui"
+            ],
+            "slots": {
+              "media_class": "artist"
+            }
+          }
+        ]
+      }
+    },
+    "lists": {
+      "search_query": {
+        "wildcard": true
+      }
+    }
+  },
+  "responses": {
+    "ambiguous": "Ho trovato più artisti con questo nome. Specifica meglio la richiesta.",
+    "playing": "Riproduco {artist}.",
+    "unconfirmed": "Ho inviato la richiesta, ma l’altoparlante non ha ancora confermato la riproduzione.",
+    "dispatch_error": "Non posso confermare l’avvio della riproduzione. Controlla l’altoparlante.",
+    "search_error": "Music Assistant non ha risposto alla ricerca musicale.",
+    "stopped": "Riproduzione fermata.",
+    "paused": "Riproduzione in pausa.",
+    "inactive": "La musica è già ferma.",
+    "control_unconfirmed": "Ho inviato il comando, ma l’altoparlante non ha confermato l’arresto.",
+    "control_error": "Non posso confermare l’arresto. Controlla l’altoparlante.",
+    "control_unavailable": "L’altoparlante non è disponibile in Home Assistant.",
+    "control_missing": "Questo altoparlante non ha un lettore multimediale configurato in Home Assistant."
+  },
+  "label": "Italiano",
+  "controls": {
+    "language": "it",
+    "settings": {
+      "ignore_whitespace": true
+    },
+    "intents": {
+      "HassMediaStop": {
+        "data": [
+          {
+            "sentences": [
+              "ferma (la musica|la riproduzione)[ (su questo altoparlante|qui)]"
+            ]
+          }
+        ]
+      },
+      "HassMediaPause": {
+        "data": [
+          {
+            "sentences": [
+              "metti in pausa (la musica|la riproduzione)[ (su questo altoparlante|qui)]"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

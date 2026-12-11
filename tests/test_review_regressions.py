@@ -50,7 +50,7 @@ class LocalizedBudgetTests(unittest.TestCase):
    root=Path(folder)
    for language,voice in [('pl','pl_PL-gosia-medium'),('en','en_US-lessac-medium'),('de','de_DE-thorsten-medium')]:
     atomic_json(root/'speech_preferences.json',{'speech_language':language,'piper_voice':voice})
-    expected=message(root,'Odpowied\u017a trwa\u0142a zbyt d\u0142ugo. Sprawd\u017a stan urz\u0105dzenia przed ponowieniem.')
+    expected=message(root,'response_timeout')
     calls=[]
     def fails():calls.append(1);raise TimeoutError('synthetic')
     self.assertEqual(budget.bounded_voice_answer(fails,root=lambda:root)(),expected);self.assertEqual(calls,[1])

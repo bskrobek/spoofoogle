@@ -40,7 +40,8 @@ def prepare(profile,root,namespace='device_agents'):
  workspace=app/'voice_agent';workspace.mkdir(exist_ok=True)
  from speaker_settings import link_atomic
  link_atomic(root/'voice_agent/AGENTS.md',workspace/'AGENTS.md')
- for name in ('AGENTS.en.md','AGENTS.pl.md','instructions.pl.json','instructions.en.json'):
+ from assistant_instruction_catalog import FILES as instruction_files
+ for name in instruction_files:
   if (root/'voice_agent'/name).is_file():link(root/'voice_agent'/name,workspace/name)
  device={'name':profile['name'],'room':binding['room'],'ip_address':profile['ip']}
  for name in ('cast_entity_id','music_assistant_entity_id','music_assistant_config_entry_id'):

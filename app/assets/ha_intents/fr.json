@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "language": "fr",
+  "domains": {
+    "light": [
+      "lumière",
+      "lumières",
+      "lampe",
+      "lampes",
+      "éclairage"
+    ],
+    "climate": [
+      "thermostat",
+      "chauffage",
+      "radiateur"
+    ],
+    "cover": [
+      "volet",
+      "volets",
+      "store",
+      "stores",
+      "rideau",
+      "rideaux"
+    ],
+    "media_player": [
+      "musique",
+      "enceinte",
+      "enceintes",
+      "télévision",
+      "lecture"
+    ],
+    "sensor": [
+      "température",
+      "humidité",
+      "capteur"
+    ],
+    "switch": [
+      "prise",
+      "prises",
+      "interrupteur"
+    ]
+  },
+  "read_prefixes": [
+    "quelle",
+    "quelles",
+    "quels",
+    "est",
+    "sont",
+    "vérifie",
+    "affiche",
+    "combien"
+  ],
+  "control_words": [
+    "allume",
+    "éteins",
+    "règle",
+    "ouvre",
+    "ferme",
+    "démarre",
+    "arrête",
+    "joue",
+    "supprime",
+    "modifie",
+    "verrouille",
+    "déverrouille",
+    "active",
+    "désactive"
+  ],
+  "politeness": [
+    "merci"
+  ]
+}

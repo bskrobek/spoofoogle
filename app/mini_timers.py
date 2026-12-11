@@ -48,7 +48,7 @@ def other_timer_owner(root):
    except (OSError,ValueError):profile={}
    owners.append(str(profile.get('name') or 'inny głośnik')[:80])
   except sqlite3.Error:continue
- if owners:return system_message(root,'Nie ma tu lokalnego timera. Timer zapisany na: {owners}. Powiedz „wyłącz timer” przy właściwym głośniku.',owners=', '.join(owners[:3]))
+ if owners:return system_message(root,'timer_other_speaker',owners=', '.join(owners[:3]))
  return None
 
 class Store:
@@ -284,9 +284,9 @@ class Runtime:
   if action=='list':
    if not active:return say('none')
    def status(r):
-    if r['state']=='cancel_requested':return system_message(self.root,'wysłano wyłączenie, brak potwierdzenia z głośnika')
-    if r.get('backend')=='native' and r['due']<=time.time():return system_message(self.root,'czas upłynął')
-    return system_message(self.root,'dzwoni') if r['state']=='ringing' else system_message(self.root,'pozostało ')+describe(r['due']-time.time(),selected(self.root))
+    if r['state']=='cancel_requested':return system_message(self.root,'timer_cancel_unconfirmed')
+    if r.get('backend')=='native' and r['due']<=time.time():return system_message(self.root,'timer_elapsed')
+    return system_message(self.root,'timer_ringing') if r['state']=='ringing' else system_message(self.root,'timer_remaining_prefix')+describe(r['due']-time.time(),selected(self.root))
    return ' '.join(f"{r['name']}: {status(r)}." for r in active[:5])
   if action in ('cancel','cancel_all','silence'):
    choices=active
@@ -297,11 +297,11 @@ class Runtime:
     if not args['name']:choices=[r for r in choices if r['due']<=time.time()] or choices
     if len(choices)>1:return say('ambiguous')
    if any(r.get('backend')=='native' for r in choices):
-    return system_message(self.root,'Nie wysłałam polecenia wyłączenia. Powiedz: wyłącz timer, na głośniku z timerem.')
+    return system_message(self.root,'timer_stop_not_sent')
    hint=other_timer_owner(root=self.root) if not active else None
    if hint:return hint
-  if action=='silence':return system_message(self.root,'Dzwonek wyciszony.') if self.cancel(ringing_only=True) else system_message(self.root,'Żaden timer teraz nie dzwoni.')
-  if action=='cancel_all':return system_message(self.root,'Anulowano timerów: {count}.',count=self.cancel())
+  if action=='silence':return system_message(self.root,'timer_silenced') if self.cancel(ringing_only=True) else system_message(self.root,'timer_none_ringing')
+  if action=='cancel_all':return system_message(self.root,'timers_cancelled',count=self.cancel())
   selected=choices
   if not selected:return say('not_found')
   if len(selected)>1:return say('ambiguous')
@@ -322,7 +322,7 @@ def handle(text,root=ROOT):
  try:runtime=start(root)
  except Exception:
   logging.exception('[timer] start failed')
-  return system_message(root,'Obsługa timerów jest teraz niedostępna. Nie ustawiłam timera.')
+  return system_message(root,'timers_unavailable')
  if not runtime:return None
  started=time.monotonic()
  cancelling=command[0] in ('cancel','cancel_all','silence')
