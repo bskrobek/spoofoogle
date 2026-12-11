@@ -58,7 +58,7 @@ Dla autorów obowiązuje [flow gałęzi](development.md#gałęzie-i-wydania). Pu
 2. Przejrzyj zmiany, testy i audyt prywatności, zapisz źródła w commicie i scal PR wydania do `main`. Następnie na zatwierdzonym commicie `main` utwórz i wyślij zgodny tag, np. `v0.8.1`. Są to działania autora, nie aktualizatora.
 3. W GitHub **Actions → Publish tested release → Run workflow** wybierz `main` i wpisz istniejący tag. Uruchomienie z innej gałęzi lub tag spoza historii `origin/main` jest odrzucany. Workflow musi być już obecny na domyślnej gałęzi. Nie publikuj wcześniej wydania ręcznie.
 4. Workflow ustala commit tagu i uruchamia pełne testy Python 3.12/3.13 oraz przeglądarkowe dokładnie dla tego commita. Potem buduje i audytuje eksport z listy dozwolonych plików. Niezgodność tagu i wersji zatrzymuje budowę.
-5. Zadanie publikujące tworzy szkic, wysyła `spoofoogle-VERSION.tar.gz`, `release.json` i `SHA256SUMS`, ponownie pobiera wysłane pliki i porównuje ich sumy. Dopiero wtedy publikuje wydanie. Błąd wysyłania lub kontroli pozostawia szkic; po usunięciu przyczyny można ponowić workflow. Publiczne wydanie nigdy nie jest nadpisywane.
+5. Zadanie publikujące tworzy lub wznawia szkic według jego liczbowego ID, wysyła `spoofoogle-VERSION.tar.gz`, `release.json` i `SHA256SUMS`, pobiera każdy plik przez ID zasobu i porównuje SHA-256 wszystkich trzech plików z lokalnymi. Przed publikacją przez ID ponownie sprawdza zasoby szkicu i commit tagu. Błąd wysyłania lub kontroli pozostawia szkic; publiczne wydanie nigdy nie jest nadpisywane.
 6. Wersja z przyrostkiem, np. `0.8.1-beta.1`, otrzymuje oznaczenie prerelease i wymaga włączenia tej opcji w aktualizatorze. Wydania stabilne są oferowane w kanale stabilnym.
 7. Pierwsze wydanie przetestuj na osobnej instalacji Ubuntu/Debian: zachowanie konfiguracji, uruchomienie usług i rzeczywistą odpowiedź głosową. Testy automatyczne korzystają z danych syntetycznych i atrap sterowania usługami; nie potwierdzają przeprowadzenia prawdziwej aktualizacji opublikowanego wydania.
 
@@ -81,3 +81,10 @@ Instalator mened?era rozpoznaje w?asne us?ugi aktualizacji i odzyskiwania oraz u
 
 
 Odzyskiwanie odtwarza dok?adny pierwotny cel dowi?zania, r?wnie? gdy nieudana wersja zast?pi?a dowi?zanie zwyk?ym plikiem lub katalogiem. Zast?pione obiekty r?wnie? pozostaj? w kopii. Ka?dy zachowany obiekt otrzymuje osobny prywatny podkatalog, aby zachowane dowi?zanie nie przekierowa?o zapisu przy kolejnym odzyskiwaniu. Pierwotne ?cie?ki wskazuje quarantine.json.
+
+
+### Ponowienie nieudanej publikacji szkicu
+
+Szkic odczytujemy przez ID wydania i plików, nie przez endpoint opublikowanego wydania po tagu. Po poprawce narzędzia publikacji scal sprawdzony PR do `main` i wybierz **nowe Run workflow** z `main`, z tym samym istniejącym tagiem. Opcja **Re-run failed jobs** starego przebiegu korzysta ze starego commita workflow. Narzędzie publikacji i jego osobne testy są przypięte do nowego commita uruchomienia (`github.sha`); testy aplikacji, budowanie i publikowane źródła nadal są przypięte do istniejącego commita tagu. Pozwala to naprawić publikację bez przesuwania tagu, zmieniania zatwierdzonej paczki ani nadpisywania publicznego wydania. Prawo zapisu tokenu workflow nadal otrzymuje wyłącznie zadanie publikujące.
+
+Jeśli szkic zostanie ręcznie opublikowany podczas działania zadania, kolejna próba zatrzyma się zamiast go nadpisywać. Zmiana ID/metadanych plików albo przesunięcie tagu również blokuje publikację. Błędy CLI pokazują operację i dostępny status HTTP bez wypisywania surowych danych mogących zawierać poświadczenia.
