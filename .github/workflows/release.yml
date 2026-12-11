@@ -32,6 +32,19 @@ jobs:
     uses: ./.github/workflows/tests.yml
     with:
       ref: ${{ needs.resolve.outputs.commit }}
+  publisher_tests:
+    needs: resolve
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test the publisher from this workflow commit
+        run: python -B -m unittest discover -s tests -p test_release_publishing.py
   build:
     needs: [resolve, tests]
     runs-on: ubuntu-latest
@@ -59,14 +72,14 @@ jobs:
           if-no-files-found: error
           retention-days: 7
   publish:
-    needs: [resolve, tests, build]
+    needs: [resolve, tests, publisher_tests, build]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ needs.resolve.outputs.commit }}
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
