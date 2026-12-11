@@ -135,6 +135,8 @@ Only use devices and a network you own or administer. The local transport needs 
 
 ## Development
 
+Use task branches from `develop`, pull requests for integration and a reviewed release PR into `main` before tagging. Panel updates use published Releases, never arbitrary branch commits. See [the branch and release flow](docs/en/development.md#branch-and-release-flow).
+
 ```bash
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -r linux/requirements.txt

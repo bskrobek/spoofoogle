@@ -53,10 +53,10 @@ Replace the example version with the one returned by the check. Installation run
 
 The current updater supports data schema 1, service schema 1 and updater protocol 1. Releases declaring another schema/protocol or requiring migrations are refused before installation. This version does not guess how to migrate unknown data. Future schema changes must add and test a migration/rollback path before they can be offered automatically. OS packages, Python upgrades and systemd/Polkit changes require an explicit administrator step.
 
-For maintainers, release publication is a separate, explicit action:
-1. Run `python3 -B tools/prepare_release.py --version 0.8.1` in the source checkout. This aligns `VERSION`, npm metadata and the panel fallback, then refreshes the source manifest. Use a new version for every public release; do not reuse tags.
-2. Review the diff, tests and privacy audit, commit the reviewed source, then create and push its matching tag (for example `v0.8.1`). These are maintainer actions, not updater actions.
-3. In GitHub **Actions → Publish tested release → Run workflow**, select the default branch and enter that existing tag. The workflow must already be present on the default branch. Do not publish a release manually first.
+For maintainers, follow the [branch flow](development.md#branch-and-release-flow). Release publication is a separate, explicit action:
+1. Run `python3 -B tools/prepare_release.py --version 0.8.1` on a `release/VERSION` branch created from `develop`. This aligns `VERSION`, npm metadata and the panel fallback, then refreshes the source manifest. Use a new version for every public release; do not reuse tags.
+2. Review the diff, tests and privacy audit, commit the reviewed source and merge its release PR into `main`. Create and push a matching tag on that approved `main` commit (for example `v0.8.1`). These are maintainer actions, not updater actions.
+3. In GitHub **Actions → Publish tested release → Run workflow**, select `main` and enter that existing tag. Runs from another branch or tags outside `origin/main` history are rejected. The workflow must already be present on the default branch. Do not publish a release manually first.
 4. The workflow resolves the tag to a commit and runs the full Python 3.12/3.13 and browser suite against that exact commit. It then builds and audits the allowlisted export. Tag/version mismatches stop the build.
 5. The publish job creates a draft, uploads `spoofoogle-VERSION.tar.gz`, `release.json` and `SHA256SUMS`, downloads the uploaded files and compares their hashes. Only then does it publish. A failed upload/check leaves a draft; rerun the workflow after resolving the error. An already public release is never overwritten.
 6. A version containing a prerelease suffix, such as `0.8.1-beta.1`, is marked as a prerelease and requires that option in the updater. Stable releases are offered on the stable channel.

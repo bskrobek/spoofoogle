@@ -129,6 +129,8 @@ Korzystaj wyłącznie z własnych lub administrowanych urządzeń i sieci. Trans
 
 Kod projektu: [MIT](LICENSE). Zależności i modele mają osobne licencje: [informacje o komponentach](THIRD_PARTY_NOTICES.md). Projekt nie jest powiązany z Google.
 
+Zmiany rozwijamy na osobnych gałęziach od `develop`, integrujemy przez PR i kierujemy zatwierdzone wydanie do `main` przed utworzeniem tagu. Panel aktualizuje tylko opublikowane Releases, nie dowolne commity gałęzi. Zobacz [flow gałęzi i wydań](docs/pl/development.md#gałęzie-i-wydania).
+
 Testy i przygotowanie czystej paczki opisuje [dokumentacja dla współtwórców](docs/pl/development.md).
 
 Publiczny szablon protokołu ma usunięty historyczny kontekst sesji/logowania i syntetyczne identyfikatory. Na świeżej instalacji sprawdzono przygotowanie przez kreator i natywne odpowiedzi głosowe Gen1 i Gen2 z Codex CLI. To dowód działania w sprawdzonym zakresie, a nie gwarancja dla innych firmware, sieci czy backendów API. Wykonaj test każdego własnego urządzenia.

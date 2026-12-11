@@ -53,10 +53,10 @@ Wstaw wersję zwróconą przez sprawdzanie. Instalacja korzysta z tej samej usł
 
 Aktualizator obsługuje format danych 1, format usług 1 i protokół aktualizacji 1. Wydania wymagające innego formatu lub migracji są odrzucane przed instalacją. Ta wersja nie próbuje zgadywać migracji nieznanych danych. Przyszłe zmiany formatu muszą otrzymać przetestowaną migrację i możliwość cofnięcia. Pakiety systemowe, nowszy Python oraz zmiany systemd/Polkit wymagają osobnego działania administratora.
 
-Dla autorów publikowanie wydania jest osobnym, świadomym działaniem:
-1. W katalogu źródeł uruchom `python3 -B tools/prepare_release.py --version 0.8.1`. Polecenie ujednolica `VERSION`, metadane npm i wersję zapasową panelu oraz odświeża manifest źródeł. Każde publiczne wydanie musi mieć nową wersję; nie używaj ponownie tagów.
-2. Przejrzyj zmiany, testy i audyt prywatności, zapisz zatwierdzone źródła w commicie, a następnie utwórz i wyślij zgodny tag, np. `v0.8.1`. Są to działania autora, nie aktualizatora.
-3. W GitHub **Actions → Publish tested release → Run workflow** wybierz domyślną gałąź i wpisz istniejący tag. Workflow musi być już obecny na domyślnej gałęzi. Nie publikuj wcześniej wydania ręcznie.
+Dla autorów obowiązuje [flow gałęzi](development.md#gałęzie-i-wydania). Publikowanie wydania jest osobnym, świadomym działaniem:
+1. Na gałęzi `release/WERSJA` utworzonej od `develop` uruchom `python3 -B tools/prepare_release.py --version 0.8.1`. Polecenie ujednolica `VERSION`, metadane npm i wersję zapasową panelu oraz odświeża manifest źródeł. Każde publiczne wydanie musi mieć nową wersję; nie używaj ponownie tagów.
+2. Przejrzyj zmiany, testy i audyt prywatności, zapisz źródła w commicie i scal PR wydania do `main`. Następnie na zatwierdzonym commicie `main` utwórz i wyślij zgodny tag, np. `v0.8.1`. Są to działania autora, nie aktualizatora.
+3. W GitHub **Actions → Publish tested release → Run workflow** wybierz `main` i wpisz istniejący tag. Uruchomienie z innej gałęzi lub tag spoza historii `origin/main` jest odrzucany. Workflow musi być już obecny na domyślnej gałęzi. Nie publikuj wcześniej wydania ręcznie.
 4. Workflow ustala commit tagu i uruchamia pełne testy Python 3.12/3.13 oraz przeglądarkowe dokładnie dla tego commita. Potem buduje i audytuje eksport z listy dozwolonych plików. Niezgodność tagu i wersji zatrzymuje budowę.
 5. Zadanie publikujące tworzy szkic, wysyła `spoofoogle-VERSION.tar.gz`, `release.json` i `SHA256SUMS`, ponownie pobiera wysłane pliki i porównuje ich sumy. Dopiero wtedy publikuje wydanie. Błąd wysyłania lub kontroli pozostawia szkic; po usunięciu przyczyny można ponowić workflow. Publiczne wydanie nigdy nie jest nadpisywane.
 6. Wersja z przyrostkiem, np. `0.8.1-beta.1`, otrzymuje oznaczenie prerelease i wymaga włączenia tej opcji w aktualizatorze. Wydania stabilne są oferowane w kanale stabilnym.

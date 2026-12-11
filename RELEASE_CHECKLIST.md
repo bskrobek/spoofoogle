@@ -34,6 +34,7 @@
 
 ## Updater release gate
 
+- Merge a reviewed release PR into `main` before tagging; bring released changes back to `develop`. Configure GitHub branch protection separately as described in [the branch flow](docs/en/development.md#branch-and-release-flow).
 - Follow [the release workflow](docs/en/updates.md#release-compatibility-and-publishing); align version files with tools/prepare_release.py before committing/tagging.
 - Run **Publish tested release** for an existing tag. Require the exact tagged commit to pass Python 3.12/3.13, browser tests, source export and privacy audit before a write-enabled publish job runs.
 - Keep assets private in a draft until uploaded bytes are verified. Retry drafts only; never overwrite a public release or reuse its tag. Use prerelease suffixes for test versions.
