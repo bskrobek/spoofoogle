@@ -592,7 +592,7 @@
   {
     "path": "app/panel/index.html",
     "bytes": 5842,
-    "sha256": "9e4c9937c59154738acf55157707e6a45ffc70c3344cc72c2738535ad36e277f"
+    "sha256": "163ec9e27fbea3f87c9205b7ea6d43161cb7c944e9bffb2f3c21377accc83306"
   },
   {
     "path": "app/panel/logo-mark.png",
@@ -1227,12 +1227,12 @@
   {
     "path": "package-lock.json",
     "bytes": 1218,
-    "sha256": "ed9bdd48c325ec85dfc807613fbb9159a173d817b57c159b48093d9aa1df9d65"
+    "sha256": "69bd0b0a1c46401391cd42ec4d1397a7003d1e22a54da1fb6e7828c9028ff145"
   },
   {
     "path": "package.json",
     "bytes": 381,
-    "sha256": "b34fb495643a2ab71ece01b1de5b7c89e523ef4c24e34ddbe5a0c4965e6bab3e"
+    "sha256": "55846d3ab99aa99f5031ea034b6460d91bf15b7d241afe950f46d531f199edfb"
   },
   {
     "path": "README.md",
@@ -2017,6 +2017,6 @@
   {
     "path": "VERSION",
     "bytes": 14,
-    "sha256": "91822462d8b749d3b4548f49ef4178f8acf9bf384bd6326cd3eea3885d6b8fc5"
+    "sha256": "fa923d171150bfee0c11e9de59b591ab44b648a1d9ab94f2e9961282f0fabeca"
   }
 ]
