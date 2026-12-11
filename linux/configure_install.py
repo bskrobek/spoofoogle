@@ -15,12 +15,17 @@ def choices(argv=None):
  parser.add_argument('--piper-voice')
  parser.add_argument('--yes',action='store_true')
  parser.add_argument('--dry-run',action='store_true')
+ argv=list(sys.argv[1:] if argv is None else argv)
+ explicit={value.split('=',1)[0] for value in argv if value.startswith('--')}
  args=parser.parse_args(argv)
  if not args.yes and not args.dry_run:
-  print('Speech languages: '+', '.join(code+' = '+p['name'] for code,p in PROFILES.items()))
-  args.speech_language=input('Response language ['+args.speech_language+']: ').strip() or args.speech_language
-  args.whisper_model=input('Whisper model tiny/base/small/medium ['+args.whisper_model+']: ').strip() or args.whisper_model
-  args.whisper_language=input('Recognition language (or auto) ['+(args.whisper_language or args.speech_language)+']: ').strip() or args.whisper_language
+  if '--speech-language' not in explicit:
+   print('Speech languages: '+', '.join(code+' = '+p['name'] for code,p in PROFILES.items()))
+   args.speech_language=input('Response language ['+args.speech_language+']: ').strip() or args.speech_language
+  if '--whisper-model' not in explicit:
+   args.whisper_model=input('Whisper model tiny/base/small/medium ['+args.whisper_model+']: ').strip() or args.whisper_model
+  if '--whisper-language' not in explicit:
+   args.whisper_language=input('Recognition language (or auto) ['+(args.whisper_language or args.speech_language)+']: ').strip() or args.whisper_language
  language=normalize_language(args.speech_language)
  preferences=installation_preferences(language,args.whisper_model,args.whisper_language,args.piper_voice)
  # Require a curated voice in the selected response language.

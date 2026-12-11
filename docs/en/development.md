@@ -31,6 +31,7 @@ UI development requires Node 22+:
 npm ci
 npm run build:i18n
 npm run check:i18n
+npm run test:ui:unit
 .venv/bin/python tools/check_backend_i18n.py
 .venv/bin/python tools/check_docs.py
 node node_modules/playwright-core/cli.js install chromium
@@ -42,6 +43,8 @@ node tools/ui_deepseek_smoke.cjs runtime/ui-test-fixtures.json
 node tools/ui_instructions_smoke.cjs runtime/ui-test-fixtures.json
 node tools/ui_updates_smoke.cjs runtime/ui-test-fixtures.json
 node tools/ui_room_ha_smoke.cjs runtime/ui-test-fixtures.json
+node tools/ui_room_selection_smoke.cjs runtime/ui-test-fixtures.json
+node tools/ui_setup_recovery_smoke.cjs runtime/ui-test-fixtures.json
 node tools/ui_i18n_audit.cjs runtime/ui-test-fixtures.json
 ```
 
@@ -79,3 +82,5 @@ Updater tests include newly created user data, exact restoration of changed syml
 Command JSON catalogs, instruction catalogs and optional HA context vocabularies are managed source; user overrides and migration/transaction journals are not. New factory files must be included in the source exporter, updater allowlist and worker build identity where relevant. `speech_pipeline.py` is an internal voice-routing module; start the application through its managed services/dashboard.
 
 Local-command catalogs ship PL/EN/DE/FR/ES/IT/NL. `test_multilingual_local_commands.py` exercises natural number words, named compound durations, action routing, saveable vocabulary and existing overrides. `ui_commands_smoke.cjs` renders the real catalogs in both panel locales at desktop/mobile sizes. HA sync reply translations are separate in `app/assets/ha_intents/ha_sync.json` and follow Piper. Music keeps its own PL/EN/DE/FR/ES/IT/NL catalogs with EN fallback in automatic mode.
+
+Room-selection unit tests and the synthetic browser journey cover direct HA assignment, empty/unavailable HA room lists, explicit local-room choices, standalone preparation without areas, preserved collapse state and aligned sibling forms. Setup tests cover scoped baseconfig/OAuth capture, endpoint validation before cached replies, non-disruptive active-speaker rechecks, new-response evidence, cancellation, bounded reconnect guidance and distinct connection/audio/response failures. Installer tests distinguish explicit options from missing interactive choices; apt waits up to 180 seconds for its package lock.

@@ -28,7 +28,7 @@ Discovery uses Cast mDNS identity, with UUID/MAC checks; display names and local
 
 The wizard and ordinary tabs share AI/MCP, room and preparation APIs. It opens until explicitly completed. While in progress, reached previous steps are clickable; future steps require validation. Completion locks step navigation until an explicit restart. Restart retains credentials, rooms and identity-bound OAuth data while clearing working selections and requiring new voice confirmations.
 
-Preparation shows one current instruction and expandable diagnostics. Shared TLS is automatic. Each speaker has its own bootstrap/OAuth configuration; no cache is transferred after a Cast UUID reset. The restart/capture window is up to five minutes: start it before power restart, then ask a question. If a Gen1 device sends no OAuth request, changing its volume in Google Home during the open window is an optional observed workaround, not a mandatory Gen1/Gen2 step or a TLS certificate operation. OAuth capture, TLS acceptance, response submission and audible-response confirmation are distinct states.
+Preparation shows one current instruction and expandable diagnostics. Shared TLS is automatic. Each speaker has its own bootstrap/OAuth configuration; no cache is transferred after a Cast UUID reset. The restart/capture window is up to five minutes: start it before power restart, then ask a question. Device-specific baseconfig and OAuth are handled by the bounded helper before accepting the device preparation as complete. OAuth capture, TLS acceptance, response submission and audible-response confirmation are distinct states.
 
 ## Speech, commands, timers and privacy
 
@@ -54,3 +54,11 @@ HA metadata hints use PL/EN/DE/FR/ES/IT/NL token vocabulary and room aliases wit
 
 
 Settings saves prevalidate all effective speech/AI profiles and use a recoverable file transaction, including readback. Interrupted transactions recover before initialization. Update-busy mutations return 409/update_busy; read-only state and login/logout remain available. Failed-release data absent from the pre-update inventory is retained in the private rollback-new-data backup, outside the restored live configuration. Voice timeouts use the selected response language without replay.
+
+## Setup recovery and room-selection invariants
+
+Pausing first-run Google Home provisioning reports stopping until worker/network cleanup is complete. Advancing past that step clears the global pause without restoring previous agents; device preparation starts each selected speaker separately. An already active speaker's recheck reuses its worker, requires a new response counter and preserves its agent on rejection, cancellation or timeout. Missing S3 connections transition to `awaiting_reconnect` with a bounded countdown; missing connection, missing audio and missing submitted response have distinct codes. A cached configuration does not imply a required physical restart.
+
+The explicitly authorized managed bootstrap window accepts only the fixed clients3 OAuth POST and device-baseconfig GET endpoints. Device baseconfig has a separate three-request bound, is stored in the identity-scoped private cache, and does not consume OAuth attempts or start its shorter response deadline. Cached private replies still require endpoint/body/header validation. No raw request values, query strings, tokens or response bodies belong in source, status messages or metrics.
+
+`assign_ha` on the local-room API selects a validated HA area directly. It reuses/creates an internal stable room identity and queues the existing verified background mapping; it does not claim an assignment before readback or move other devices from an unmapped local room. Existing room IDs and user labels are preserved. Internal HA room labels must not alter the spoken room name after a local-name collision. Empty/unavailable HA room lists keep local choices available; setup checkbox defaults and submitted setup payloads use one shared mode resolver, with explicit user choices and existing HA assignments taking priority.

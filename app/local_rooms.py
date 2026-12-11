@@ -8,7 +8,9 @@ def _data(root):return read_json(_path(root),{'rooms':[],'assignments':{}})
 
 def room_for(device_id,root):
  value=_data(root);ident=value.get('assignments',{}).get(device_id)
- return next((r for r in value.get('rooms',[]) if r.get('id')==ident),None)
+ room=next((r for r in value.get('rooms',[]) if r.get('id')==ident),None)
+ if room and room.get('ha_managed'):return {**room,'name':room.get('ha_name',room['name'])}
+ return room
 
 def snapshot(root):
  value=_data(root)
@@ -66,6 +68,36 @@ def save(root,data):
      return snapshot(root)
     room.update(ha_area_id=ident,ha_name=match['name'])
    else:room.pop('ha_area_id',None);room.pop('ha_name',None)
+  elif action=='assign_ha':
+   from speaker_registry import resolve
+   from panel_areas import areas
+   from local_room_ha import request
+   speaker=resolve(data.get('speaker_id'),root)
+   if speaker.get('driver')!='managed':raise ValueError('Ta funkcja wymaga profilu zarządzanego głośnika.')
+   ident=data.get('ha_area_id')
+   if not isinstance(ident,str) or not ident or len(ident)>160:raise ValueError('Wybierz pokój HA do mapowania.')
+   area=next((a for a in areas() if a['id']==ident),None)
+   if area is None:raise ValueError('Pokój nie istnieje w HA. Odśwież listę.')
+   # Keep one shared identity for local context and verified HA routing. The UI
+   # needs no separate create/map steps, and existing local rooms stay intact.
+   linked=next((row for row in value['rooms'] if row.get('ha_area_id')==ident),None)
+   created=linked is None
+   if created:
+    if len(value['rooms'])>=100:raise ValueError('Osiągnięto limit lokalnych pokoi.')
+    name=_name(area['name'][:80])
+    names={row['name'].casefold() for row in value['rooms']}
+    if name.casefold() in names:
+     stem=name[:65];index=1
+     while (name:=f'{stem} (HA {index})').casefold() in names:index+=1
+    linked={'id':uuid.uuid4().hex,'name':name,'ha_area_id':ident,'ha_name':area['name'],'ha_managed':True}
+    value['rooms'].append(linked);atomic_json(_path(root),value)
+   try:
+    request(root,{**linked,'name':area['name']} if linked.get('ha_managed') else linked,area,[speaker['discovery_id']],snapshot(root)['revision'],action='assign',speaker_id=speaker['speaker_id'])
+   except Exception:
+    if created:
+     value['rooms'].remove(linked);atomic_json(_path(root),value)
+    raise
+   return snapshot(root)
   elif action in ('assign','speaker_name'):
    from speaker_registry import resolve
    speaker=resolve(data.get('speaker_id'),root)

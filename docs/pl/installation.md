@@ -20,7 +20,7 @@ Po udanym przygotowaniu i teście głosowym w Spoofoogle możesz zablokować gł
 
 Świeża instalacja włącza **transkrypcje w panelu z retencją 6 godzin**; nagrania dźwięku pozostają wyłączone. Zmienisz to w **Ustawieniach**. Instalator zachowuje istniejącą konfigurację prywatności, również wyłączone transkrypcje.
 
-Gdy kreator poprosi o restart, najpierw uruchom okno pobierania, odłącz wskazany głośnik na 10 sekund i podłącz ponownie. Powiedz „Hey Google” i zadaj pytanie podczas odliczania. Okno pobierania trwa **do 5 minut** i kończy się wcześniej po zapisaniu danych. **Dla Gen1, gdy nadal nie nadchodzi żądanie OAuth**, spróbuj zmienić głośność tego głośnika w Google Home przy otwartym oknie i ponów pytanie. Pomogło to w zaobserwowanej konfiguracji Gen1; jest to opcjonalna wskazówka przy problemie, a nie zwykły wymóg dla wszystkich urządzeń. Brakujące dane to konfiguracja bootstrap/OAuth, osobna od automatycznego przygotowania TLS. Potwierdź słyszalną odpowiedź każdego urządzenia; same pliki TLS nie oznaczają udanego testu.
+Gdy kreator poprosi o restart, najpierw uruchom okno pobierania, odłącz wskazany głośnik na 10 sekund i podłącz ponownie. Gdy już się uruchomi, powiedz „Hey Google” i zadaj pytanie podczas odliczania. Okno pobierania konfiguracji urządzenia trwa **do 5 minut** i kończy się wcześniej po udanym zapisie. Brakujące dane to bootstrap/OAuth urządzenia, osobne od automatycznego przygotowania TLS. Potwierdź słyszalną odpowiedź każdego głośnika; same pliki TLS nie oznaczają udanego testu.
 
 Domyślnym backendem AI jest Codex CLI. Jeśli nie zostanie wykryty, instalator pobiera przypiętą oficjalną paczkę, sprawdza SHA-256, instaluje ją w `~/.local/lib/mini-codex-WERSJA` i tworzy `~/bin/codex`. Obecny CLI jest zachowywany. Po instalacji zaloguj się przez panel; logowanie nie jest automatyzowane ani kopiowane. Home Assistant jest opcjonalny: przygotuj głośnik bez HA albo skonfiguruj wspólne połączenie w Asystent AI → Połączenia → Połączenie z Home Assistant.
 
@@ -43,6 +43,8 @@ Modele pochodzą z ograniczonego publicznego katalogu. Piper korzysta z przypię
 
 Ponowne uruchomienie zachowuje ustawienia i hasło. Zmiany języka istniejącej instalacji zapisuj w panelu. Do zmiany wersji używaj [Aktualizacji](updates.md); ponowny instalator przygotowuje lub naprawia bieżące źródła, a nie resetuje aplikację. Czysta paczka źródeł nie jest kopią ustawień. Przed ręczną wymianą kodu wykonaj prywatną kopię, zatrzymaj procesy i zachowaj konfigurację/modele/runtime, a potem uruchom usługi i powtórz test głosowy.
 
+Jawne wartości `--speech-language`, `--whisper-language` i `--whisper-model` pomijają odpowiadające im pytania. Pominięte wybory pozostają interaktywne, chyba że podasz `--yes`. Pierwsza instalacja nadal wymaga własnego hasła panelu. Instalacja pakietów czeka do 180 sekund na zakończenie innej operacji apt/dpkg. Jeśli upłynie ten limit, zaczekaj na jej zakończenie i ponów `bash install.sh` w tym samym katalogu; nie usuwaj blokad dpkg ani nie powtarzaj czyszczenia danych.
+
 ## Restart i ponowna konfiguracja
 
 Zainstalowane usługi startują wraz z serwerem. Po restarcie zaloguj się pod aktualnym adresem LAN i wróć do kreatora lub panelu; skonfigurowany głośnik może czekać na nowe pytanie głosowe. Zarezerwuj adres serwera w DHCP.
@@ -50,6 +52,8 @@ Zainstalowane usługi startują wraz z serwerem. Po restarcie zaloguj się pod a
 **Uruchom kreator ponownie** rozpoczyna nowe przejście kreatora, a nie reinstalację programu: dane logowania, OAuth urządzeń i lokalne pokoje pozostają zachowane; wymagane są nowe potwierdzenia odpowiedzi. Te same zapisane ustawienia zmienisz bez kreatora w AI, Głośnikach, Mowa i pokoje oraz Ustawieniach.
 
 Ponowne `bash install.sh` przygotowuje lub aktualizuje istniejący katalog i zachowuje ustawienia/hasło; nie jest resetem aplikacji. Świeża instalacja wymaga zatrzymania obecnych usług, prywatnej kopii zapasowej i czystego katalogu źródeł. Przed przełączeniem sprawdź ścieżki usług i nie uruchamiaj dwóch instancji przechwytujących te same głośniki. Sama reinstalacja panelu nie wymaga usuwania sparowania w Google Home.
+
+Czysty katalog aplikacji nie usuwa zewnętrznej sesji Codexa ani ustawień MCP użytkownika Linux w `~/.codex/config.toml`. Instalator celowo korzysta z istniejącego CLI i go nie wylogowuje. Całkowicie odizolowany test pierwszego uruchomienia wymaga osobnego konta Linux albo zatrzymania usług i prywatnego zarchiwizowania/przeniesienia również `~/.codex` tego użytkownika, obok katalogu aplikacji. Przeniesienie resetuje także jego pozostałe ustawienia i historię Codexa. Nie kopiuj tych archiwów do repozytorium ani wydania.
 
 ## Usługi
 

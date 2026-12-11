@@ -55,3 +55,82 @@ class ManagedCaptureGuardTests(unittest.TestCase):
             with self.assertRaises(ValueError):request_data({'method':method,'path':path,'body':'AQ==','headers':[]},oauth_only=True)
     def test_existing_identity_cannot_be_overwritten(self):
         with self.assertRaises(ValueError):prepare_directory(self.root,self.key,{**self.profile,'id':'another-device'})
+
+    def test_device_baseconfig_is_allowed_only_when_explicitly_enabled(self):
+        value={'method':'GET','path':'/cast/chromecast/device/baseconfig','headers':[],'body':''}
+        with self.assertRaises(ValueError):request_data(value,oauth_only=True)
+        url,_,_,method=request_data(value,oauth_only=True,allow_baseconfig=True)
+        self.assertEqual(method,'GET')
+        self.assertEqual(url,'https://clients3.google.com/cast/chromecast/device/baseconfig')
+        for path in ('https://untrusted.example/', '/cast/cloudcast/device/register'):
+            with self.assertRaises(ValueError):request_data({**value,'path':path},oauth_only=True,allow_baseconfig=True)
+
+    def test_device_baseconfig_is_saved_without_consuming_oauth_window(self):
+        import io
+        import registration_capture_server as server
+        from live_baseconfig_data import load
+        body=b'{"device_config":true}'
+        class Response:
+            status=200
+            headers={'Content-Type':'application/json'}
+            def __init__(self):self.body=io.BytesIO(body)
+            def __enter__(self):return self
+            def __exit__(self,*args):pass
+            def read(self,count):return self.body.read(count)
+        value={'method':'GET','path':server.BASECONFIG_PATH,'headers':[],'body':''}
+        deadline=self.capture.oauth_deadline
+        with patch.object(self.capture,'remaining',return_value=200), patch.object(server.urllib.request,'build_opener') as opener:
+            opener.return_value.open.side_effect=lambda *a,**k:Response()
+            self.assertEqual(self.capture.capture(value).body,body)
+            self.assertEqual(load(self.directory).body,body)
+            self.assertEqual(self.capture.oauth_deadline,deadline)
+            self.assertFalse(self.capture.oauth_started)
+            self.assertFalse(self.capture.saved)
+            self.assertEqual(self.capture.attempts,0)
+            self.assertEqual(self.capture.baseconfig_attempts,1)
+            self.capture.capture(value)
+            self.capture.capture(value)
+            with self.assertRaises(PermissionError):self.capture.capture(value)
+            self.assertEqual(opener.return_value.open.call_count,3)
+
+    def test_device_baseconfig_still_requires_live_isolated_speaker(self):
+        import registration_capture_server as server
+        value={'method':'GET','path':server.BASECONFIG_PATH,'headers':[],'body':''}
+        self.write(self.network_path,{**self.network,'block_wan':False})
+        with patch.object(server.urllib.request,'build_opener',side_effect=AssertionError('no upstream')):
+            with self.assertRaises(PermissionError):self.capture.capture(value)
+
+    def test_oauth_after_device_baseconfig_remains_capturable(self):
+        import io
+        import registration_capture_server as server
+        from owned_oauth_data import load
+        body=b'{"owned_test_reply":true}'
+        class Response:
+            status=200
+            headers={'Content-Type':'application/json'}
+            def __init__(self):self.body=io.BytesIO(body)
+            def __enter__(self):return self
+            def __exit__(self,*args):pass
+            def read(self,count):return self.body.read(count)
+        base={'method':'GET','path':server.BASECONFIG_PATH,'headers':[],'body':''}
+        oauth={'method':'POST','path':server.OAUTH_PATH,'headers':[['content-type','application/protobuf']],'body':'AQ=='}
+        with patch.object(self.capture,'remaining',return_value=200), patch.object(server.urllib.request,'build_opener') as opener:
+            opener.return_value.open.side_effect=lambda *a,**k:Response()
+            self.capture.capture(base)
+            self.capture.capture(oauth)
+            self.assertTrue(self.capture.saved)
+            self.assertTrue(self.capture.oauth_started)
+            self.assertEqual(self.capture.attempts,1)
+            self.assertEqual(load(self.directory).body,body)
+            self.capture.capture(base)
+            self.assertEqual(self.capture.baseconfig_attempts,2)
+            self.assertEqual(opener.return_value.open.call_count,3)
+
+    def test_cached_oauth_cannot_be_returned_for_a_different_or_invalid_endpoint(self):
+        import registration_capture_server as server
+        self.capture.saved=True
+        value={'method':'POST','path':server.OAUTH_PATH,'headers':[['content-type','application/protobuf']],'body':'AQ=='}
+        with patch('owned_oauth_data.load') as load,patch.object(server.urllib.request,'build_opener',side_effect=AssertionError('no upstream')):
+            for change in ({'path':server.PATH},{'path':'https://untrusted.example/'+server.OAUTH_PATH},{'body':''},{'headers':[['content-type','text/html']]}):
+                with self.assertRaises(ValueError):self.capture.capture({**value,**change})
+        load.assert_not_called()

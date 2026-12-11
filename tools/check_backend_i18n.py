@@ -12,6 +12,8 @@ def check(value,path,line):
 for path in sorted((root/'app').glob('*.py')):
  tree=ast.parse(path.read_text(encoding='utf-8-sig'))
  for node in ast.walk(tree):
+  if path.name in ('speaker_setup.py','speaker_ha_binding.py','local_room_ha.py') and isinstance(node,ast.Assign) and isinstance(node.value,ast.Dict) and any(isinstance(target,ast.Name) and target.id in ('MESSAGES','ERRORS','BINDING_MESSAGES') for target in node.targets):
+   for value in node.value.values:check(value,path,node.lineno)
   if isinstance(node,ast.Raise) and isinstance(node.exc,ast.Call):
    for value in node.exc.args:check(value,path,node.lineno)
   if isinstance(node,ast.Dict):

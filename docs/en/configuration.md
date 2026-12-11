@@ -78,11 +78,13 @@ Discovery reads Google Cast mDNS advertisements, initially using the name suppli
 | Local-to-HA mapping | Explicit area selection; saving applies it to speakers assigned to that local room and enables their HA access after verified readback |
 | Firmware/build | Read-only Cast metadata from the last network scan, cached when available; unknown means it could not be read |
 
-For HA binding, Google Cast must discover the speaker in HA. Stop handling before changing its HA room or HA mode, apply an assignment to each intended speaker and verify the saved result. Adding HA later does not require reinstalling. The firmware label reports versions; it does not download, flash or update firmware.
+For HA binding, Google Cast must discover the speaker in HA. Changing HA mode or using the manual device room editor requires stopping handling first. Direct room selection in Speech and rooms handles the affected worker’s stop/resume automatically and verifies the saved assignment. Adding HA later does not require reinstalling. The firmware label reports versions; it does not download, flash or update firmware.
 
-Use [the preparation sequence](first-run.md#5-prepare-and-test-each-speaker): shared TLS is automatic; the device download window is up to five minutes. After restarting the indicated speaker, ask a question during the countdown. If Gen1 still sends no OAuth request, optionally try changing its volume in Google Home while capture is open, then ask again. This is a Gen1 troubleshooting tip for missing bootstrap/OAuth data, not a TLS certificate step or a requirement for every speaker. Confirm only an actually audible, correct reply.
+Use [the preparation sequence](first-run.md#5-prepare-and-test-each-speaker): shared TLS is automatic; the device download window is up to five minutes. After restarting the indicated speaker and waiting for it to start, ask a question during the countdown. The helper can fetch device-specific baseconfig and OAuth without opening unrestricted speaker Internet access. Confirm only an actually audible, correct reply.
 
 A successful setup test is historical. A running manager/process or existing TLS files do not establish current voice readiness. After a restart a configured speaker may wait for a new question/voice connection. Auxiliary `play.googleapis.com`/`www.googleapis.com` events remain diagnostic when native speech works; rejection of the S3 voice connection affects readiness.
+
+When HA rooms are available, **Speaker names and rooms** offers a direct HA selector for each speaker. It uses the same verified background mapping process, pauses only the affected active speakers and resumes them after the change. It does not silently move other speakers from an existing local room. **Local rooms and HA mapping** is optional/collapsible; it stays available with no HA, an empty/unavailable list, an existing unmapped assignment, or an explicit **Choose a local room** action. A speaker without an HA assignment can be prepared in the visible standalone mode when no rooms are available; an existing HA assignment and explicit user choice take priority.
 
 ## Speech and local commands
 

@@ -77,7 +77,7 @@ def command(root,data):
     from provisioning_control import status as pause_status,resume
     if data.get('confirmed') is not True:raise ValueError('Potwierdź zakończenie konfiguracji głośników w Google Home.')
     if not pause_status(root)['safe_for_google_home']:raise ValueError('Najpierw wstrzymaj obsługę i poczekaj na zakończenie przechwytywania ruchu.')
-    resume(root);value['google_home_confirmed']=True
+    resume(root,restore=False);value['google_home_confirmed']=True
    elif step=='ai':
     if not ai_ready(root):raise ValueError('Najpierw połącz i sprawdź wybrany backend AI.')
    elif step=='discovery':

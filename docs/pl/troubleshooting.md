@@ -7,7 +7,7 @@ Prawidłową kolejność opisuje [kreator pierwszej konfiguracji](first-run.md).
 | Brak głośników w skanie | Ta sama podsieć L2, mDNS/UDP 5353, brak izolacji klientów, właściwy interfejs serwera oraz sparowanie i działające sterowanie w Google Home. Samo wykrywanie nie wymaga HA. |
 | Parowanie w Google Home nie działa przy uruchomionym Spoofoogle | Wstrzymaj obsługę przyciskiem kreatora i poczekaj na zatrzymanie przechwytywania. Przed parowaniem sprawdź inne serwery Spoofoogle i ograniczenia Internetu na routerze. |
 | Drugi głośnik nie przygotowuje się po skonfigurowaniu pierwszego | Pierwotny skan może mieć ponad pięć minut. Przygotowanie próbuje ponownie wykryć nieprzygotowane urządzenie; jeśli nadal się nie uda, ponów skan i wybierz aktualną tożsamość. Nie trzeba restartować całego kreatora. |
-| Po restarcie nie dociera OAuth | Uruchom pobieranie przed restartem i zadaj krótkie pytanie podczas pięciominutowego odliczania. Sprawdź dostępność w Google Home, LAN i aktualne IP. **Dla Gen1**, gdy żądania nadal brak, spróbuj zmienić głośność tego głośnika w Google Home przy otwartym oknie i ponów pytanie. To opcjonalne obejście problemu z bootstrap/OAuth, a nie operacja na certyfikatach TLS. |
+| Po restarcie nie dociera OAuth | Uruchom pobieranie przed restartem, poczekaj na uruchomienie głośnika i zadaj pytanie podczas odliczania. Sprawdź dostępność w Google Home, LAN, aktualne IP i diagnostykę przygotowania. Korzystaj z aktualnego kodu obsługującego własną odpowiedź baseconfig urządzenia. |
 | Okno OAuth wygasło | Ponów przygotowanie/pobieranie dla tego głośnika. Późniejsze pytanie nie otwiera okna. Wystarczy restart zasilania; nie wykonuj resetu fabrycznego tylko z powodu tego błędu. |
 | TLS jest gotowy, ale brakuje danych urządzenia | To osobne kontrole. Kreator automatycznie przygotowuje wspólny TLS; brakujące własne dane bootstrap/OAuth głośnika wymagają dozwolonego jednorazowego pobrania. |
 | Głośnik odpowiedział, ale przygotowanie nadal czeka | Sprawdź, czy oczekuje na OAuth, czy na Twoje potwierdzenie słyszalnej odpowiedzi. Wysłanie głosu i pobranie OAuth to osobne etapy. Potwierdź wyłącznie odpowiedź rzeczywiście słyszalną i poprawną. |
@@ -36,9 +36,9 @@ Prawidłową kolejność opisuje [kreator pierwszej konfiguracji](first-run.md).
 | Push na main nie pojawia się w Aktualizacjach | Aktualizator instaluje opublikowane, wersjonowane GitHub Releases, nie commity gałęzi. Wydanie wymaga sprawdzonego archiwum, metadanych i sum kontrolnych; zobacz instrukcję aktualizacji. |
 | Nowe dane pozostały w kopii po błędzie wydania | Rollback przywraca poprzednią bieżącą konfigurację, a nowe/zastąpione obiekty zachowuje w rollback-new-data w kopii aktualizacji. quarantine.json wskazuje pierwotne ścieżki; przed ręcznym przywróceniem sprawdź zgodność. |
 
-## Czas OAuth i głośność w Google Home
+## Czas OAuth i konfiguracja urządzenia
 
-Gen1 może uruchomić się i nawet zestawić tor głosowy, zanim nadejdzie oczekiwane żądanie OAuth. W zaobserwowanej konfiguracji żądanie dotarło po zmianie głośności tego głośnika w Google Home, a pomocnik zapisał odpowiedź HTTP 200. Uzasadnia to opcjonalną wskazówkę dla Gen1, gdy po restarcie nie nadchodzi OAuth; nie czyni zmiany głośności obowiązkowym krokiem dla Gen1/Gen2. Chodzi o żądanie OAuth i odpowiedź konfiguracji urządzenia, a nie wystawianie lub generowanie certyfikatów TLS. Nie musi to pomagać na każdym firmware.
+Głośnik może uruchomić się przed nadejściem żądania OAuth. Przygotowanie obsługuje jego własny baseconfig i OAuth przez ograniczonego pomocnika. Jeśli żądanie nie dociera, rozróżnij brak połączenia lokalnego, błąd pomocnika/pobrania i sam brak żądania OAuth. To kontrole konfiguracji/pobierania, osobne od wystawiania certyfikatów TLS.
 
 Korzystaj z aktualnego pięciominutowego okna, nie z licznika poprzedniej próby. Pobieranie kończy się wcześniej po zapisaniu wymaganych danych; potem dokończ test głosowy i potwierdzenie słyszalnej odpowiedzi. Jeśli mimo dostępności LAN pobieranie stale się nie udaje, w zgłoszeniu podaj oczyszczony etap przygotowania, generację i czasy. Nie publikuj odpowiedzi OAuth.
 
@@ -59,3 +59,7 @@ Logi mogą zawierać lokalne adresy i tożsamości urządzeń. Przejrzyj i oczy�
 ### Test dzwonka timera
 
 Gen1/Gen2 korzystają z natywnych timerów. Polecenia ustawienia i zatrzymania są wysyłane wewnątrz rozmowy głosowej, więc wybór głośnika nie udostępnia testu z panelu poza rozmową. Zakładka Timery pokazuje pięciosekundowy test głosowy z fraz i jednostki sekund skonfigurowanych dla tego głośnika. Obudź wybrany głośnik, wypowiedz pokazaną komendę, odczekaj do dzwonka i użyj pokazanej frazy zatrzymania. Dawny trzysekundowy test z panelu dotyczy starszego transportu lokalnego/Cast i nie jest oferowany dla głośników z timerami natywnymi.
+
+## Ponowne sprawdzenie przygotowanego głośnika
+
+Sprawdzanie aktywnego głośnika zachowuje jego proces i wymaga nowej wysłanej odpowiedzi oraz potwierdzenia słyszalności. Po wstrzymaniu obsługi głośnik może nie odtworzyć od razu S3 i powiedzieć „Something went wrong”. Panel pokazuje wtedy **Przywróć połączenie głosowe**, wskazówkę restartu zasilania i ograniczone odliczanie. Wykonaj ją podczas aktywnego sprawdzenia; pobrane wcześniej OAuth zostaje zachowane. Końcowy błąd rozróżnia brak połączenia głosowego, brak audio pytania i brak wysłanej odpowiedzi. Sam błąd HTTP/TLS usługi pomocniczej nie dowodzi awarii toru głosowego. Podczas pierwszego przygotowania ograniczony pomocnik na serwerze może pobrać własny baseconfig i OAuth urządzenia, zachowując blokadę WAN głośnika.

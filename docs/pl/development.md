@@ -31,6 +31,7 @@ Praca nad panelem wymaga Node 22+:
 npm ci
 npm run build:i18n
 npm run check:i18n
+npm run test:ui:unit
 .venv/bin/python tools/check_backend_i18n.py
 .venv/bin/python tools/check_docs.py
 node node_modules/playwright-core/cli.js install chromium
@@ -42,6 +43,8 @@ node tools/ui_deepseek_smoke.cjs runtime/ui-test-fixtures.json
 node tools/ui_instructions_smoke.cjs runtime/ui-test-fixtures.json
 node tools/ui_updates_smoke.cjs runtime/ui-test-fixtures.json
 node tools/ui_room_ha_smoke.cjs runtime/ui-test-fixtures.json
+node tools/ui_room_selection_smoke.cjs runtime/ui-test-fixtures.json
+node tools/ui_setup_recovery_smoke.cjs runtime/ui-test-fixtures.json
 node tools/ui_i18n_audit.cjs runtime/ui-test-fixtures.json
 ```
 
@@ -79,3 +82,5 @@ Testy aktualizatora obejmują nowe dane użytkownika, dokładne odtworzenie zmie
 Katalogi JSON komend, instrukcji i pomocniczego słownictwa HA są kodem zarządzanym; nadpisania użytkownika i pliki migracji/transakcji nim nie są. Nowe pliki fabryczne uwzględniaj w eksporterze, liście aktualizatora i identyfikatorze wersji procesu, jeśli dotyczy. `speech_pipeline.py` to wewnętrzny moduł routingu głosu; aplikację uruchamiaj przez zarządzane usługi/panel.
 
 Katalogi komend lokalnych obejmują PL/EN/DE/FR/ES/IT/NL. `test_multilingual_local_commands.py` sprawdza liczebniki, nazwane timery z czasem złożonym, czynności, zapis słownictwa i istniejące nadpisania. `ui_commands_smoke.cjs` wyświetla rzeczywiste katalogi w obu językach panelu na komputerze i telefonie. Tłumaczenia odpowiedzi synchronizacji są osobno w `app/assets/ha_intents/ha_sync.json` i zależą od Pipera. Muzyka zachowuje własne zestawy PL/EN/DE/FR/ES/IT/NL oraz EN jako zestaw zapasowy w trybie automatycznym.
+
+Testy wyboru pokoi i syntetyczne przejście przeglądarkowe obejmują bezpośrednie przypisanie HA, pustą/niedostępną listę pokoi, jawny wybór pokoju lokalnego, przygotowanie bez HA przy braku obszarów, zachowanie zwinięcia i wyrównanie formularzy. Testy przygotowania obejmują ograniczone pobieranie baseconfig/OAuth, walidację endpointu także dla zapisanych odpowiedzi, sprawdzanie aktywnego głośnika bez restartu, wymaganie nowej odpowiedzi, anulowanie, ograniczony czas odzyskiwania oraz osobne błędy połączenia/audio/odpowiedzi. Instalator rozróżnia jawne parametry i pominięte wybory; apt czeka do 180 sekund na blokadę pakietów.

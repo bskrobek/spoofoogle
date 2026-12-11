@@ -153,3 +153,101 @@ class SetupFlowTests(unittest.TestCase):
         self.flow.profile=self.profile
         self.flow.profile_now=lambda:{**self.profile,'mac':'02:00:00:00:00:20'}
         with self.assertRaises(SetupFailure):self.flow.check_identity()
+
+    def test_existing_configuration_voice_check_does_not_instruct_a_power_restart(self):
+        from speaker_setup import MESSAGES
+        self.flow.save('awaiting_voice')
+        self.assertEqual(self.flow.state['message'],MESSAGES['awaiting_voice'])
+        self.assertFalse(self.flow.state.get('restart_required',False))
+
+    def test_restart_instruction_is_preserved_only_after_required_bootstrap_restart(self):
+        from speaker_setup import MESSAGES,status
+        self.flow.save('awaiting_restart',restart_required=True)
+        self.flow.save('capturing')
+        self.flow.save('awaiting_voice')
+        with patch('speaker_setup.mcp_configured',return_value=False):public=status(self.root,self.key)
+        self.assertTrue(public['restart_required'])
+        self.assertEqual(public['message'],MESSAGES['awaiting_voice_after_restart'])
+
+    def test_check_of_active_speaker_reuses_worker_and_requires_a_new_response(self):
+        self.profile.update(state='active',desired_mode='agent')
+        self.report.update(started=1,state='active',s3_tls_accepted=1,response_submitted=7)
+        self.patches()
+        self.flow.poll=lambda:'confirm'
+        def wait(predicate,seconds):
+            if self.flow.state['phase']=='awaiting_voice':
+                self.assertFalse(predicate(),'historical response must not complete a new check')
+                self.report['response_submitted']=8
+            self.assertTrue(predicate())
+        self.flow.wait=wait
+        with patch('managed_oauth_capture.verified_profile',return_value=dict(self.profile)),patch('device_onboarding.request') as request:
+            self.flow.run();self.flow.cleanup()
+        request.assert_not_called();self.assertEqual(self.flow.state['phase'],'ready')
+
+    def test_voice_timeout_distinguishes_missing_connection_audio_and_response(self):
+        self.patches();action=self.drive()
+        def wait(predicate,seconds):
+            if self.flow.state['phase']=='awaiting_voice':raise SetupFailure('timeout')
+            self.assertTrue(predicate())
+        self.flow.wait=wait
+        with patch('device_onboarding.request',side_effect=action):
+            with self.assertRaises(SetupFailure) as error:self.flow.run()
+        self.assertEqual(error.exception.code,'voice_connection_missing')
+        # Classify subsequent independent attempts using their current evidence.
+        for report,code in [({'s3_tls_accepted':1,'audio_requests':0},'voice_audio_missing'),({'s3_tls_accepted':1,'audio_requests':1},'voice_response_missing')]:
+            self.report.update(started=0,state='finished',**report);self.profile.update(state='checked')
+            with patch('device_onboarding.request',side_effect=action):
+                with self.assertRaises(SetupFailure) as error:self.flow.run()
+            self.assertEqual(error.exception.code,code)
+
+    def test_reconnect_hint_is_shown_only_when_voice_connection_is_missing(self):
+        from speaker_setup import ERRORS,MESSAGES
+        self.profile.update(state='active',desired_mode='agent')
+        self.report.update(started=1,state='active',s3_tls_accepted=1,response_submitted=3,network_health={'connection_slots':{'voice':0}})
+        self.patches();self.flow.poll=lambda:'confirm'
+        def wait(predicate,seconds):
+            if self.flow.state['phase']=='awaiting_voice':
+                with patch('speaker_setup_worker.time.monotonic',return_value=time.monotonic()+20):
+                    self.assertFalse(predicate())
+                self.assertEqual(self.flow.state['message'],ERRORS['voice_reconnect_hint'])
+                self.assertEqual(self.flow.state['phase'],'awaiting_reconnect')
+                self.report['network_health']['connection_slots']['voice']=1
+                self.assertFalse(predicate())
+                self.assertEqual(self.flow.state['message'],MESSAGES['awaiting_voice_after_restart'])
+                self.report['response_submitted']=4
+            self.assertTrue(predicate())
+        self.flow.wait=wait
+        with patch('managed_oauth_capture.verified_profile',return_value=dict(self.profile)),patch('device_onboarding.request') as request:
+            self.flow.run()
+        request.assert_not_called()
+
+    def test_failed_or_cancelled_check_never_stops_an_already_active_speaker(self):
+        self.profile.update(state='active',desired_mode='agent')
+        self.report.update(started=1,state='active',s3_tls_accepted=1,response_submitted=7)
+        self.patches()
+        def wait(predicate,seconds):
+            if self.flow.state['phase']=='awaiting_voice':raise Cancelled()
+            self.assertTrue(predicate())
+        self.flow.wait=wait
+        with patch('managed_oauth_capture.verified_profile',return_value=dict(self.profile)),patch('device_onboarding.request') as request:
+            with self.assertRaises(Cancelled):self.flow.run()
+            self.flow.cleanup()
+        request.assert_not_called();self.assertEqual(self.profile['state'],'active');self.assertEqual(self.profile['desired_mode'],'agent')
+
+    def test_missing_voice_connection_wait_remains_bounded_even_after_reconnect_hint(self):
+        from speaker_setup import ERRORS
+        self.patches();action=self.drive();begin=time.monotonic()
+        def wait(predicate,seconds):
+            if self.flow.state['phase']=='awaiting_voice':
+                with patch('speaker_setup_worker.time.monotonic',return_value=begin+20):
+                    self.assertFalse(predicate())
+                self.assertEqual(self.flow.state['message'],ERRORS['voice_reconnect_hint'])
+                self.assertLessEqual(self.flow.state['remaining_seconds'],180)
+                with patch('speaker_setup_worker.time.monotonic',return_value=begin+301):
+                    predicate()
+                self.fail('voice test must time out')
+            self.assertTrue(predicate())
+        self.flow.wait=wait
+        with patch('device_onboarding.request',side_effect=action):
+            with self.assertRaises(SetupFailure) as error:self.flow.run()
+        self.assertEqual(error.exception.code,'voice_connection_missing')
