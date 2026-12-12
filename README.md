@@ -1,6 +1,6 @@
 # Spoofoogle
 
-[Release notes · 0.8.0-alpha.3](docs/en/releases/0.8.0-alpha.3.md)
+[Release notes · 0.8.0-alpha.4](docs/en/releases/0.8.0-alpha.4.md)
 
 [Polski](README.pl.md) · [First-run wizard](docs/en/first-run.md) · [Installation](docs/en/installation.md) · [Configuration](docs/en/configuration.md) · [Updates](docs/en/updates.md) · [Troubleshooting](docs/en/troubleshooting.md)
 
@@ -174,3 +174,9 @@ Original code: [MIT](LICENSE). Dependencies and voices retain their own licenses
 The public protocol fixture removes historical session/logging context and uses synthetic identifiers. Fresh-install guided preparation and native voice replies have been exercised with Gen1 and Gen2 using Codex CLI. This is scoped hardware evidence, not a guarantee for other firmware, networks or either API backend. Complete a voice test on each of your devices.
 
 Start with the [First-run wizard](docs/en/first-run.md).
+
+## Speaker diagnostics
+
+After a preparation attempt ends, use **Download diagnostic report** on the speaker card. The bounded JSON report includes stages and error codes, excludes credentials and conversation text, and is never uploaded automatically. [Report details](docs/en/troubleshooting.md#speaker-preparation-report).
+
+The download button appears after an attempt succeeds, fails, is cancelled or is interrupted. It is hidden before the first attempt and while preparation is in progress.

@@ -244,3 +244,5 @@ textarea{width:100%;border:1px solid #dfe6dc;border-radius:9px;padding:12px;back
 #local-rooms-options>.local-room-grid,#local-rooms-options>.local-speaker-grid{margin-top:20px}#local-rooms-options>p{margin:14px 0 18px}
 
 #local-room-panel .local-room-assignment{min-width:0;padding:18px;border:1px solid var(--line);border-radius:12px;margin:0}#local-room-panel .local-speaker-grid{align-items:start}
+
+.setup-report-actions{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:14px 0}.setup-report-actions small{color:var(--muted);line-height:1.5}

@@ -251,3 +251,9 @@ class SetupFlowTests(unittest.TestCase):
         with patch('device_onboarding.request',side_effect=action):
             with self.assertRaises(SetupFailure) as error:self.flow.run()
         self.assertEqual(error.exception.code,'voice_connection_missing')
+
+    def test_diagnostic_failure_does_not_interrupt_durable_setup_progress(self):
+        with patch('speaker_setup_diagnostics.record',side_effect=RuntimeError('synthetic diagnostic failure')):
+            self.flow.save('checking')
+        saved=json.loads((self.directory/'state.json').read_text())
+        self.assertEqual(saved['phase'],'checking')
