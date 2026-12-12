@@ -143,3 +143,9 @@ Testy i przygotowanie czystej paczki opisuje [dokumentacja dla współtwórców]
 Publiczny szablon protokołu ma usunięty historyczny kontekst sesji/logowania i syntetyczne identyfikatory. Na świeżej instalacji sprawdzono przygotowanie przez kreator i natywne odpowiedzi głosowe Gen1 i Gen2 z Codex CLI. To dowód działania w sprawdzonym zakresie, a nie gwarancja dla innych firmware, sieci czy backendów API. Wykonaj test każdego własnego urządzenia.
 
 Zacznij od instrukcji [Kreator pierwszej konfiguracji](docs/pl/first-run.md).
+
+## Diagnostyka głośników
+
+Po zakończeniu próby przygotowania wybierz **Pobierz raport diagnostyczny** na karcie głośnika. Ograniczony raport JSON zawiera etapy i kody błędów, pomija dane logowania i rozmowy oraz nie jest wysyłany automatycznie. [Szczegóły raportu](docs/pl/troubleshooting.md#raport-przygotowania-głośnika).
+
+Przycisk pobrania pojawia się po udanej, błędnej, anulowanej lub przerwanej próbie. Jest ukryty przed pierwszą próbą i w trakcie przygotowania.

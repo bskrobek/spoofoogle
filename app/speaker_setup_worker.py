@@ -12,6 +12,9 @@ class Flow:
     def __init__(self,root,key,job):
         self.root=Path(root);self.key=key;self.directory=folder(root,key);self.job=job
         self.request=read_json(self.directory/'request.json',{});self.state=read_json(self.directory/'state.json',{})
+        baseline=read_json(self.root.parent/'runtime/device_tests'/(key+'.json'),{})
+        baseline=baseline if isinstance(baseline,dict) else {}
+        self.state.setdefault('diagnostic_baseline',{name:baseline.get(name,0) for name in ('started','s3_tls_accepted','audio_requests','response_submitted')})
         if self.request.get('id')!=job or self.state.get('id')!=job:raise SetupFailure('identity_changed')
         self.deadline=time.monotonic()+900;self.helper=None;self.profile=None
         self.was_active=False;self.owned_transport=False;self.success=False
@@ -20,12 +23,20 @@ class Flow:
             prompt='awaiting_voice_after_restart' if phase=='awaiting_voice' and self.state.get('restart_required') is True else phase
             self.state.update(phase=phase,message=MESSAGES.get(prompt,ERRORS.get(values.get('error_code'),'Przygotowanie nie powiodło się.')))
         self.state.update(values,updated=time.time(),pid=os.getpid());atomic_json(self.directory/'state.json',self.state)
+        try:
+            from speaker_setup_diagnostics import record
+            record(self.root,self.key,self.state)
+        except Exception:pass  # Optional diagnostics cannot interrupt setup.
     def poll(self):
         if time.monotonic()>=self.deadline:raise SetupFailure('timeout')
         path=self.directory/'command.json';command=read_json(path,{})
         if command:
             path.unlink(missing_ok=True)
             if command.get('id')!=self.job or time.time()-command.get('at',0)>30:return None
+            try:
+                from speaker_setup_diagnostics import record
+                record(self.root,self.key,{**self.state,'updated':time.time(),'user_action':command.get('action')})
+            except Exception:pass
             if command.get('action')=='cancel':raise Cancelled()
             return command.get('action')
         return None

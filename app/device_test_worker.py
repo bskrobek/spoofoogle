@@ -90,7 +90,10 @@ def main():
   with lock:report.update(values);atomic_json(report_path,report)
  def count(name):
   with lock:
-   report[name]=report.get(name,0)+1;atomic_json(report_path,report)
+   report[name]=report.get(name,0)+1
+   stamp_field={'s3_tls_accepted':'last_s3_at','audio_requests':'last_audio_at','response_submitted':'last_response_at'}.get(name)
+   if stamp_field:report[stamp_field]=time.time()
+   atomic_json(report_path,report)
    if name=='response_submitted':atomic_json(storage(ROOT,'device_evidence')/(args.key+'.json'),{'id':profile['id'],'mac':profile['mac'],'ip':profile['ip'],'verified_at':time.time(),'s3_tls_accepted':report.get('s3_tls_accepted',0),'response_submitted':report[name]})
  def terminate(signum,frame):stop.set();raise KeyboardInterrupt
  signal.signal(signal.SIGTERM,terminate);signal.signal(signal.SIGINT,terminate)
