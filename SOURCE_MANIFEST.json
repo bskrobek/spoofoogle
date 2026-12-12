@@ -826,8 +826,8 @@
   },
   {
     "path": "app/speaker_setup_diagnostics.py",
-    "bytes": 22892,
-    "sha256": "da7a5391262bea2a813d36b45e0afb4b19bd035bcc3a3fe64410a0db8f9e12ab"
+    "bytes": 23017,
+    "sha256": "b4dc14eef3a3e25fc05751dcfe979a95c012335a9582e160faf62f01b06f858e"
   },
   {
     "path": "app/speaker_setup_worker.py",
@@ -1146,8 +1146,8 @@
   },
   {
     "path": "docs/en/troubleshooting.md",
-    "bytes": 15218,
-    "sha256": "a2e30ec46e4ff762de0933a3598ade99c81479aba6acecb111b71c97c6c8a257"
+    "bytes": 15533,
+    "sha256": "c68970668c660bed6763cf443308d33755c6c3cb6a7123232f9a9e657f499f47"
   },
   {
     "path": "docs/en/updates.md",
@@ -1196,8 +1196,8 @@
   },
   {
     "path": "docs/pl/troubleshooting.md",
-    "bytes": 16171,
-    "sha256": "6320615e196cf25c6f8d1229e6c1d0add32ceaefd7b844a88f95bfc0171bd865"
+    "bytes": 16520,
+    "sha256": "e5527250807c3ad8fd1569adc5bbe87fedb665ce413ac831e0257563594a592a"
   },
   {
     "path": "docs/pl/updates.md",
@@ -1861,8 +1861,8 @@
   },
   {
     "path": "tests/test_speaker_setup_diagnostics.py",
-    "bytes": 19239,
-    "sha256": "162681e32983d3656cc6fe918761aa56c0ff6c9a573ff34d4b32f9b0489f453d"
+    "bytes": 20125,
+    "sha256": "c81e8d10c988c9c1dfde67faa1a2a32ac1976d2cdd78a98e481625fdd80acf7d"
   },
   {
     "path": "tests/test_speaker_status_i18n.py",

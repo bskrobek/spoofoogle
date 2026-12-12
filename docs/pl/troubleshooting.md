@@ -83,3 +83,5 @@ Obserwacje początkowej negocjacji TLS korzystają z opcjonalnego callbacku komu
 3. Po sukcesie, błędzie, anulowaniu lub przerwaniu próby wybierz **Pobierz raport diagnostyczny**. Przejrzyj JSON i dołącz go do zgłoszenia na GitHubie wraz z informacją, co powiedział głośnik.
 
 Raport zapisuje kontekst faktycznie wybrany przez SNI. Gdy brakuje zapisu jego konfiguracji, porównania pozostają nieznane zamiast zakładać kontekst domyślny. Te obserwacje mogą wskazać konkretne alerty TLS lub niezgodność negocjacji; nie gwarantują naprawy ani nie odsłaniają wewnętrznych decyzji firmware o zaufaniu.
+
+Wersja Cast jest zachowywana zarówno w formacie z kropkami, jak i zaobserwowanym YYYYMMDD_HHMM_RCnn. Starsze raporty mogą pokazywać null dla drugiego formatu, mimo odczytania go podczas wykrywania. Dozwolone typy wyjątków procesu/pomocnika obejmują błędy poleceń i brak programu; surowe polecenia oraz treść wyjątku nadal są pomijane.

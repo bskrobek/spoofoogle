@@ -83,3 +83,5 @@ Initial TLS handshake observations use the optional CPython/OpenSSL message call
 3. When the attempt succeeds, fails, is cancelled or is interrupted, choose **Download diagnostic report**. Review the JSON and attach it to the GitHub issue with what the speaker said.
 
 The report records the context actually selected by SNI. If its configuration snapshot is missing, comparisons stay unknown rather than assuming the default context. These observations can identify explicit TLS alerts or negotiation mismatches; they do not guarantee a fix or expose the firmware’s internal trust decisions.
+
+Cast firmware versions are retained in both dotted form and the observed YYYYMMDD_HHMM_RCnn form. Older reports may show null for the latter even when discovery obtained it. Known worker/helper exception types include command failures and missing executables; raw command lines and exception text remain excluded.

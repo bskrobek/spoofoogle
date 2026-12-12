@@ -199,3 +199,11 @@ class SetupDiagnosticTests(unittest.TestCase):
   path=self.project/'runtime/device_tests'/(self.key+'.json');atomic_json(path,{'tls_handshake_samples':samples,'tls_client_hello_observer_enabled':True,'tls_accepted':42})
   self.assertLess(path.stat().st_size,262144)
   value=report(self.root,self.key);self.assertEqual(value['transport']['worker_totals']['tls_accepted'],42);self.assertEqual(len(value['tls_evidence']['client_handshakes']['samples']),MAX_SAMPLES)
+
+ def test_cast_date_release_format_is_preserved_without_arbitrary_text(self):
+  for cast,expected in (('20260403_1026_RC35','20260403_1026_RC35'),('3.78.540761','3.78.540761'),('private firmware secret',None),('20260403_1026_RC35 private token',None)):
+   atomic_json(self.root/'panel_devices.json',{'devices':[{'id':self.ident,'firmware':{'cast_version':cast}}]})
+   self.assertEqual(report(self.root,self.key)['speaker']['firmware']['cast_version'],expected)
+ def test_worker_command_failure_type_is_not_lost_or_raw_details_exported(self):
+  atomic_json(self.project/'runtime/device_tests'/(self.key+'.json'),{'state':'failed','error_type':'CalledProcessError','error':'private command and path'})
+  value=report(self.root,self.key);self.assertEqual(value['installation']['worker_last_error_type'],'CalledProcessError');self.assertNotIn('private command and path',json.dumps(value))

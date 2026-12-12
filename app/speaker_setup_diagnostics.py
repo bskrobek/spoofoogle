@@ -7,7 +7,7 @@ from speaker_transport_profiles import BOOTSTRAP_HOSTS
 HOSTS=frozenset(BOOTSTRAP_HOSTS+('assistant-s3-pa.googleapis.com','connectivitycheck.gstatic.com'))
 PHASES=frozenset(('queued','checking','scanning','preparing_tls','binding','starting','awaiting_restart','starting_capture','capturing','awaiting_voice','awaiting_reconnect','awaiting_confirmation','activating','ready','error','cancelled','interrupted'))
 CHECKS=('device','tls','private_config','public_config','transport_test','native_response')
-EXCEPTIONS=frozenset(('ValueError','PermissionError','TimeoutError','ConnectionError','ConnectionRefusedError','ConnectionResetError','HTTPError','URLError','SSLError','OSError','RuntimeError'))
+EXCEPTIONS=frozenset(('ValueError','PermissionError','TimeoutError','ConnectionError','ConnectionRefusedError','ConnectionResetError','HTTPError','URLError','SSLError','OSError','RuntimeError','CalledProcessError','TimeoutExpired','FileNotFoundError','ProcessLookupError','BrokenPipeError'))
 TLS_REASONS=frozenset(('TLSV1_ALERT_UNKNOWN_CA','TLSV1_ALERT_BAD_CERTIFICATE','CERTIFICATE_VERIFY_FAILED','UNEXPECTED_EOF_WHILE_READING','SSLV3_ALERT_BAD_CERTIFICATE','WRONG_VERSION_NUMBER','TLSV1_ALERT_PROTOCOL_VERSION','UNSUPPORTED_PROTOCOL','NO_SHARED_CIPHER','SSLV3_ALERT_CERTIFICATE_UNKNOWN','TLSV1_ALERT_CERTIFICATE_EXPIRED','SSLV3_ALERT_HANDSHAKE_FAILURE','TLSV1_ALERT_INTERNAL_ERROR'))
 OPERATIONS=frozenset(('local_public_baseconfig','owned_device_baseconfig','live_google_baseconfig','owned_oauth_capture','local_gcm_registration','play_log'))
 COUNTERS=('tls_accepted','s3_tls_accepted','tls_rejected','audio_requests','response_submitted','connectivity_errors')
@@ -132,7 +132,7 @@ def report(root,key):
  model=_enum(profile.get('model') or discovered.get('model'),('Google Home Mini','Google Nest Mini'))
  firmware=discovered.get('firmware',{});firmware=firmware if isinstance(firmware,dict) else {}
  cast=firmware.get('cast_version');build=firmware.get('build_number')
- cast=cast if isinstance(cast,str) and re.fullmatch(r'\d{1,3}\.\d{1,3}\.\d{1,12}',cast) else None
+ cast=cast if isinstance(cast,str) and re.fullmatch(r'(?:\d{1,3}\.\d{1,3}\.\d{1,12}|20\d{6}_\d{4}_RC\d{1,3})',cast) else None
  build=str(build) if type(build) is int else build
  build=build if isinstance(build,str) and re.fullmatch(r'\d{1,16}',build) else None
  runtime=_dict(project/'runtime/device_tests'/(key+'.json'),project,MAX_WORKER)
