@@ -157,3 +157,5 @@ Po zakończeniu próby przygotowania wybierz **Pobierz raport diagnostyczny** na
 Przycisk pobrania pojawia się po udanej, błędnej, anulowanej lub przerwanej próbie. Jest ukryty przed pierwszą próbą i w trakcie przygotowania.
 
 Raport zawiera też fingerprinty skonfigurowanych łańcuchów certyfikatów i ograniczone obserwacje ClientHello/alertów TLS. Po aktualizacji ponów przygotowanie lub sprawdzenie głośnika, aby zebrać nowe dane negocjacji, i dołącz pobrany raport do zgłoszenia. Samo EOF nie dowodzi odrzucenia certyfikatu. Nie jest wymagany osobny skrypt diagnostyczny.
+
+Analiza jednego z przypadków nieudanego przygotowania OAuth/TLS jest śledzona w [issue #12](https://github.com/bskrobek/spoofoogle/issues/12). Rozszerzenie diagnostyki służy temu badaniu; poprawne parowanie na wskazanym firmware nie zostało jeszcze potwierdzone.

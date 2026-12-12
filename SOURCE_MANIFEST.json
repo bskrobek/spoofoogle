@@ -1281,13 +1281,13 @@
   },
   {
     "path": "README.md",
-    "bytes": 19542,
-    "sha256": "7b37dad47d23233b3006fb7d952122814af3b3c6c1898a20b023b719e3692a1a"
+    "bytes": 19792,
+    "sha256": "d58f01fd57f22a5e79b33cc86566902a3f30f723688d62c4801a7cbb824a6254"
   },
   {
     "path": "README.pl.md",
-    "bytes": 19298,
-    "sha256": "1279a454770dd03fc7077970521f2eb3a8ca5e6800dff8054a2ab706ea1b1e17"
+    "bytes": 19567,
+    "sha256": "33c0fe47900ed5dee2f10e26bf65d898617a6222ca48cc15998519fa65055a56"
   },
   {
     "path": "RELEASE_CHECKLIST.md",
