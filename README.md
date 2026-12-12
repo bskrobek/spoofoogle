@@ -1,5 +1,11 @@
 # Spoofoogle
 
+[![License: MIT](https://img.shields.io/github/license/bskrobek/spoofoogle?style=flat-square)](LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/bskrobek/spoofoogle?include_prereleases&style=flat-square&label=release)](https://github.com/bskrobek/spoofoogle/releases)
+[![Tests](https://img.shields.io/github/actions/workflow/status/bskrobek/spoofoogle/tests.yml?branch=main&style=flat-square&label=tests)](https://github.com/bskrobek/spoofoogle/actions/workflows/tests.yml?query=branch%3Amain)
+[![GitHub stars](https://img.shields.io/github/stars/bskrobek/spoofoogle?style=flat-square)](https://github.com/bskrobek/spoofoogle/stargazers)
+[![Status: experimental alpha](https://img.shields.io/badge/status-experimental%20alpha-orange?style=flat-square)](https://github.com/bskrobek/spoofoogle/releases)
+
 [Release notes · 0.8.0-alpha.4](docs/en/releases/0.8.0-alpha.4.md)
 
 [Polski](README.pl.md) · [First-run wizard](docs/en/first-run.md) · [Installation](docs/en/installation.md) · [Configuration](docs/en/configuration.md) · [Updates](docs/en/updates.md) · [Troubleshooting](docs/en/troubleshooting.md)
