@@ -1,5 +1,7 @@
 # Spoofoogle
 
+[Release notes · 0.8.0-alpha.3](docs/en/releases/0.8.0-alpha.3.md)
+
 [Polski](README.pl.md) · [First-run wizard](docs/en/first-run.md) · [Installation](docs/en/installation.md) · [Configuration](docs/en/configuration.md) · [Updates](docs/en/updates.md) · [Troubleshooting](docs/en/troubleshooting.md)
 
 > **Under active development · experimental alpha.** Features, installation and configuration may change. Bugs and incomplete flows are possible, and compatibility with every speaker or firmware version is not guaranteed. Test your own setup before relying on it for everyday use. Bug reports and contributions are welcome.

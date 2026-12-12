@@ -11,8 +11,8 @@
   },
   {
     "path": ".github/workflows/release.yml",
-    "bytes": 2680,
-    "sha256": "c26fbc25e3942d8e45cdcbfce565ba578d8e924df84b5c44e57634e9b3fee31a"
+    "bytes": 3100,
+    "sha256": "6b8557a7dd2bf5d5597f8fc16bdd4597eb56d5c31725511256c814ab086b79f2"
   },
   {
     "path": ".github/workflows/tests.yml",
@@ -592,7 +592,7 @@
   {
     "path": "app/panel/index.html",
     "bytes": 5842,
-    "sha256": "9e4c9937c59154738acf55157707e6a45ffc70c3344cc72c2738535ad36e277f"
+    "sha256": "33a4433cf7f54f1ee42ac9edca2d58ffc49b235cde9eea1c104413330ff70f3b"
   },
   {
     "path": "app/panel/logo-mark.png",
@@ -1110,14 +1110,19 @@
     "sha256": "01ec0901126a0e5aeec64b41618eae29c6d8cba71cd00c5ea3b28a796ecc8c6f"
   },
   {
+    "path": "docs/en/releases/0.8.0-alpha.3.md",
+    "bytes": 2187,
+    "sha256": "2090152c4d1631950600f28cb9b9176ca802fa9db067e64a84305372dc8ba158"
+  },
+  {
     "path": "docs/en/troubleshooting.md",
     "bytes": 10524,
     "sha256": "aab1a9488f106afbf2a29b97a3d37ddc3729285c4dfb7aa645fc930488761bae"
   },
   {
     "path": "docs/en/updates.md",
-    "bytes": 8960,
-    "sha256": "0f51b4123e7bc209853d5fc1966f6204e4d5f47d4cf74d429a42eece3d8ae160"
+    "bytes": 10076,
+    "sha256": "8556255f670749b031102cbc634bec870f3d96c45406942c07b8c8bf213589a9"
   },
   {
     "path": "docs/en/voice-commands.md",
@@ -1150,14 +1155,19 @@
     "sha256": "0630a5e44c49e6a69e3a6b875bfe69ebb18fb5c7110e560901007da4b86a3d40"
   },
   {
+    "path": "docs/pl/releases/0.8.0-alpha.3.md",
+    "bytes": 2396,
+    "sha256": "731cf015683789116969e892d8ae013479c8f478eae40eb6e7e99902d661228e"
+  },
+  {
     "path": "docs/pl/troubleshooting.md",
     "bytes": 11254,
     "sha256": "bdf11fbb590ae9aadf4ad72551a7a3ec9b2902afa22c81f2fe6f9d077a1c252c"
   },
   {
     "path": "docs/pl/updates.md",
-    "bytes": 9340,
-    "sha256": "13feb64865689dc73deefce220e858c6f09332dedf756c59c7e179d5a742c4f6"
+    "bytes": 10522,
+    "sha256": "d9cb7064d6273880bc32d73ae1a5a0b5996d28884d41a486d15c0fbe9e4ddc24"
   },
   {
     "path": "docs/pl/voice-commands.md",
@@ -1227,27 +1237,27 @@
   {
     "path": "package-lock.json",
     "bytes": 1218,
-    "sha256": "ed9bdd48c325ec85dfc807613fbb9159a173d817b57c159b48093d9aa1df9d65"
+    "sha256": "406b9d491cbe34bcce34a5879432a77f33bfacfca07e5e5e643d6382505eaace"
   },
   {
     "path": "package.json",
     "bytes": 428,
-    "sha256": "6e6b8a8da551aeec2b5b008f02ccc8f0a55cb2b57fc07380c0cb718a03c8d965"
+    "sha256": "dba66ede2b2688fba83312021e112533fd2e0859555f9531970ea2dcc8c9d920"
   },
   {
     "path": "README.md",
-    "bytes": 17814,
-    "sha256": "85d9119194dddb753f2d017e16291966e10f43727db64ba15792dc14b1eed77b"
+    "bytes": 17883,
+    "sha256": "6bb741087cdbe3f100c51231d096bfdd309288f89b9d3a144f708d824697d202"
   },
   {
     "path": "README.pl.md",
-    "bytes": 17555,
-    "sha256": "84361d0869d57d40e5623aa8af7355651aa7ebe9dad0e283ee56a9ec1ecd87ab"
+    "bytes": 17623,
+    "sha256": "9e370ac8596ea09c8c4ad5f7fc9b34f69f49b638fdd15842b32b96277c66204d"
   },
   {
     "path": "RELEASE_CHECKLIST.md",
-    "bytes": 6553,
-    "sha256": "8948d834292ff4a11060b70db3f7471701fdff0311ff3de06e5a38f0b447231a"
+    "bytes": 7083,
+    "sha256": "135ffc4ba61166aa3664fbec651619c9fe1a802e73840a870c871102b602258e"
   },
   {
     "path": "SECURITY.md",
@@ -1721,8 +1731,8 @@
   },
   {
     "path": "tests/test_release_publishing.py",
-    "bytes": 5122,
-    "sha256": "b27a76ba159e6aaff32fef9c34af548c12e7a5cb94c0cf855734b0d8fb716145"
+    "bytes": 10460,
+    "sha256": "149f2c5b8ecb1b9a7e3e2d88c6cf98e93c30df063a5b184575c930c35c47118f"
   },
   {
     "path": "tests/test_release_updates.py",
@@ -1966,8 +1976,8 @@
   },
   {
     "path": "tools/publish_release.py",
-    "bytes": 3767,
-    "sha256": "130cd75b265b9f8683e5fa3a6d2a76292ac47b9752613ce188e7691e47d7dd4c"
+    "bytes": 6156,
+    "sha256": "d5f02bd6e84dc754b887ac19e72d015d2760c897821691adb39120c3017b8415"
   },
   {
     "path": "tools/resolve_release_tag.py",
@@ -2042,6 +2052,6 @@
   {
     "path": "VERSION",
     "bytes": 14,
-    "sha256": "91822462d8b749d3b4548f49ef4178f8acf9bf384bd6326cd3eea3885d6b8fc5"
+    "sha256": "31aefe16076fdfa8899352b83d8efc622ac02b793e7d70a28a4ccbd66a182e17"
   }
 ]

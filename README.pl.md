@@ -1,5 +1,7 @@
 # Spoofoogle
 
+[Opis wydania · 0.8.0-alpha.3](docs/pl/releases/0.8.0-alpha.3.md)
+
 [English](README.md) · [Kreator konfiguracji](docs/pl/first-run.md) · [Instalacja](docs/pl/installation.md) · [Konfiguracja](docs/pl/configuration.md) · [Aktualizacje](docs/pl/updates.md) · [Rozwiązywanie problemów](docs/pl/troubleshooting.md)
 
 > **Projekt w aktywnym rozwoju · eksperymentalna wersja alfa.** Funkcje, instalacja i konfiguracja mogą się zmieniać. Mogą występować błędy i niedopracowane ścieżki obsługi; zgodność z każdym głośnikiem i wersją firmware nie jest gwarantowana. Sprawdź działanie u siebie przed codziennym użytkowaniem. Zgłoszenia błędów i pomoc w rozwoju są mile widziane.
