@@ -391,8 +391,8 @@
   },
   {
     "path": "app/device_test_worker.py",
-    "bytes": 15975,
-    "sha256": "b8287e9886fb912813c9b4c4ca806515e58da6d551bddfef55be0f3283a277bb"
+    "bytes": 18000,
+    "sha256": "1c44ea5af33089623d067e9294fe6c8cce1bcf8f194db74a3942005dab69d926"
   },
   {
     "path": "app/egress_policy.py",
@@ -826,8 +826,8 @@
   },
   {
     "path": "app/speaker_setup_diagnostics.py",
-    "bytes": 22487,
-    "sha256": "b5d876a08372e0c741aa5b5b08a77fecf8a3a84d1ce208822d048bb7bacb6d71"
+    "bytes": 23017,
+    "sha256": "b4dc14eef3a3e25fc05751dcfe979a95c012335a9582e160faf62f01b06f858e"
   },
   {
     "path": "app/speaker_setup_worker.py",
@@ -903,6 +903,16 @@
     "path": "app/timer_vocabulary.py",
     "bytes": 1172,
     "sha256": "3d29ae1117c745ce22c4ae7ce5b51cf1de526d1dce3daf578530fdcb1607cbdd"
+  },
+  {
+    "path": "app/tls_client_hello.py",
+    "bytes": 13583,
+    "sha256": "d36a2a84d03648cc5307a4383fc00052039cfe4b7eb7011f7bc33bb957e4f392"
+  },
+  {
+    "path": "app/tls_diagnostic_evidence.py",
+    "bytes": 7122,
+    "sha256": "bb3684743623df10e2c04dbd34cb8b3954181f670bc76e69ddf34964cd8540e3"
   },
   {
     "path": "app/tls_passthrough.py",
@@ -1106,8 +1116,8 @@
   },
   {
     "path": "docs/en/development.md",
-    "bytes": 9735,
-    "sha256": "8a1da98c003153cd761aa29dbd93855203b7f046587f0590ced43bc48dfb50b2"
+    "bytes": 10203,
+    "sha256": "8ca4b6b44b4d8ff2965eccb7a47a3e696441ae98768473da7116337a9dca24ad"
   },
   {
     "path": "docs/en/first-run.md",
@@ -1136,8 +1146,8 @@
   },
   {
     "path": "docs/en/troubleshooting.md",
-    "bytes": 12248,
-    "sha256": "9e44eb5eb35d78a61bd5bb3e8aba1cae31fb13fd82edc1ee4f674ef820e7d8a6"
+    "bytes": 15533,
+    "sha256": "c68970668c660bed6763cf443308d33755c6c3cb6a7123232f9a9e657f499f47"
   },
   {
     "path": "docs/en/updates.md",
@@ -1156,8 +1166,8 @@
   },
   {
     "path": "docs/pl/development.md",
-    "bytes": 10061,
-    "sha256": "d938cec6526d7582341cfbb9432eda564d78025858baaa6422dba9fb6134ee58"
+    "bytes": 10543,
+    "sha256": "84bd8c65310af0333c7a3ebb8f2faf458c013fcab2438d46075e88ff15aa92e4"
   },
   {
     "path": "docs/pl/first-run.md",
@@ -1186,8 +1196,8 @@
   },
   {
     "path": "docs/pl/troubleshooting.md",
-    "bytes": 13048,
-    "sha256": "dae5f052a6ce9333511441af52774181a50c292cecfafcdd13a8c709535cac28"
+    "bytes": 16520,
+    "sha256": "e5527250807c3ad8fd1569adc5bbe87fedb665ce413ac831e0257563594a592a"
   },
   {
     "path": "docs/pl/updates.md",
@@ -1271,13 +1281,13 @@
   },
   {
     "path": "README.md",
-    "bytes": 19201,
-    "sha256": "f335cd3b4e0760d4858be1e3f846475c44625c968d71ded606fb94c74617eae5"
+    "bytes": 19792,
+    "sha256": "d58f01fd57f22a5e79b33cc86566902a3f30f723688d62c4801a7cbb824a6254"
   },
   {
     "path": "README.pl.md",
-    "bytes": 18936,
-    "sha256": "3a26fc647e970a0ebe39fd46c0b04b3b490c93c10e1d96cdf9215b1bf23a908e"
+    "bytes": 19567,
+    "sha256": "33c0fe47900ed5dee2f10e26bf65d898617a6222ca48cc15998519fa65055a56"
   },
   {
     "path": "RELEASE_CHECKLIST.md",
@@ -1286,8 +1296,8 @@
   },
   {
     "path": "SECURITY.md",
-    "bytes": 4416,
-    "sha256": "15bb245a8a53f99a729f17fcb6330b06b0e520cf6fef9dbd0c1ee5ac2d9c2680"
+    "bytes": 5188,
+    "sha256": "eeb2b99ddc9c2a9fa277ed01ecd4e69763115fca721f4d50b8e297a6d71d21d1"
   },
   {
     "path": "tests/bootstrap_fixtures.py",
@@ -1851,8 +1861,8 @@
   },
   {
     "path": "tests/test_speaker_setup_diagnostics.py",
-    "bytes": 16283,
-    "sha256": "a7c5133a2825849b0e6aa35b58124eb8c4b77a19685a4c03236f84f1c9b64fc0"
+    "bytes": 20125,
+    "sha256": "c81e8d10c988c9c1dfde67faa1a2a32ac1976d2cdd78a98e481625fdd80acf7d"
   },
   {
     "path": "tests/test_speaker_status_i18n.py",
@@ -1898,6 +1908,16 @@
     "path": "tests/test_timer_player.py",
     "bytes": 1148,
     "sha256": "e9207d4f9933257ba9b90688e32d39344fd447e8f5241906482d8fa036ea6e3c"
+  },
+  {
+    "path": "tests/test_tls_client_hello.py",
+    "bytes": 14727,
+    "sha256": "9e7c73cc72404c2cc28bb3df27ea4f0126dfd7f346e3c2b37d1951068ddf98d2"
+  },
+  {
+    "path": "tests/test_tls_diagnostic_evidence.py",
+    "bytes": 7280,
+    "sha256": "3245383a49fa63255c2a7afc94101d62b6b82174ca0472cdf25f9e3b06e7d722"
   },
   {
     "path": "tests/test_tls_setup_endpoint.py",
@@ -2071,8 +2091,8 @@
   },
   {
     "path": "UI_BACKEND_CONTRACT.md",
-    "bytes": 12822,
-    "sha256": "5d21b8f07555348376fda70e5be46c050951bc51bba1979c6ea93c50c45a275d"
+    "bytes": 13517,
+    "sha256": "0c088f1993fc58a8df3fd7184617d21d96b779a2b967e17ae15f85ca870d0438"
   },
   {
     "path": "update.sh",

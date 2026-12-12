@@ -7,13 +7,14 @@ from speaker_transport_profiles import BOOTSTRAP_HOSTS
 HOSTS=frozenset(BOOTSTRAP_HOSTS+('assistant-s3-pa.googleapis.com','connectivitycheck.gstatic.com'))
 PHASES=frozenset(('queued','checking','scanning','preparing_tls','binding','starting','awaiting_restart','starting_capture','capturing','awaiting_voice','awaiting_reconnect','awaiting_confirmation','activating','ready','error','cancelled','interrupted'))
 CHECKS=('device','tls','private_config','public_config','transport_test','native_response')
-EXCEPTIONS=frozenset(('ValueError','PermissionError','TimeoutError','ConnectionError','ConnectionRefusedError','ConnectionResetError','HTTPError','URLError','SSLError','OSError','RuntimeError'))
+EXCEPTIONS=frozenset(('ValueError','PermissionError','TimeoutError','ConnectionError','ConnectionRefusedError','ConnectionResetError','HTTPError','URLError','SSLError','OSError','RuntimeError','CalledProcessError','TimeoutExpired','FileNotFoundError','ProcessLookupError','BrokenPipeError'))
 TLS_REASONS=frozenset(('TLSV1_ALERT_UNKNOWN_CA','TLSV1_ALERT_BAD_CERTIFICATE','CERTIFICATE_VERIFY_FAILED','UNEXPECTED_EOF_WHILE_READING','SSLV3_ALERT_BAD_CERTIFICATE','WRONG_VERSION_NUMBER','TLSV1_ALERT_PROTOCOL_VERSION','UNSUPPORTED_PROTOCOL','NO_SHARED_CIPHER','SSLV3_ALERT_CERTIFICATE_UNKNOWN','TLSV1_ALERT_CERTIFICATE_EXPIRED','SSLV3_ALERT_HANDSHAKE_FAILURE','TLSV1_ALERT_INTERNAL_ERROR'))
 OPERATIONS=frozenset(('local_public_baseconfig','owned_device_baseconfig','live_google_baseconfig','owned_oauth_capture','local_gcm_registration','play_log'))
 COUNTERS=('tls_accepted','s3_tls_accepted','tls_rejected','audio_requests','response_submitted','connectivity_errors')
 MAX_EVENTS=160
 MAX_JSON=131072
 MAX_HISTORY=262144
+MAX_WORKER=262144
 MAX_LOG=262144
 
 def _key(key):
@@ -40,8 +41,8 @@ def _json(path,project,default=None,limit=MAX_JSON):
  try:return json.loads(raw) if raw is not None else default
  except (ValueError,UnicodeError,RecursionError):return default
 
-def _dict(path,project):
- value=_json(path,project,{})
+def _dict(path,project,limit=MAX_JSON):
+ value=_json(path,project,{},limit)
  return value if isinstance(value,dict) else {}
 
 def _number(value,maximum=4294967295):
@@ -101,9 +102,12 @@ def _log_evidence(path,project,since,until=None):
   match=re.search(r'\[bootstrap-request\] host=(\S+) endpoint=(\w+) method=(\w+) status=(\d{3}) operation=(\S+)',line)
   if match:
    host,endpoint,method,status,operation=match.groups()
-   requests[(_enum(host,HOSTS) or 'other',_enum(endpoint,('baseconfig','oauth','registration','other')) or 'other',_enum(method,('GET','POST','other')) or 'other',int(status),_enum(operation,OPERATIONS) or 'unmatched')]+=1
+   from tls_diagnostic_evidence import public_google_host
+   requests[(public_google_host(host) or 'other',_enum(endpoint,('baseconfig','oauth','registration','other')) or 'other',_enum(method,('GET','POST','other')) or 'other',int(status),_enum(operation,OPERATIONS) or 'unmatched')]+=1
   match=re.search(r'\[speaker-transport\].*?host=(\S+) tls_reason=(\S+)',line)
-  if match:tls[(_enum(match[1],HOSTS) or 'other',_enum(match[2],TLS_REASONS) or 'other')]+=1
+  if match:
+   from tls_diagnostic_evidence import public_google_host
+   tls[(public_google_host(match[1]) or 'other',_enum(match[2],TLS_REASONS) or 'other')]+=1
  return {'scope':'last_setup_attempt' if since and until else 'since_last_setup_started' if since else 'recent_bounded_tail','log_available':raw is not None,'parsed_lines':lines,'bootstrap_requests':[dict(zip(('host','endpoint','method','status','operation'),key),count=count) for key,count in sorted(requests.items())[:128]],'tls_rejections':[{'host':key[0],'reason':key[1],'count':count} for key,count in sorted(tls.items())[:64]],'omitted_groups':max(0,len(requests)-128)+max(0,len(tls)-64)}
 
 def report(root,key):
@@ -128,10 +132,10 @@ def report(root,key):
  model=_enum(profile.get('model') or discovered.get('model'),('Google Home Mini','Google Nest Mini'))
  firmware=discovered.get('firmware',{});firmware=firmware if isinstance(firmware,dict) else {}
  cast=firmware.get('cast_version');build=firmware.get('build_number')
- cast=cast if isinstance(cast,str) and re.fullmatch(r'\d{1,3}\.\d{1,3}\.\d{1,12}',cast) else None
+ cast=cast if isinstance(cast,str) and re.fullmatch(r'(?:\d{1,3}\.\d{1,3}\.\d{1,12}|20\d{6}_\d{4}_RC\d{1,3})',cast) else None
  build=str(build) if type(build) is int else build
  build=build if isinstance(build,str) and re.fullmatch(r'\d{1,16}',build) else None
- runtime=_dict(project/'runtime/device_tests'/(key+'.json'),project)
+ runtime=_dict(project/'runtime/device_tests'/(key+'.json'),project,MAX_WORKER)
  network=_dict(project/'runtime/device_tests'/(key+'.network.json'),project)
  helper=_dict(project/'runtime/device_bootstrap'/key/'registration_capture_ready.json',project)
  bootstrap=project/'runtime/device_bootstrap'/key
@@ -164,7 +168,9 @@ def report(root,key):
  if checks.get('tls') is False:findings.append('tls_files_not_ready')
  if any(row['host']=='assistant-s3-pa.googleapis.com' for row in logs['tls_rejections']):findings.append('s3_tls_rejection_observed')
  if any(row['host'] in BOOTSTRAP_HOSTS for row in logs['tls_rejections']):findings.append('auxiliary_tls_rejection_observed')
- return {'schema_version':2,'installation':_installation(project,runtime,network,profile),'attempt_flow':attempt_flow,'voice_freshness':freshness,'summary':_summary(primary,phase,attempt_flow),'generated_at_utc':datetime.datetime.fromtimestamp(now,datetime.timezone.utc).isoformat(),'software':{'version':version,'python':'.'.join(map(str,sys.version_info[:3])),'platform':_enum(sys.platform,('linux','win32','darwin')) or 'other','openssl':'.'.join(map(str,ssl.OPENSSL_VERSION_INFO[:3]))},'speaker':{'model':model,'generation':1 if model=='Google Home Mini' else 2 if model=='Google Nest Mini' else None,'firmware':{'cast_version':cast,'build_number':build}},'setup':{'phase':phase,'error_code':error,'error_type':_enum(state.get('error_type'),EXCEPTIONS),'checks':checks,'restart_required':_boolean(state.get('restart_required')),'remaining_seconds':_number(state.get('remaining_seconds'),900),'history_available':bool(timeline),'started_at_utc':_utc(since),'last_updated_at_utc':_utc(_stamp(state.get('updated'),now)),'confirmed_at_utc':_utc(_stamp(state.get('confirmed_at'),now))},'capture':capture,'transport':{'worker_state':_enum(runtime.get('state'),('preparing','active','testing','finished','failed')),'worker_mode':_enum(runtime.get('mode'),('agent','setup','test')),'worker_totals':{name:_number(runtime.get(name)) for name in COUNTERS},'network_running':_boolean(network.get('running')),'ipv4_wan_blocked':_boolean(network.get('block_wan')),'ipv6_blocked_by_server':_boolean(runtime.get('ipv6_blocked')),**logs},'assessment':{'primary_code':primary,'findings':findings,'voice_confirmation_is_historical':True},'timeline':timeline,'privacy':{'raw_logs_included':False,'credentials_included':False,'network_identifiers_included':False,'conversation_content_included':False},'limitations':['read_only_snapshot_no_network_probe','worker_totals_may_predate_current_attempt','missing_history_on_older_attempts_is_expected','installation_permissions_describe_report_collector','listener_presence_does_not_verify_process_ownership','log_evidence_is_bounded_and_may_be_incomplete']}
+ from tls_diagnostic_evidence import report as tls_evidence
+ openssl=re.match(r'^OpenSSL ([0-9]+\.[0-9]+\.[0-9]+[a-z]?)\b',ssl.OPENSSL_VERSION)
+ return {'schema_version':2,'tls_evidence':tls_evidence(root,runtime,now),'installation':_installation(project,runtime,network,profile),'attempt_flow':attempt_flow,'voice_freshness':freshness,'summary':_summary(primary,phase,attempt_flow),'generated_at_utc':datetime.datetime.fromtimestamp(now,datetime.timezone.utc).isoformat(),'software':{'version':version,'python':'.'.join(map(str,sys.version_info[:3])),'platform':_enum(sys.platform,('linux','win32','darwin')) or 'other','openssl':openssl[1] if openssl else None},'speaker':{'model':model,'generation':1 if model=='Google Home Mini' else 2 if model=='Google Nest Mini' else None,'firmware':{'cast_version':cast,'build_number':build}},'setup':{'phase':phase,'error_code':error,'error_type':_enum(state.get('error_type'),EXCEPTIONS),'checks':checks,'restart_required':_boolean(state.get('restart_required')),'remaining_seconds':_number(state.get('remaining_seconds'),900),'history_available':bool(timeline),'started_at_utc':_utc(since),'last_updated_at_utc':_utc(_stamp(state.get('updated'),now)),'confirmed_at_utc':_utc(_stamp(state.get('confirmed_at'),now))},'capture':capture,'transport':{'worker_state':_enum(runtime.get('state'),('preparing','active','testing','finished','failed')),'worker_mode':_enum(runtime.get('mode'),('agent','setup','test')),'worker_totals':{name:_number(runtime.get(name)) for name in COUNTERS},'network_running':_boolean(network.get('running')),'ipv4_wan_blocked':_boolean(network.get('block_wan')),'ipv6_blocked_by_server':_boolean(runtime.get('ipv6_blocked')),**logs},'assessment':{'primary_code':primary,'findings':findings,'voice_confirmation_is_historical':True},'timeline':timeline,'privacy':{'raw_logs_included':False,'credentials_included':False,'network_identifiers_included':False,'conversation_content_included':False},'limitations':['read_only_snapshot_no_network_probe','worker_totals_may_predate_current_attempt','missing_history_on_older_attempts_is_expected','installation_permissions_describe_report_collector','listener_presence_does_not_verify_process_ownership','log_evidence_is_bounded_and_may_be_incomplete']}
 
 
 def _utc(stamp):
@@ -185,7 +191,7 @@ def _observe(root,key,state,now):
  try:current=bool(start and helper_path.stat().st_mtime>=start)
  except OSError:current=False
  if not current:helper={}
- worker=_dict(project/'runtime/device_tests'/(key+'.json'),project)
+ worker=_dict(project/'runtime/device_tests'/(key+'.json'),project,MAX_WORKER)
  # Baselines distinguish an active speaker recheck from previously handled speech.
  baseline=state.get('diagnostic_baseline',{});baseline=baseline if isinstance(baseline,dict) else {}
  evidence={target:_delta(worker.get(source),baseline.get(source),worker.get('started'),baseline.get('started')) for target,source in (('s3_connections','s3_tls_accepted'),('audio_requests','audio_requests'),('responses','response_submitted'))}
@@ -246,7 +252,7 @@ def _installation(project,worker,network,profile):
    system[target]=value if re.fullmatch(r'[a-z0-9][a-z0-9._-]{0,31}',value) else None
  except OSError:pass
  health=worker.get('network_health',{});health=health if isinstance(health,dict) else {}
- return {'os':system,'services':{name:_enum((service_data.get(name) or {}).get('state'),allowed_states) for name in ('mini-panel.service','mini-device-manager.service')},'tools_available':{name:shutil.which(name) is not None for name in ('systemctl','ip','iptables','sudo')},'collector_is_root':os.geteuid()==0 if hasattr(os,'geteuid') else None,'runtime_directory_writable':os.access(project/'runtime',os.W_OK),'network_rules_reported_present':_boolean(health.get('table_present')),'network_last_error_type':_enum(health.get('error_type'),EXCEPTIONS),'worker_last_error_type':_enum(worker.get('error_type'),EXCEPTIONS),'port_ownership_checked':False,'listeners':_listeners(profile)}
+ return {'os':system,'services':{name:_enum((service_data.get(name) or {}).get('state'),allowed_states) for name in ('mini-panel.service','mini-device-manager.service')},'tools_available':{name:shutil.which(name) is not None for name in ('systemctl','ip','nft','iptables','sudo')},'collector_is_root':os.geteuid()==0 if hasattr(os,'geteuid') else None,'runtime_directory_writable':os.access(project/'runtime',os.W_OK),'network_rules_reported_present':_boolean(health.get('table_present')),'network_last_error_type':_enum(health.get('error_type'),EXCEPTIONS),'worker_last_error_type':_enum(worker.get('error_type'),EXCEPTIONS),'firewall_backend':'nftables','port_ownership_checked':False,'listeners':_listeners(profile)}
 
 def _summary(code,phase,flow):
  result={}

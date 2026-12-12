@@ -25,3 +25,7 @@ During explicitly armed device preparation, the helper permits only fixed client
 ## Downloadable speaker diagnostics
 
 The authenticated LAN panel can export a bounded, allowlisted preparation report. It excludes credentials, OAuth bodies, raw logs, device/room names, network identifiers and conversation content. OS/firmware/software versions, service states, stage timings and public Google hostnames are included; users should review the file before sharing. No report is uploaded automatically. Do not attach raw capture/transport logs instead, and never include downloaded reports or runtime diagnostic history in source commits. Source-owned report catalogs are updateable; private preparation journals are user data preserved by the normal backup/update mechanism.
+
+TLS diagnostic evidence exports public certificate metadata/fingerprints and syntactically valid public Google service hostnames; it excludes private keys, certificate subject/SAN values, arbitrary domains and LAN names. File/context snapshots do not establish device trust or prove exactly which bytes crossed the network.
+
+The optional TLS message hook filters only initial ClientHello, ServerHello and numeric TLS alerts. It never retains raw handshake messages, random values, session IDs, resumption tickets, PSK identities/binders, key-share material or application payloads. Callback failures are isolated from TLS I/O. TLS policy and verification settings are not relaxed. Offer overlap and EOF are diagnostic observations, not proof of device certificate trust.
