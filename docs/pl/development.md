@@ -6,7 +6,7 @@
 
 - `main` zawiera zatwierdzony kod. Nie rozwijamy ani nie wysyłamy zmian bezpośrednio na tę gałąź. Jej najnowszy commit nie staje się automatycznie aktualizacją w panelu.
 - `develop` zbiera nadchodzące zmiany. Każde zadanie zaczyna się na osobnej gałęzi od `develop` i trafia tam przez PR po testach CI. Aktualizator nie oferuje kodu w trakcie prac.
-- Wydanie przygotuj na `release/WERSJA` od `develop`: uruchom `tools/prepare_release.py --version WERSJA`, sprawdź testy i prywatność, a potem otwórz PR do `main`. Po zatwierdzeniu i CI scal PR i oznacz ten commit na `main` tagiem wersji. Uruchom świadomie workflow wydania z `main`. Następnie scal `main` do `develop` przez PR, aby zachować zmiany numeru wersji.
+- Poczekaj na scalenie planowanych PR-ów, a potem przygotuj wydanie na `release/WERSJA` od aktualnego `develop`: uruchom `tools/prepare_release.py --version WERSJA`, sprawdź testy i prywatność, a potem otwórz PR do `main`. Po zatwierdzeniu i CI scal PR i oznacz ten commit na `main` tagiem wersji. Uruchom świadomie workflow wydania z `main`. Po wydaniu przesuń `develop` do `main` zwykłym pushem fast-forward tylko wtedy, gdy `develop` jest przodkiem `main` i pozwalają na to reguły repozytorium. Zachowa to zmiany wersji bez dodatkowych commitów synchronizacji. Przy rozbieżności najpierw sprawdź różnice; nie wykonuj automatycznie force-pusha ani pustych scaleń.
 - Pilna poprawka może powstać na `fix/*` od `main`, przejść sprawdzony PR do `main` i dostać nową wersję/tag. Poprawkę trzeba też przenieść do `develop`.
 - Testowanie na prywatnym Ubuntu jest niezależne od scalania i publikacji. Nie commituj danych instalacji. Wysyłanie gałęzi, scalanie, tagi i Releases wymagają osobnego polecenia autora projektu.
 

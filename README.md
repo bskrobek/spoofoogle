@@ -6,7 +6,7 @@
 [![GitHub stars](https://img.shields.io/github/stars/bskrobek/spoofoogle?style=flat-square)](https://github.com/bskrobek/spoofoogle/stargazers)
 [![Status: experimental alpha](https://img.shields.io/badge/status-experimental%20alpha-orange?style=flat-square)](https://github.com/bskrobek/spoofoogle/releases)
 
-[Release notes · 0.8.0-alpha.4](docs/en/releases/0.8.0-alpha.4.md)
+[Release notes · 0.8.0-alpha.5](docs/en/releases/0.8.0-alpha.5.md)
 
 [Polski](README.pl.md) · [First-run wizard](docs/en/first-run.md) · [Installation](docs/en/installation.md) · [Configuration](docs/en/configuration.md) · [Updates](docs/en/updates.md) · [Troubleshooting](docs/en/troubleshooting.md)
 

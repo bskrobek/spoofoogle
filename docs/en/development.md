@@ -6,7 +6,7 @@
 
 - `main` contains approved source. Do not develop or push changes directly there. Its newest commit is not automatically an updater release.
 - `develop` integrates upcoming work. Branch each task from it and merge through a pull request after CI. Work in progress is not offered by the updater.
-- For a release, branch `release/VERSION` from `develop`, run `tools/prepare_release.py --version VERSION`, review tests/privacy and open a PR into `main`. After approval and CI, merge it and tag that commit on `main`. Run the explicit release workflow from `main`. Merge `main` back into `develop` through a PR to retain the version changes.
+- For a release, wait for the intended feature PRs to merge, then branch `release/VERSION` from the current `develop`, run `tools/prepare_release.py --version VERSION`, review tests/privacy and open a PR into `main`. After approval and CI, merge it and tag that commit on `main`. Run the explicit release workflow from `main`. After release, advance `develop` to `main` by an ordinary fast-forward push only when `develop` is an ancestor of `main` and repository rules allow it. This retains version changes without extra synchronization merge commits. If branches diverged, review the differences; do not force-push or add empty merges automatically.
 - An urgent fix can branch `fix/*` from `main`, enter `main` through a reviewed/tested PR and receive a new version/tag. Bring the fix back to `develop` too.
 - Testing on a private Ubuntu installation is independent of merging or publishing. Do not commit installation data. Publishing branches, merges, tags or Releases requires the maintainer's explicit instruction.
 
