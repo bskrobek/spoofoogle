@@ -2036,8 +2036,8 @@
   },
   {
     "path": "tools/ui_setup_recovery_smoke.cjs",
-    "bytes": 7444,
-    "sha256": "69e28430d0ff46c061d56ffce961bce86c869129bda5d76bf1b9d36c771d8dbf"
+    "bytes": 7602,
+    "sha256": "58c1a380402d751dcc2a67fa210c8dd04f0c72e3c7235dd82908149efd82b7a4"
   },
   {
     "path": "tools/ui_smoke.cjs",
