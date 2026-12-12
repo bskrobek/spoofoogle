@@ -169,3 +169,33 @@ class SetupDiagnosticTests(unittest.TestCase):
    record(self.root,self.key,{**self.state,'updated':time.time(),'phase':'awaiting_confirmation','user_action':'confirm'})
   self.assertEqual(len(json.loads((self.directory/'diagnostic_events.json').read_text())),MAX_EVENTS)
   self.assertEqual(len(report(self.root,self.key)['timeline']),MAX_EVENTS)
+
+ def test_unknown_public_google_host_is_preserved_in_tls_evidence(self):
+  self.log(['[speaker-transport] host=www.google.com tls_reason=TLSV1_ALERT_UNKNOWN_CA','[speaker-transport] host=private-device.local tls_reason=TLSV1_ALERT_UNKNOWN_CA'])
+  rows=report(self.root,self.key)['transport']['tls_rejections'];self.assertIn('www.google.com',[r['host'] for r in rows]);self.assertNotIn('private-device.local',json.dumps(rows))
+ def test_openssl_patch_version_is_not_truncated(self):
+  with patch('ssl.OPENSSL_VERSION','OpenSSL 3.0.17 1 Jul 2025'):value=report(self.root,self.key)
+  self.assertEqual(value['software']['openssl'],'3.0.17');self.assertEqual(value['installation']['firewall_backend'],'nftables');self.assertIn('nft',value['installation']['tools_available'])
+
+ def test_handshake_metadata_is_sanitized_and_included_in_report(self):
+  from tls_client_hello import HandshakeObserver,remember
+  from test_tls_client_hello import hello
+  observer=HandshakeObserver();observer.message('read',22,1,hello());observer.message('read',21,48,b'\x02\x30')
+  sample=observer.finish('tls_error','TLSV1_ALERT_UNKNOWN_CA')
+  worker={'tls_client_hello_observer_enabled':True,'tls_handshake_samples':remember([],sample)}
+  worker['tls_handshake_samples'][0]['private_field']='private handshake secret'
+  atomic_json(self.project/'runtime/device_tests'/(self.key+'.json'),worker)
+  value=report(self.root,self.key);text=json.dumps(value)
+  self.assertTrue(value['tls_evidence']['peer_offered_protocols_measured']);self.assertEqual(value['tls_evidence']['client_handshakes']['samples'][0]['assessment']['category'],'peer_reported_unknown_ca');self.assertNotIn('private handshake secret',text)
+ def test_older_worker_does_not_claim_clienthello_measurements(self):
+  value=report(self.root,self.key);self.assertFalse(value['tls_evidence']['peer_offered_protocols_measured']);self.assertEqual(value['tls_evidence']['client_handshakes']['samples'],[])
+
+ def test_largest_bounded_hello_groups_remain_readable(self):
+  from tls_client_hello import remember,MAX_SAMPLES
+  now=time.time();samples=[]
+  for index in range(MAX_SAMPLES):
+   value={'client_hello':{'status':'captured','sni':f'host{index}.googleapis.com','sni_present':True,'legacy_version':'0x0303','offered_versions':[f'0x{v:04x}' for v in range(128)],'cipher_suites':[f'0x{v:04x}' for v in range(128)],'signature_algorithms':[f'0x{v:04x}' for v in range(64)],'supported_groups':[f'0x{v:04x}' for v in range(64)],'alpn':['h2']*16},'outcome':'accepted'}
+   samples=remember(samples,value,now)
+  path=self.project/'runtime/device_tests'/(self.key+'.json');atomic_json(path,{'tls_handshake_samples':samples,'tls_client_hello_observer_enabled':True,'tls_accepted':42})
+  self.assertLess(path.stat().st_size,262144)
+  value=report(self.root,self.key);self.assertEqual(value['transport']['worker_totals']['tls_accepted'],42);self.assertEqual(len(value['tls_evidence']['client_handshakes']['samples']),MAX_SAMPLES)
