@@ -2,7 +2,7 @@ import http.client,json,tempfile,threading,time,unittest
 from pathlib import Path
 from unittest.mock import patch,Mock
 from panel_server import PanelServer,password_record
-from panel_data import snapshot,save_settings,turns
+from panel_data import snapshot,save_settings,turns,atomic_json
 from agent_preferences import load as preferences
 
 class PanelTests(unittest.TestCase):
@@ -206,3 +206,22 @@ class PanelTests(unittest.TestCase):
             save.assert_not_called()
             self.assertEqual(self.request('GET','/api/session',headers=headers)[0],200)
             self.assertEqual(self.request('POST','/api/logout',{},headers)[0],200)
+
+    def test_setup_report_requires_login_and_never_exports_auth_or_identity(self):
+        from device_onboarding import key_for
+        key=key_for('synthetic-report-device');endpoint='/api/speakers/setup/diagnostics?speaker_id='+key
+        with patch('speaker_setup_diagnostics.report') as build:
+            self.assertEqual(self.request('GET',endpoint)[0],401)
+        build.assert_not_called()
+        atomic_json(self.root.parent/'runtime/device_profiles'/(key+'.json'),{'id':'synthetic-report-device','model':'Google Nest Mini','name':'private speaker label','ip':'192.168.50.33','mac':'02:00:00:00:00:20'})
+        headers=self.login();status,response_headers,raw=self.request('GET',endpoint,headers=headers)
+        self.assertEqual(status,200);self.assertEqual(response_headers['Cache-Control'],'no-store')
+        value=json.loads(raw);self.assertEqual(value['schema_version'],2)
+        for private in (b'private speaker label',b'192.168.50.33',b'02:00:00:00:00:20',b'synthetic-report-device',headers['Cookie'].encode()):self.assertNotIn(private,raw)
+
+    def test_setup_report_rejects_invalid_keys_and_sanitizes_internal_errors(self):
+        headers=self.login()
+        self.assertEqual(self.request('GET','/api/speakers/setup/diagnostics?speaker_id=../private',headers=headers)[0],400)
+        with patch('speaker_setup_diagnostics.report',side_effect=OSError('private filesystem token')):
+            status,_,raw=self.request('GET','/api/speakers/setup/diagnostics?speaker_id='+'a'*16,headers=headers)
+        self.assertEqual(status,500);self.assertNotIn(b'private filesystem token',raw)

@@ -92,6 +92,7 @@ function setupStandaloneDefault(device){
  const missingRooms=areaState!==null&&!areasLoading&&(!Array.isArray(areaState.areas)||areaState.areas.length===0);
  return device.standalone===true||device.setup?.mcp_configured===false||(!hasHaRoom&&(!!local||missingRooms));
 }
+const setupDiagnosticsBusy=new Set();
 function speakerSetupCard(d){
  const setup=d.setup||{},req=setup.requirements||{},busy=!!setup.busy,standalone=setupStandaloneDefault(d),disabled=setupActionBusy?'disabled':'',startDisabled=setupActionBusy||setup.blocked_identity===true||(setup.mcp_configured===false&&!standalone)||['testing','starting','stopping','queued','restarting'].includes(d.status)?'disabled':'';
  if(d.driver==='primary')return window.SpoofoogleI18n.htmlString('<p class="muted">Przygotowanie wymaga wspólnego menedżera urządzeń.</p>');
@@ -107,6 +108,7 @@ function speakerSetupCard(d){
  ${setup.actions?.bootstrap?uiH`<button class="button primary" data-setup-action="bootstrap" data-setup-speaker="${esc(d.speaker_id)}" ${disabled}>Rozpocznij pobranie i restart urządzenia</button>`:''}
  ${setup.actions?.confirm?uiH`<div class="save-row"><button class="button primary" data-setup-action="confirm" data-setup-speaker="${esc(d.speaker_id)}" ${disabled}>Słyszałem odpowiedź bez błędu</button><button class="button secondary" data-setup-action="reject" data-setup-speaker="${esc(d.speaker_id)}" ${disabled}>Nie działało poprawnie</button></div>`:''}
  ${busy?uiH`<button class="text-button" data-setup-action="cancel" data-setup-speaker="${esc(d.speaker_id)}" ${disabled}>Anuluj przygotowanie</button>`:''}
+ ${!busy&&['ready','error','cancelled','interrupted'].includes(phase)?uiH`<div class="setup-report-actions"><button type="button" class="text-button" data-setup-diagnostics="${esc(d.speaker_id)}" ${setupDiagnosticsBusy.has(d.speaker_id)?'disabled':''}>Pobierz raport diagnostyczny</button><small>Raport pomija dane logowania, nazwy, adresy i treść rozmów. Nie jest wysyłany automatycznie.</small></div>`:''}
  <details class="setup-details"><summary>${uiT('Szczegóły i diagnostyka')}</summary>
  <p class="muted">${d.health?.voice_connected?uiT('Głośnik ma aktywne połączenie głosowe.'):uiT('Połączenie głosowe nie jest obecnie potwierdzone.')}</p>
   ${(d.health?.issues||[]).length?uiH`<ul class="speaker-health-issues" aria-label="Problemy urządzenia">${d.health.issues.map(issue=>uiH`<li><strong>${esc(uiT(issue.message))}</strong>${issue.at?uiH`<br><small>Ostatnio: ${date(issue.at)}</small>`:''}${issue.action==='diagnostics'?window.SpoofoogleI18n.htmlString('<br><a href="#diagnostics">Sprawdź diagnostykę ↗</a>'):''}</li>`).join('')}</ul>`:''}
@@ -137,6 +139,17 @@ function installationSetupForm(){
  <details><summary>Zaawansowane: przywróć własny zestaw TLS</summary><p class="muted">Opcja przywrócenia kopii lub ręcznej konfiguracji. Przy zwykłym dodawaniu głośnika nie jest potrzebna — użyj automatycznego przygotowania.</p><p class="muted">Prywatny plik JSON zawiera chain_pem, leaf_key_pem i issuer_key_pem ze zgodnego zestawu instalacyjnego. Klucze pozostają na serwerze i nie są wyświetlane w panelu. Zmiana wspólnego zestawu wymaga wyłączenia obsługi głośników. Poprawność plików nie zastępuje testu głosowego.</p><input type="file" accept=".json,application/json" id="tls-bundle-file" aria-label="Zestaw TLS serwera"><p role="status" id="tls-bundle-status">${esc(tlsBundleName||uiT('Nie wybrano pliku.'))}</p><button class="button secondary" data-import-tls ${!tlsBundleDraft||tlsImportBusy||tlsPrepareBusy?'disabled':''}>Sprawdź i zapisz zestaw TLS</button></details></details>`;
 }
 
+async function downloadSetupDiagnostics(id,button){
+ if(setupDiagnosticsBusy.has(id))return;
+ setupDiagnosticsBusy.add(id);button.disabled=true;
+ try{
+  const report=await api('/api/speakers/setup/diagnostics?speaker_id='+encodeURIComponent(id));
+  const blob=new Blob([JSON.stringify(report,null,2)+'\n'],{type:'application/json'}),url=URL.createObjectURL(blob);
+  const link=document.createElement('a');link.href=url;link.download='spoofoogle-setup-report.json';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  toast(uiT('Raport gotowy. Przejrzyj go przed dołączeniem do zgłoszenia.'));
+ }catch(error){toast(error.message);}finally{setupDiagnosticsBusy.delete(id);if(button.isConnected)button.disabled=false;}
+}
+$('#main').addEventListener('click',event=>{const button=event.target.closest('[data-setup-diagnostics]');if(button)downloadSetupDiagnostics(button.dataset.setupDiagnostics,button);});
 async function setupSpeakerAction(action,id){
  if(setupActionBusy)return;
  const device=state.speakers.find(d=>d.speaker_id===id);if(!device)return;
