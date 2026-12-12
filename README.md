@@ -1,6 +1,6 @@
 # Spoofoogle
 
-[Release notes · 0.8.0-alpha.3](docs/en/releases/0.8.0-alpha.3.md)
+[Release notes · 0.8.0-alpha.4](docs/en/releases/0.8.0-alpha.4.md)
 
 [Polski](README.pl.md) · [First-run wizard](docs/en/first-run.md) · [Installation](docs/en/installation.md) · [Configuration](docs/en/configuration.md) · [Updates](docs/en/updates.md) · [Troubleshooting](docs/en/troubleshooting.md)
 

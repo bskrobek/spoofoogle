@@ -1,6 +1,6 @@
 # Spoofoogle
 
-[Opis wydania · 0.8.0-alpha.3](docs/pl/releases/0.8.0-alpha.3.md)
+[Opis wydania · 0.8.0-alpha.4](docs/pl/releases/0.8.0-alpha.4.md)
 
 [English](README.md) · [Kreator konfiguracji](docs/pl/first-run.md) · [Instalacja](docs/pl/installation.md) · [Konfiguracja](docs/pl/configuration.md) · [Aktualizacje](docs/pl/updates.md) · [Rozwiązywanie problemów](docs/pl/troubleshooting.md)
 
