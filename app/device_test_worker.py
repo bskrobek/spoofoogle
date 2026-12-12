@@ -95,6 +95,13 @@ def main():
    if stamp_field:report[stamp_field]=time.time()
    atomic_json(report_path,report)
    if name=='response_submitted':atomic_json(storage(ROOT,'device_evidence')/(args.key+'.json'),{'id':profile['id'],'mac':profile['mac'],'ip':profile['ip'],'verified_at':time.time(),'s3_tls_accepted':report.get('s3_tls_accepted',0),'response_submitted':report[name]})
+ def record_tls_handshake(sample):
+  try:
+   from tls_client_hello import remember
+   with lock:
+    report['tls_handshake_samples']=remember(report.get('tls_handshake_samples'),sample)
+    atomic_json(report_path,report)
+  except Exception:pass
  def terminate(signum,frame):stop.set();raise KeyboardInterrupt
  signal.signal(signal.SIGTERM,terminate);signal.signal(signal.SIGINT,terminate)
  contexts={};names=threading.local()
@@ -108,16 +115,35 @@ def main():
  bootstrap_capture=capture_client(profile,ROOT)
  update(generation=transport_profile.generation,transport_profile=transport_profile.name)
  default.set_alpn_protocols(list(transport_profile.alpn))
+ tls_evidence=[];hello_observers=[]
+ try:
+  from tls_client_hello import install as install_hello_observer
+  hello_observers.append(install_hello_observer(default))
+ except Exception:pass
+ try:
+  from tls_diagnostic_evidence import startup_context
+  tls_evidence.append(startup_context(ROOT,ROOT/'assets/certs/leaf_chain_new3.pem','assistant-s3-pa.googleapis.com',default,transport_profile.alpn))
+ except Exception:pass
  for host in hosts+('connectivitycheck.gstatic.com',):
   chain=ROOT/('local_probe_chain.pem' if host=='connectivitycheck.gstatic.com' else 'bootstrap_'+host.replace('.','_')+'_chain.pem')
   if not chain.exists():continue
   context=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER);context.load_cert_chain(str(chain),str(ROOT/'assets/certs/leaf_googleapis.key.pem'));context.set_alpn_protocols(['h2','http/1.1']);contexts[host]=context
+  try:hello_observers.append(install_hello_observer(context))
+  except Exception:pass
+  try:tls_evidence.append(startup_context(ROOT,chain,host,context,('h2','http/1.1')))
+  except Exception:pass
+ update(tls_configuration_at_startup={'captured_at':time.time(),'contexts':tls_evidence},tls_client_hello_observer_enabled=bool(hello_observers and all(hello_observers)))
  def sni(sock,name,context):
   observed=name if isinstance(name,str) and re.fullmatch('[a-z0-9.-]{1,253}',name) and name.endswith(('.googleapis.com','.google.com','.gstatic.com')) else '<unsupported>'
   names.observed=observed
   update(last_clienthello={'host':observed,'supported':name in hosts+('connectivitycheck.gstatic.com','assistant-s3-pa.googleapis.com'),'at':time.time()})
   names.host=name if name in hosts+('connectivitycheck.gstatic.com','assistant-s3-pa.googleapis.com') else '<unsupported>'
-  if name in contexts:sock.context=contexts[name]
+  if name in contexts:
+   sock.context=contexts[name]
+   try:
+    from tls_client_hello import selected_context
+    selected_context(sock,name)
+   except Exception:pass
  default.sni_callback=sni
  listener=socket.socket();listener.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1);listener.bind((network['local_ip'],ports_for(profile)[0]));listener.listen(8);listener.settimeout(.5)
  table,configuration=rules(profile,network);installed=False;worker=None;agent=None;http_probe=None;finish_after=[None]
@@ -160,14 +186,25 @@ def main():
       os.kill(os.getpid(),signal.SIGTERM);return
    threading.Thread(target=finish_test,name='test-completion',daemon=True).start()
    def handle(connection,peer_port,handshake_lease):
-    service_lease=None
+    service_lease=None;hello_observer=None;hello_saved=False;hello_outcome='interrupted';hello_reason=None
+    try:
+     from tls_client_hello import HandshakeObserver
+     hello_observer=HandshakeObserver('assistant-s3-pa.googleapis.com')
+    except Exception:pass
     count('tcp_accepted')
-    names.host='<no-clienthello>'
+    names.host='<no-clienthello>';names.observed='<no-clienthello>'
     try:
      connection.settimeout(4)
      with default.wrap_socket(connection,server_side=True,do_handshake_on_connect=False) as tls:
       connections.add(tls,previous=connection)
+      if hello_observer is not None:
+       try:tls._spoofoogle_tls_observer=hello_observer
+       except Exception:hello_observer=None
       tls.do_handshake()
+      if hello_observer is not None:
+       try:record_tls_handshake(hello_observer.finish('accepted'))
+       except Exception:pass
+       hello_saved=True
       count('tls_accepted');update(last_host=names.host,last_tls_accepted={'host':names.host,'at':time.time()})
       handshake_lease.release()
       if names.host not in hosts+('connectivitycheck.gstatic.com','assistant-s3-pa.googleapis.com'):return
@@ -189,10 +226,12 @@ def main():
     except ssl.SSLError as error:
      if stop.is_set():return
      reason=getattr(error,'reason',None) or type(error).__name__
+     hello_outcome='tls_error';hello_reason=reason
      observed=getattr(names,'observed',names.host)
      count('tls_rejected');update(last_host=names.host,last_tls_error={'host':observed,'reason':reason,'at':time.time()})
      logging.warning('[speaker-transport] speaker=%s host=%s tls_reason=%s',args.key,observed,reason)
     except Exception as error:
+     hello_outcome='timeout' if isinstance(error,TimeoutError) else 'transport_error'
      if stop.is_set():return
      if names.host=='connectivitycheck.gstatic.com':
       count('connectivity_errors');update(connectivity_last_error=type(error).__name__)
@@ -200,6 +239,9 @@ def main():
       update(error_type=type(error).__name__,last_transport_error={'host':names.host,'type':type(error).__name__,'at':time.time()})
       logging.warning('[speaker-transport] speaker=%s host=%s error_type=%s',args.key,names.host,type(error).__name__)
     finally:
+     if hello_observer is not None and not hello_saved:
+      try:record_tls_handshake(hello_observer.finish(hello_outcome,hello_reason))
+      except Exception:pass
      connections.discard(connection)
      if 'tls' in locals():connections.discard(tls)
      connection.close()

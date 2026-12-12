@@ -6,7 +6,7 @@
 [![GitHub stars](https://img.shields.io/github/stars/bskrobek/spoofoogle?style=flat-square)](https://github.com/bskrobek/spoofoogle/stargazers)
 [![Status: experimental alpha](https://img.shields.io/badge/status-experimental%20alpha-orange?style=flat-square)](https://github.com/bskrobek/spoofoogle/releases)
 
-[Release notes · 0.8.0-alpha.4](docs/en/releases/0.8.0-alpha.4.md)
+[Release notes · 0.8.0-alpha.5](docs/en/releases/0.8.0-alpha.5.md)
 
 [Polski](README.pl.md) · [First-run wizard](docs/en/first-run.md) · [Installation](docs/en/installation.md) · [Configuration](docs/en/configuration.md) · [Updates](docs/en/updates.md) · [Troubleshooting](docs/en/troubleshooting.md)
 
@@ -186,3 +186,7 @@ Start with the [First-run wizard](docs/en/first-run.md).
 After a preparation attempt ends, use **Download diagnostic report** on the speaker card. The bounded JSON report includes stages and error codes, excludes credentials and conversation text, and is never uploaded automatically. [Report details](docs/en/troubleshooting.md#speaker-preparation-report).
 
 The download button appears after an attempt succeeds, fails, is cancelled or is interrupted. It is hidden before the first attempt and while preparation is in progress.
+
+Reports also include configured certificate-chain fingerprints and bounded ClientHello/TLS alert observations. After updating, retry the guided preparation/check to collect new negotiation evidence, then attach the downloaded report to your issue. EOF alone is not proof of certificate rejection. No separate diagnostic script is required.
+
+An ongoing OAuth/TLS preparation investigation is tracked in [issue #12](https://github.com/bskrobek/spoofoogle/issues/12). The diagnostic additions support that investigation; successful pairing on the affected firmware has not yet been confirmed.
