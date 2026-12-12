@@ -18,6 +18,7 @@ const root=path.join(__dirname,'../app/panel'),seed=JSON.parse(fs.readFileSync(p
    const endpoint=new URL(route.request().url()).pathname;let result={};
    if(endpoint==='/api/session')result={configured:true,authenticated:true};
    else if(endpoint==='/api/state')result=state;
+   else if(endpoint==='/api/speakers/setup/diagnostics')result={schema_version:2,privacy:{credentials:false},findings:['oauth_missing']};
    else if(endpoint==='/api/speakers/control'){controlRequests.push(route.request().postDataJSON());}
    else if(endpoint==='/api/speakers/setup'){
     const data=route.request().postDataJSON();requests.push(data);
@@ -32,6 +33,15 @@ const root=path.join(__dirname,'../app/panel'),seed=JSON.parse(fs.readFileSync(p
    await route.fulfill({contentType:'application/json',body:JSON.stringify(result)});
   });
   await page.goto('http://127.0.0.1:'+server.address().port+'/#devices');
+  assert.equal(await page.locator('[data-setup-diagnostics]').innerText(),language==='pl'?'Pobierz raport diagnostyczny':'Download diagnostic report');
+  for(const phase of ['needs_preparation','queued','capturing','awaiting_voice','awaiting_confirmation']){device.setup={...device.setup,phase,busy:phase!=='needs_preparation'};await page.evaluate(()=>refresh({background:true}));assert.equal(await page.locator('[data-setup-diagnostics]').count(),0);}
+  for(const phase of ['ready','error','cancelled','interrupted']){device.setup={...device.setup,phase,busy:false};await page.evaluate(()=>refresh({background:true}));assert.equal(await page.locator('[data-setup-diagnostics]').count(),1);}
+  device.setup={...device.setup,phase:'ready',busy:false};await page.evaluate(()=>refresh({background:true}));
+  const downloadEvent=page.waitForEvent('download');
+  await page.locator('[data-setup-diagnostics]').click();
+  const download=await downloadEvent;assert.equal(download.suggestedFilename(),'spoofoogle-setup-report.json');
+  const stream=await download.createReadStream(),chunks=[];for await(const chunk of stream)chunks.push(chunk);
+  assert.equal(JSON.parse(Buffer.concat(chunks).toString()).schema_version,2);assert.deepEqual(requests,[]);assert.deepEqual(controlRequests,[]);
   await page.locator('[data-setup-action=start]').click();await page.locator('.setup-countdown').waitFor();
   let instruction=await page.locator('[data-setup-instruction]').innerText();
   assert(instruction.includes(language==='pl'?'Powiedz Hey Google':'Say Hey Google'));

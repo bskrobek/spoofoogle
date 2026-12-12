@@ -1549,5 +1549,18 @@
   "Nie dotarło jeszcze połączenie głosowe. Jeśli po pytaniu słyszysz „Something went wrong”, odłącz głośnik na 10 sekund, podłącz i po uruchomieniu ponów pytanie.": "No voice connection has arrived yet. If the speaker says “Something went wrong” after your question, unplug it for 10 seconds, reconnect it and repeat the question once it has started.",
   "Przywróć połączenie głosowe": "Restore the voice connection",
   "Odłącz głośnik na 10 sekund i podłącz ponownie. Gdy już się uruchomi, powiedz Hey Google i zadaj pytanie.": "Unplug the speaker for 10 seconds, then reconnect it. Once it has started, say Hey Google and ask a question.",
-  "Nie dotarło jeszcze żądanie OAuth. Jeśli głośnik już się uruchomił, powiedz Hey Google i zadaj krótkie pytanie podczas odliczania.": "No OAuth request has arrived yet. If the speaker has finished starting, say Hey Google and ask a short question during the countdown."
+  "Nie dotarło jeszcze żądanie OAuth. Jeśli głośnik już się uruchomił, powiedz Hey Google i zadaj krótkie pytanie podczas odliczania.": "No OAuth request has arrived yet. If the speaker has finished starting, say Hey Google and ask a short question during the countdown.",
+  "Pobierz raport przygotowania": "Download setup report",
+  "Raport pomija dane logowania, nazwy, adresy i treść rozmów. Nie jest wysyłany automatycznie.": "The report excludes credentials, names, addresses and conversation content. It is not sent automatically.",
+  "Raport gotowy. Przejrzyj go przed dołączeniem do zgłoszenia.": "Report ready. Review it before attaching it to an issue.",
+  "Nie można przygotować raportu dla tego głośnika. Odśwież listę.": "Cannot prepare a report for this speaker. Refresh the list.",
+  "Nie udało się przygotować raportu diagnostycznego.": "Could not prepare the diagnostic report.",
+  "Certyfikaty serwera (wspólne): {13}": "Shared server certificates: {13}",
+  "Konfiguracja rozruchowa/OAuth tego głośnika: {14}": "This speaker’s bootstrap/OAuth configuration: {14}",
+  "Publiczna konfiguracja: {15}": "Public configuration: {15}",
+  "Pobierz raport problemu": "Download problem report",
+  "Pobierz raport diagnostyczny": "Download diagnostic report",
+  "Certyfikaty serwera (wspólne): {12}": "Shared server certificates: {12}",
+  "Konfiguracja rozruchowa/OAuth tego głośnika: {13}": "This speaker’s bootstrap/OAuth configuration: {13}",
+  "Publiczna konfiguracja: {14}": "Public configuration: {14}"
 }

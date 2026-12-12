@@ -146,12 +146,20 @@ def start(root,speaker_id,allow_google,standalone=False):
         state={'id':ident,'phase':'queued','message':MESSAGES['queued'],'created':now,'updated':now,'pid':0}
         atomic_json(directory/'state.json',state)
         try:
+            from speaker_setup_diagnostics import record
+            record(root,key,state)
+        except Exception:pass
+        try:
             with open(directory/'worker.log','ab',buffering=0) as output:
                 process=subprocess.Popen([sys.executable,'-u','-B',str(Path(root)/'speaker_setup_worker.py'),'--root',str(Path(root).resolve()),'--key',key,'--job',ident],stdin=subprocess.DEVNULL,stdout=output,stderr=output,start_new_session=True)
             # The worker waits until its PID is recorded before writing state.
             state['pid']=process.pid;atomic_json(directory/'state.json',state)
         except Exception:
             state.update(phase='error',message=ERRORS['setup_failed'],error_code='setup_failed',updated=time.time());atomic_json(directory/'state.json',state)
+            try:
+                from speaker_setup_diagnostics import record
+                record(root,key,state)
+            except Exception:pass
             raise
     return status(root,key)
 

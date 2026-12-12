@@ -90,6 +90,6 @@ def health_for(item,root):
             add('voice_connection_missing','Brak bieżącego połączenia głosowego z głośnikiem.' if fresh else 'Brak świeżego potwierdzenia połączenia głosowego.','diagnostics')
         elif not response_submitted:
             state='awaiting_voice_test'
-            add('current_voice_test_required','Połączenie zestawione, ale nie potwierdzono odpowiedzi głosowej po uruchomieniu. Zadaj głośnikowi krótkie pytanie.','diagnostics')
+            add('current_voice_test_required','Połączenie zestawione, ale nie potwierdzono odpowiedzi głosowej po uruchomieniu. Zadaj głośnikowi krótkie pytanie.',None)
     severity='red' if state=='error' else 'neutral' if state=='inactive' else 'amber' if issues or state=='preparing' else 'green'
     return {'state':state,'severity':severity,'runtime_active':runtime=='active','voice_connected':bool(connected and runtime=='active'),'voice_response_submitted':bool(response_submitted),'configuration_ready':bool(setup.get('configuration_ready')),'issues':issues}

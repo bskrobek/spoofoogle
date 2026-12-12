@@ -117,6 +117,14 @@ class Handler(BaseHTTPRequestHandler):
                     return self.reply(200,read(selection,self.server.root))
                 except ValueError as error:return self.reply(400,{'error':str(error)})
                 except Exception:return self.reply(502,{'error':'Nie można odczytać pokoju z HA. Spróbuj ponownie.'})
+            if path=='/api/speakers/setup/diagnostics':
+                try:
+                    from speaker_registry import canonical_id
+                    from speaker_setup_diagnostics import report
+                    selection=parse_qs(urlsplit(self.path).query).get('speaker_id',[''])[0]
+                    return self.reply(200,report(self.server.root,canonical_id(selection,self.server.root)))
+                except ValueError:return self.reply(400,{'error':'Nie można przygotować raportu dla tego głośnika. Odśwież listę.'})
+                except Exception:return self.reply(500,{'error':'Nie udało się przygotować raportu diagnostycznego.'})
             if path=='/api/areas':
                 try:
                     from speaker_setup import mcp_configured,ERRORS
