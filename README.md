@@ -64,7 +64,7 @@ bash install.sh
 
 Run as your normal Linux user, from a directory they own. Alternatively, download and extract the source archive, enter its directory, and run `bash install.sh`.
 
-Choose a response language and Whisper model, set a dashboard password, then open `http://SERVER_LAN_IP:8088`. Select **EN** or **PL** at login. The [first-run wizard](docs/en/first-run.md) opens automatically:
+Choose a response language and Whisper model, set a dashboard password, then open `http://SERVER_LAN_IP:8088`. Select **EN**, **PL** or **SV** at login. The [first-run wizard](docs/en/first-run.md) opens automatically:
 
 1. Confirm Google Home pairing, with local interception paused when needed.
 2. Connect AI, then scan and select speakers.
@@ -104,11 +104,11 @@ The installer keeps an existing Codex CLI or installs a pinned official package 
 
 ## Languages and models
 
-The complete dashboard supports English and Polish, independently of speech. The curated speech catalog offers Polish, English, German, French, Spanish, Italian and Dutch. Recognition can use a fixed language or automatic detection. Whisper models: `tiny`, `base`, `small`, `medium`; Piper voices can be downloaded and previewed in the browser. Downloading a model does not switch the speaker to it; save the selection after download completes.
+The complete dashboard supports English, Polish and Swedish, independently of speech. The curated speech catalog offers Polish, English, German, French, Spanish, Italian and Dutch. Recognition can use a fixed language or automatic detection. Whisper models: `tiny`, `base`, `small`, `medium`; Piper voices can be downloaded and previewed in the browser. Downloading a model does not switch the speaker to it; save the selection after download completes.
 
 Local commands follow **Whisper recognition language** and load a matching JSON catalog when available, otherwise English (`auto` always uses EN). This release includes PL, EN, DE, FR, ES, IT and NL catalogs for timers, conversation endings and HA synchronization. Your saved edits stay separate and survive catalog updates. In **Speech and rooms → Local voice commands**, the fields already contain the current phrases, time units and number words. Edit, remove or add lines and save; **Restore defaults** fills the selected language’s preset again. Each recognition language keeps its own saved profile, with shared settings or per-speaker overrides.
 
-The dashboard is PL/EN; local timer, conversation-ending and HA sync commands are PL/EN/DE/FR/ES/IT/NL. Music commands have separate PL/EN/DE/FR/ES/IT/NL catalogs. Recognition language (Whisper) and response language (Piper) are independent. See [built-in examples and customization](docs/en/voice-commands.md#built-in-examples).
+The dashboard is PL/EN/SV; local timer, conversation-ending and HA sync commands are PL/EN/DE/FR/ES/IT/NL. Music commands have separate PL/EN/DE/FR/ES/IT/NL catalogs. Recognition language (Whisper) and response language (Piper) are independent. See [built-in examples and customization](docs/en/voice-commands.md#built-in-examples).
 
 Customize timer creation/cancellation, ringing-stop, conversation-ending and HA device-sync phrases. Timer templates accept `{duration}` and optional `{name}`; time-unit and number-word lists are editable too. Older custom conversation-ending settings are migrated into the current command profiles without discarding user edits. [Examples and command settings](docs/en/voice-commands.md).
 
