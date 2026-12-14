@@ -2,6 +2,8 @@
 const fs=require('fs'),path=require('path'),acorn=require('acorn');
 const root=path.join(__dirname,'..'),normalize=s=>s.replace(/\s+/g,' ').trim();
 const catalog=JSON.parse(fs.readFileSync(path.join(root,'app/locales/ui.en.json'),'utf8'));
+const catalogSv=JSON.parse(fs.readFileSync(path.join(root,'app/locales/ui.sv.json'),'utf8'));
+if(JSON.stringify(Object.keys(catalog).sort())!==JSON.stringify(Object.keys(catalogSv).sort()))throw Error('English and Swedish catalogs must have identical keys');
 const required=new Set(),placeholder=s=>[...s.matchAll(/\{\d+\}/g)].map(m=>m[0]).sort();
 function add(text){text=normalize(text);if(text&&/[\p{L}]/u.test(text))required.add(text);}
 function html(source){for(const token of source.match(/<(?:[^>"']|"[^"]*"|'[^']*')*>|[^<]+/g)||[]){
@@ -23,9 +25,11 @@ for(const match of fs.readFileSync(path.join(root,'app/panel/index.html'),'utf8'
 const missing=[...required].filter(key=>typeof catalog[key]!=='string'||!catalog[key]);
 if(missing.length){console.error(JSON.stringify({missing},null,2));process.exit(1);}
 for(const [key,value]of Object.entries(catalog)){
- if(typeof value!=='string'||JSON.stringify(placeholder(key))!==JSON.stringify(placeholder(value)))throw Error('Invalid translation placeholders: '+key);
+ if(typeof value!=='string'||JSON.stringify(placeholder(key))!==JSON.stringify(placeholder(value)))throw Error('Invalid English placeholders: '+key);
+ const sv=catalogSv[key];
+ if(typeof sv!=='string'||!sv||JSON.stringify(placeholder(key))!==JSON.stringify(placeholder(sv)))throw Error('Invalid Swedish translation or placeholders: '+key);
 }
-const generated='/* Generated from app/locales/ui.en.json. */\nwindow.SPOOFOOGLE_I18N_EN='+JSON.stringify(catalog)+';\n';
+const generated='/* Generated from app/locales/ui.en.json and ui.sv.json. */\nwindow.SPOOFOOGLE_I18N_EN='+JSON.stringify(catalog)+';\nwindow.SPOOFOOGLE_I18N_SV='+JSON.stringify(catalogSv)+';\n';
 const output=path.join(root,'app/panel/i18n_catalog.js');
 if(process.argv.includes('--check')){if(!fs.existsSync(output)||fs.readFileSync(output,'utf8')!==generated)throw Error('Run npm run build:i18n');}
 else fs.writeFileSync(output,generated);

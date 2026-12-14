@@ -256,7 +256,7 @@ def _installation(project,worker,network,profile):
 
 def _summary(code,phase,flow):
  result={}
- for language in ('pl','en'):
+ for language in ('pl','en','sv'):
   catalog=_dict(Path(__file__).parent/'locales'/('setup_diagnostics.'+language+'.json'),Path(__file__).parent)
   templates=catalog.get('codes',{});templates=templates if isinstance(templates,dict) else {}
   text=templates.get(code) or catalog.get('fallback')
