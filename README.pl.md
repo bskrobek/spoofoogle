@@ -89,6 +89,7 @@ Dostawcę **i model wybierasz razem w Asystent AI → Połączenia**. Ten wybór
 | **Codex CLI**, domyślny | Zaloguj własne obsługiwane konto ChatGPT; wybierz model z listy CLI | Rzeczywiste okna limitów/odnowienia oraz tokeny dziś i z ostatnich siedmiu dni, jeśli CLI je udostępnia |
 | **OpenAI API** | Zapisz klucz OpenAI API i wybierz dostępny model | Link do rozliczeń OpenAI; bez odczytu salda zwykłym kluczem projektu |
 | **DeepSeek API** | Zapisz osobny klucz DeepSeek i wybierz dostępny model; początkowo `deepseek-flash` | Saldo i waluta konta odczytywane na żądanie |
+| **Ollama** | Brak klucza API dla lokalnego Ollama; dla Ollama Cloud ustaw `base_url` i opcjonalny `OLLAMA_API_KEY` | Domyślny punkt końcowy `http://localhost:11434/v1`; chmurowy punkt końcowy i token podane w konfiguracji i/lub zmiennej środowiskowej |
 
 Modele i klucze API są zachowywane osobno dla dostawców. **Usuń klucz API** usuwa tylko lokalnie zapisany klucz i nie przełącza backendu; bez zapisanego klucza przycisk jest nieaktywny. HA MCP jest opcjonalny dla wszystkich trzech backendów i ma niezależny formularz w Połączeniach.
 
