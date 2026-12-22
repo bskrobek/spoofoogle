@@ -19,9 +19,10 @@ def secret(root):
  value=_read(secret_path(root),{})
  return value if isinstance(value,dict) else {}
 
-API_DEFAULTS={'openai':{'model':DEFAULT_MODEL,'web_search':True},'deepseek':{'model':'deepseek-flash','web_search':False}}
+API_DEFAULTS={'openai':{'model':DEFAULT_MODEL,'web_search':True},'deepseek':{'model':'deepseek-flash','web_search':False},'ollama':{'model':'llama3:8b','web_search':False}}
 
-def api_provider(backend):return 'deepseek' if backend=='deepseek' else 'openai'
+def api_provider(backend):
+ return 'deepseek' if backend=='deepseek' else ('ollama' if backend=='ollama' else 'openai')
 
 def credential_name(backend):return 'deepseek_api_key' if api_provider(backend)=='deepseek' else 'api_key'
 
@@ -31,7 +32,10 @@ def credentials(root,backend=None):
 
 def config(root,backend=None):
  value=_read(shared_root(root)/'assistant_backend.json',{});backend=backend or value.get('backend','codex');provider=api_provider(backend);options=value.get(provider,{})
- return {'backend':backend,'model':options.get('model',API_DEFAULTS[provider]['model']),'web_search':options.get('web_search',API_DEFAULTS[provider]['web_search']) if provider=='openai' else False}
+ result={'backend':backend,'model':options.get('model',API_DEFAULTS[provider]['model']),'web_search':options.get('web_search',API_DEFAULTS[provider]['web_search']) if provider=='openai' else False}
+ if provider=='ollama':
+  result['base_url']=options.get('base_url','http://localhost:11434/v1')
+ return result
 
 def check_path(root,backend):return shared_root(root).parent/('runtime/'+api_provider(backend)+'_connection_check.json')
 
@@ -112,7 +116,7 @@ def save(root,data):
   current=public_state(root)
   if current['revision']!=expected:raise ValueError('Ustawienia AI zmieniły się. Odśwież panel przed zapisem.')
   backend=data.get('backend',config(root)['backend'])
-  if backend not in ('codex','openai','deepseek'):raise ValueError('Wybierz Codex CLI, OpenAI API lub DeepSeek API.')
+  if backend not in ('codex','openai','deepseek','ollama'):raise ValueError('Wybierz Codex CLI, OpenAI API, DeepSeek API lub Ollama.')
   if 'cli_model' in data:
    from agent_preferences import validate
    if backend!='codex':raise ValueError('Model Codex CLI dotyczy połączenia Codex CLI.')
@@ -142,14 +146,14 @@ def save(root,data):
   key=stored.get(name) or os.environ.get('DEEPSEEK_API_KEY' if provider=='deepseek' else 'OPENAI_API_KEY','')
  checked=None
  if backend in API_DEFAULTS:
-  if not key:raise ValueError('Najpierw podaj klucz API wybranego dostawcy.')
+  if provider!='ollama' and not key:raise ValueError('Najpierw podaj klucz API wybranego dostawcy.')
   if not current['dependencies_ready']:raise ValueError('Zainstaluj biblioteki API i MCP na serwerze.')
   from openai_api_backend import check_connection
-  checked=check_connection(root,options=proposed,key=key,connection=optional_mcp_connection(root,stored))
+  checked=check_connection(root,options=proposed,key=key,connection=optional_mcp_connection(root,stored)) if provider!='ollama' else None
  with config_lock(shared_root(root)):
   if public_state(root)['revision']!=expected:raise ValueError('Ustawienia AI zmieniły się podczas sprawdzania. Odśwież panel.')
   path=shared_root(root)/'assistant_backend.json';raw=_read(path,{})
-  raw.update(backend=backend);raw[provider]={k:proposed[k] for k in ('model','web_search')}
+  raw.update(backend=backend);raw[provider]={k:proposed[k] for k in ('model','web_search','base_url') if k in proposed}
   if 'cli_model' in data:raw['codex']={**raw.get('codex',{}),'model':data['cli_model']}
   _write(secret_path(root),stored,private=True);_write(path,raw)
   if checked:_write(check_path(root,provider),checked)
