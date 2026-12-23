@@ -49,9 +49,13 @@ class Engine:
         from ha_local_assist import warm as warm_local_assist
         warm_local_assist(ROOT)
         backend_file=ROOT/'assistant_backend.json'
-        if backend_file.exists() and json.loads(backend_file.read_text(encoding='utf-8-sig')).get('backend')=='codex':
+        backend_name=json.loads(backend_file.read_text(encoding='utf-8-sig')).get('backend') if backend_file.exists() else None
+        if backend_name=='codex':
             from codex_session import warm
             warm()
+        elif backend_name=='gemini':
+            from gemini_api_backend import warm
+            warm(ROOT)
         self.header = (SOURCE / 'mic_flac_header.bin').read_bytes()
         self.whisper_model_name=load_speech_preferences(ROOT)['whisper_model']
         model_path=ROOT.parent/'models'/('whisper-'+self.whisper_model_name)
@@ -428,3 +432,5 @@ class Engine:
             close()
             from openai_api_backend import close as close_api
             close_api()
+            from gemini_api_backend import close as close_gemini
+            close_gemini()

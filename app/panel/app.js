@@ -58,7 +58,7 @@ function apiIssue(code){
  return issues[code]||{label:uiT('Błąd API'),message:code?uiT('Nie udało się uzyskać odpowiedzi API lub HA.'):uiT('Nie zapisano kodu wcześniejszego błędu API.'),kind:'red'};
 }
 
-function recentTable(turns,extended=false){if(!turns.length)return window.SpoofoogleI18n.htmlString('<div class="empty">Jeszcze nie ma wydarzeń głosowych.</div>');return uiH`<div class="table-wrap"><table class="activity-table"><thead><tr><th>Wydarzenie i transkrypcja</th><th>Obsługa</th><th>Whisper</th><th>Głos TTS</th>${extended?window.SpoofoogleI18n.htmlString('<th>Nasłuch</th>'):''}<th>Po nasłuchu</th><th>Wynik</th></tr></thead><tbody>${turns.slice().reverse().map(t=>{const local=t.route==='local_event'||t.route==='end',failed=t.error_type||t.ha_error||t.ai_error,issue=t.ai_error&&['openai','deepseek'].includes(t.ai_backend)?apiIssue(t.ai_action_unconfirmed?'action_unconfirmed':t.ai_error_code):null;return uiH`<tr><td><div class="turn-label"><span class="little-icon">${icon(t.continuation?'wave':'mic')}</span><div>${esc(eventLabel(t))}<br><span class="subtle-label">${date(t.timestamp)} · #${esc(t.stream)}${t.device_name?' · '+esc(t.device_name):''}</span>${t.transcription_attempts?.length?t.transcription_attempts.map(a=>uiH`<p class="event-transcript"><span class="subtle-label">Przebieg ${a.pass} · beam ${a.pass===1?1:5}${a.accepted?'':uiT(' · odrzucony')}</span><br>„${esc(a.text)}”</p>`).join(''):t.transcript?uiH`<p class="event-transcript">„${esc(t.transcript)}”</p>`:uiH`<p class="subtle-label">${esc(missingTranscript(t))}</p>`}</div></div></td><td>${tag(local?uiT('Lokalnie'):t.route==='local'?uiT('Lokalne HA'):t.route==='ai'?(t.ai_backend==='deepseek'?'DeepSeek API':t.ai_backend==='openai'?'OpenAI API':'Codex'):uiT('Nieustalona'),local||t.route==='local'?'green':'neutral')}</td><td class="numeric">${sec(t.stt)} s${t.stt_retry_used?uiH`<br><span class="subtle-label">w tym ponownie ${sec(t.stt_retry)} s</span>`:''}</td><td class="numeric">${sec(t.tts)} s</td>${extended?uiH`<td class="numeric">${sec(t.capture)} s</td>`:''}<td class="numeric">${sec(t.processing)} s</td><td>${tag(issue?issue.label:failed?uiT('Sprawdź'):t.event==='stt_uncertain'?uiT('Poproszono o powtórzenie'):local?uiT('Zakończono'):t.delivery==='submitted'?uiT('Wysłano'):uiT('Sprawdź'),issue?issue.kind:failed?'red':local||t.delivery==='submitted'?'green':'amber')}${issue?uiH`<small class="activity-api-error">${esc(issue.message)}</small>`:''}</td></tr>`;}).join('')}</tbody></table></div>`;}
+function recentTable(turns,extended=false){if(!turns.length)return window.SpoofoogleI18n.htmlString('<div class="empty">Jeszcze nie ma wydarzeń głosowych.</div>');return uiH`<div class="table-wrap"><table class="activity-table"><thead><tr><th>Wydarzenie i transkrypcja</th><th>Obsługa</th><th>Whisper</th><th>Głos TTS</th>${extended?window.SpoofoogleI18n.htmlString('<th>Nasłuch</th>'):''}<th>Po nasłuchu</th><th>Wynik</th></tr></thead><tbody>${turns.slice().reverse().map(t=>{const local=t.route==='local_event'||t.route==='end',failed=t.error_type||t.ha_error||t.ai_error,issue=t.ai_error&&['openai','deepseek','gemini'].includes(t.ai_backend)?apiIssue(t.ai_action_unconfirmed?'action_unconfirmed':t.ai_error_code):null;return uiH`<tr><td><div class="turn-label"><span class="little-icon">${icon(t.continuation?'wave':'mic')}</span><div>${esc(eventLabel(t))}<br><span class="subtle-label">${date(t.timestamp)} · #${esc(t.stream)}${t.device_name?' · '+esc(t.device_name):''}</span>${t.transcription_attempts?.length?t.transcription_attempts.map(a=>uiH`<p class="event-transcript"><span class="subtle-label">Przebieg ${a.pass} · beam ${a.pass===1?1:5}${a.accepted?'':uiT(' · odrzucony')}</span><br>„${esc(a.text)}”</p>`).join(''):t.transcript?uiH`<p class="event-transcript">„${esc(t.transcript)}”</p>`:uiH`<p class="subtle-label">${esc(missingTranscript(t))}</p>`}</div></div></td><td>${tag(local?uiT('Lokalnie'):t.route==='local'?uiT('Lokalne HA'):t.route==='ai'?(t.ai_backend==='deepseek'?'DeepSeek API':t.ai_backend==='openai'?'OpenAI API':t.ai_backend==='gemini'?'Gemini API':'Codex'):uiT('Nieustalona'),local||t.route==='local'?'green':'neutral')}</td><td class="numeric">${sec(t.stt)} s${t.stt_retry_used?uiH`<br><span class="subtle-label">w tym ponownie ${sec(t.stt_retry)} s</span>`:''}</td><td class="numeric">${sec(t.tts)} s</td>${extended?uiH`<td class="numeric">${sec(t.capture)} s</td>`:''}<td class="numeric">${sec(t.processing)} s</td><td>${tag(issue?issue.label:failed?uiT('Sprawdź'):t.event==='stt_uncertain'?uiT('Poproszono o powtórzenie'):local?uiT('Zakończono'):t.delivery==='submitted'?uiT('Wysłano'):uiT('Sprawdź'),issue?issue.kind:failed?'red':local||t.delivery==='submitted'?'green':'amber')}${issue?uiH`<small class="activity-api-error">${esc(issue.message)}</small>`:''}</td></tr>`;}).join('')}</tbody></table></div>`;}
 
 function chart(turns){
  const list=turns.filter(t=>t.delivery==='submitted'&&!t.error_type).slice(-6);
@@ -517,6 +517,7 @@ function aiAccountUsageContent(provider){
  const cached=accountUsageCache[provider],value=cached?.revision===state.ai_backend?.revision?cached:null,loading=accountUsageBusy.has(provider),number=value=>Number(value).toLocaleString(window.SpoofoogleI18n.locale,{maximumFractionDigits:6});
  let content='';
  if(provider==='openai')content=uiH`<p>Zwykły klucz OpenAI API nie udostępnia tu salda. Koszty organizacji wymagają osobnego klucza administracyjnego.</p><a href="https://platform.openai.com/settings/organization/billing/overview" target="_blank" rel="noopener noreferrer">Rozliczenia OpenAI ↗</a>`;
+ else if(provider==='gemini')content=uiH`<p>Gemini API nie udostępnia tutaj salda ani limitów. Koszty sprawdzisz w konsoli Google AI Studio.</p><a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer">Google AI Studio ↗</a>`;
  else if(value?.status==='ok'){
   if(provider==='deepseek')content=uiH`<p>${value.balances.map(balance=>uiH`<strong>${esc(balance.total_balance)} ${esc(balance.currency)}</strong>`).join(' · ')} · ${value.available?uiT('Środki dostępne'):uiT('Brak dostępnych środków')}</p><p class="muted">Saldo konta DeepSeek. Dostawca nie zwraca tu kosztów dziennych ani tygodniowych.</p>`;
   else{
@@ -529,7 +530,7 @@ function aiAccountUsageContent(provider){
  else if(value?.error_code)content=uiH`<p><strong>${esc(apiIssue(value.error_code).label)}</strong> · ${esc(apiIssue(value.error_code).message)}</p>`;
  else if(value)content=uiH`<p>Nie udało się odczytać salda lub limitów. Sprawdź logowanie, klucz i wersję Codex CLI.</p>`;
  else content=uiH`<p class="muted">Odczyt dotyczy zapisanego konta dostawcy. Nie wykonuje pytania AI ani poleceń HA.</p>`;
- return uiH`<h3>Saldo i limity</h3>${content}${provider!=='openai'?uiH`<div class="voice-actions"><button type="button" class="button secondary" data-account-usage ${loading?'disabled':''}>${loading?uiT('Odczytywanie…'):uiT('Odśwież saldo / limity')}</button></div>`:''}`;
+ return uiH`<h3>Saldo i limity</h3>${content}${['codex','deepseek'].includes(provider)?uiH`<div class="voice-actions"><button type="button" class="button secondary" data-account-usage ${loading?'disabled':''}>${loading?uiT('Odczytywanie…'):uiT('Odśwież saldo / limity')}</button></div>`:''}`;
 }
 $('#main').addEventListener('click',async event=>{
  if(!event.target.closest('[data-account-usage]'))return;
@@ -542,15 +543,19 @@ $('#main').addEventListener('click',async event=>{
 
 let apiModelCatalog=null,apiModelsRevision=null,apiModelsLoading=false,apiModelsProvider=null;
 
-function apiProfile(provider){const b=state.ai_backend||{};return b.providers?.[provider]||{...b,backend:provider,model:provider==='deepseek'?'deepseek-flash':b.model,api_key_configured:provider==='deepseek'?false:b.api_key_configured};}
+function apiProvider(value){return ['openai','deepseek','gemini'].includes(value)?value:'openai';}
+function apiDefaultModel(provider){return {openai:'gpt-6.2-sol',deepseek:'deepseek-flash',gemini:'gemini-3.5-flash-lite'}[provider]||'gpt-6.2-sol';}
+function apiKeyPlaceholder(provider){return provider==='gemini'?'AIza… / AQ.…':'sk-…';}
+function apiProfile(provider){const b=state.ai_backend||{};return b.providers?.[provider]||{...b,backend:provider,model:apiDefaultModel(provider),api_key_configured:false,api_key_saved:false};}
 function apiModelOptions(b,chosen=b.model){
- const provider=b.backend==='deepseek'?'deepseek':'openai';
- const values=[...(apiModelsProvider===provider&&apiModelCatalog?apiModelCatalog:provider==='deepseek'?['deepseek-flash','deepseek-v4-pro']:[])];if(chosen&&!values.includes(chosen))values.unshift(chosen);
+ const provider=apiProvider(b.backend);
+ const fallback=provider==='deepseek'?['deepseek-flash','deepseek-v4-pro']:provider==='gemini'?['gemini-3.5-flash-lite','gemini-3.5-flash','gemini-flash-latest']:[];
+ const values=[...(apiModelsProvider===provider&&apiModelCatalog?apiModelCatalog:fallback)];if(chosen&&!values.includes(chosen))values.unshift(chosen);
  return values.map(name=>uiH`<option value="${esc(name)}" ${name===chosen?'selected':''}>${esc(name)}</option>`).join('');
 }
 
 function aiBackendStatus(){
- const b=state.ai_backend||{},auth=state.codex_auth||{},apiMode=['openai','deepseek'].includes(b.backend);
+ const b=state.ai_backend||{},auth=state.codex_auth||{},apiMode=['openai','deepseek','gemini'].includes(b.backend);
  const draft=$('#ai-provider')?.value,pending=draft&&draft!==b.backend;
  const failure=b.providers?.[draft||b.backend]?.last_error;
  if(failure){const issue=apiIssue(failure.error_code);return uiH`<span class="tag ${issue.kind}">${esc(issue.label)}</span><small class="muted">${esc(issue.message)}</small>`;}
@@ -562,8 +567,8 @@ function updateAiBackendStatus(){const container=$('#ai-backend-status');if(cont
 function aiBackendForm(includeMcp=true){
  const b=state.ai_backend;
  if(!b)return window.SpoofoogleI18n.htmlString('<div class="info-banner">Przeładuj serwer panelu, aby skonfigurować backend API.</div>');
- const apiMode=['openai','deepseek'].includes(b.backend),provider=b.backend==='deepseek'?'deepseek':'openai',profile=b.providers?.[provider]||b;
- return (includeMcp?mcpConnectionForm(b):'')+uiH`<form class="card form-card ai-backend-form" id="ai-backend-form" data-backend-revision="${esc(b.revision)}"><h2>Backend AI dla całego domu</h2><div id="ai-backend-status" class="mcp-connection-status">${aiBackendStatus()}</div><p class="muted">Wybór dotyczy wszystkich głośników. Każdy zachowuje własną historię, pokój i kontekst. Proste polecenia nadal mogą być obsługiwane lokalnie przez HA.</p><div class="field"><label for="ai-provider">Sposób połączenia</label><select id="ai-provider" name="backend"><option value="codex" ${!apiMode?'selected':''}>Codex CLI</option><option value="openai" ${b.backend==='openai'?'selected':''}>OpenAI API</option><option value="deepseek" ${b.backend==='deepseek'?'selected':''}>DeepSeek API</option></select></div><section id="codex-auth-controls" ${apiMode?'hidden':''}><div id="codex-auth-content">${codexAuthContent()}</div><div class="field" id="cli-model-field" ><label for="cli-model">Model Codex CLI</label><select id="cli-model" name="cli_model">${cliModelOptions(b.cli_model||'')}</select><button type="button" class="text-button" data-cli-models>Odśwież modele</button><small id="cli-model-status">Lista modeli pochodzi z zalogowanego Codexa. Wybrany model jest wspólny dla wszystkich głośników.</small></div></section><fieldset id="openai-fields" data-provider="${provider}" ${apiMode?'':'hidden disabled'}><div class="settings-grid"><div class="field"><label for="api-model">Model API</label><select id="api-model" name="model" required>${apiModelOptions({...profile,backend:provider})}</select><div class="voice-actions api-model-actions"><button type="button" class="text-button" data-api-models>Odśwież modele</button><button type="button" class="text-button" data-api-effort-focus>Ustaw effort ↓</button></div><small id="api-model-status">Lista modeli dotyczy wybranego dostawcy i klucza.</small></div><div class="field"><label for="openai-api-key">Klucz API</label><input id="openai-api-key" name="api_key" type="password" autocomplete="new-password" maxlength="2048" placeholder="${profile.api_key_configured?uiT('Klucz jest zapisany · puste pole zachowuje klucz'):'sk-…'}"><small id="api-key-status">${profile.api_key_configured?uiT('Klucz jest skonfigurowany.'):uiT('Brak klucza API.')}</small><small>Nigdy nie odsyłamy klucza do przeglądarki.</small><div class="voice-actions"><button type="button" class="button secondary" data-delete-api-key disabled>Usuń klucz API</button></div><small id="api-key-delete-note"></small></div><div class="field"><label class="toggle-field" id="api-web-search-field"><input name="web_search" type="checkbox" ${profile.web_search?'checked':''}> Wyszukiwanie w internecie przez OpenAI API</label></div></div><p class="muted" id="api-provider-note"></p><p class="muted">HA jest opcjonalny. Klucze i modele OpenAI oraz DeepSeek są zapisywane osobno.</p><p class="muted">API jest rozliczane przez wybranego dostawcę. Test sprawdza dostęp do modelu i MCP, bez wykonywania poleceń w domu; nie sprawdza salda ani odpowiedzi głosowej.</p><div class="voice-actions"><button type="button" class="button secondary" data-api-check>Sprawdź API i MCP</button></div></fieldset>${aiAccountUsage()}<p id="ai-backend-error" role="alert" class="form-error"></p><div class="save-row"><span>Ustawienia dostawcy są wspólne</span><button type="submit" class="button primary">Zapisz backend AI</button></div></form>`;
+ const apiMode=['openai','deepseek','gemini'].includes(b.backend),provider=apiProvider(b.backend),profile=b.providers?.[provider]||b;
+ return (includeMcp?mcpConnectionForm(b):'')+uiH`<form class="card form-card ai-backend-form" id="ai-backend-form" data-backend-revision="${esc(b.revision)}"><h2>Backend AI dla całego domu</h2><div id="ai-backend-status" class="mcp-connection-status">${aiBackendStatus()}</div><p class="muted">Wybór dotyczy wszystkich głośników. Każdy zachowuje własną historię, pokój i kontekst. Proste polecenia nadal mogą być obsługiwane lokalnie przez HA.</p><div class="field"><label for="ai-provider">Sposób połączenia</label><select id="ai-provider" name="backend"><option value="codex" ${!apiMode?'selected':''}>Codex CLI</option><option value="openai" ${b.backend==='openai'?'selected':''}>OpenAI API</option><option value="deepseek" ${b.backend==='deepseek'?'selected':''}>DeepSeek API</option><option value="gemini" ${b.backend==='gemini'?'selected':''}>Gemini API</option></select></div><section id="codex-auth-controls" ${apiMode?'hidden':''}><div id="codex-auth-content">${codexAuthContent()}</div><div class="field" id="cli-model-field" ><label for="cli-model">Model Codex CLI</label><select id="cli-model" name="cli_model">${cliModelOptions(b.cli_model||'')}</select><button type="button" class="text-button" data-cli-models>Odśwież modele</button><small id="cli-model-status">Lista modeli pochodzi z zalogowanego Codexa. Wybrany model jest wspólny dla wszystkich głośników.</small></div></section><fieldset id="openai-fields" data-provider="${provider}" ${apiMode?'':'hidden disabled'}><div class="settings-grid"><div class="field"><label for="api-model">Model API</label><select id="api-model" name="model" required>${apiModelOptions({...profile,backend:provider})}</select><div class="voice-actions api-model-actions"><button type="button" class="text-button" data-api-models>Odśwież modele</button><button type="button" class="text-button" data-api-effort-focus>Ustaw effort ↓</button></div><small id="api-model-status">Lista modeli dotyczy wybranego dostawcy i klucza.</small></div><div class="field"><label for="openai-api-key">Klucz API</label><input id="openai-api-key" name="api_key" type="password" autocomplete="new-password" maxlength="2048" placeholder="${profile.api_key_configured?uiT('Klucz jest zapisany · puste pole zachowuje klucz'):apiKeyPlaceholder(provider)}"><small id="api-key-status">${profile.api_key_configured?uiT('Klucz jest skonfigurowany.'):uiT('Brak klucza API.')}</small><small>Nigdy nie odsyłamy klucza do przeglądarki.</small><div class="voice-actions"><button type="button" class="button secondary" data-delete-api-key disabled>Usuń klucz API</button></div><small id="api-key-delete-note"></small></div><div class="field"><label class="toggle-field" id="api-web-search-field"><input name="web_search" type="checkbox" ${profile.web_search?'checked':''}> Wyszukiwanie w internecie przez OpenAI API</label></div></div><p class="muted" id="api-provider-note"></p><p class="muted">HA jest opcjonalny. Klucze i modele OpenAI, DeepSeek oraz Gemini są zapisywane osobno.</p><p class="muted">API jest rozliczane przez wybranego dostawcę. Test sprawdza dostęp do modelu i MCP, bez wykonywania poleceń w domu; nie sprawdza salda ani odpowiedzi głosowej.</p><div class="voice-actions"><button type="button" class="button secondary" data-api-check>Sprawdź API i MCP</button></div></fieldset>${aiAccountUsage()}<p id="ai-backend-error" role="alert" class="form-error"></p><div class="save-row"><span>Ustawienia dostawcy są wspólne</span><button type="submit" class="button primary">Zapisz backend AI</button></div></form>`;
 }
 
 function syncAiProviderCards(){
@@ -577,20 +582,20 @@ function syncAiProviderFields(){
  const provider=$('#ai-provider'),fields=$('#openai-fields');if(!provider||!fields)return;
  syncAiProviderCards();
  const usage=$('#ai-account-usage');if(usage)replaceChangedContent(usage,aiAccountUsageContent(provider.value));
- const apiMode=['openai','deepseek'].includes(provider.value),chosen=provider.value==='deepseek'?'deepseek':'openai',profile=apiProfile(chosen);
+ const apiMode=['openai','deepseek','gemini'].includes(provider.value),chosen=apiProvider(provider.value),profile=apiProfile(chosen);
  if(fields.dataset.provider!==chosen){
   fields.dataset.provider=chosen;$('#openai-api-key').value='';
   $('#api-model').innerHTML=apiModelOptions(profile);fields.querySelector('[name=web_search]').checked=!!profile.web_search;
  }
  fields.hidden=!apiMode;fields.disabled=!apiMode;const auth=$('#codex-auth-controls');if(auth)auth.hidden=apiMode;
  const cliModelField=$('#cli-model-field');if(cliModelField)cliModelField.hidden=apiMode;
- const web=$('#api-web-search-field');if(web){web.hidden=chosen==='deepseek';web.querySelector('input').disabled=chosen==='deepseek';}
- $('#openai-api-key').placeholder=profile.api_key_configured?uiT('Klucz jest zapisany · puste pole zachowuje klucz'):'sk-…';
+ const web=$('#api-web-search-field');if(web){web.hidden=chosen!=='openai';web.querySelector('input').disabled=chosen!=='openai';}
+ $('#openai-api-key').placeholder=profile.api_key_configured?uiT('Klucz jest zapisany · puste pole zachowuje klucz'):apiKeyPlaceholder(chosen);
  setStableText($('#api-key-status'),profile.api_key_configured?uiT('Klucz jest skonfigurowany.'):uiT('Brak klucza API.'));
  const remove=$('[data-delete-api-key]');if(remove)remove.disabled=!(profile.api_key_saved??profile.api_key_source==='file');
  setStableText($('#api-key-delete-note'),profile.api_key_source==='environment'?uiT('Klucz ze środowiska serwera — nie można usunąć go z panelu.'):'');
- setStableText($('#api-provider-note'),chosen==='deepseek'?uiT('DeepSeek: Niski wyłącza rozumowanie, Średni używa low, Wysoki używa high. Wyszukiwanie WWW nie jest dostępne w tej integracji.'):uiT('Effort OpenAI API ustawisz w sekcji Odpowiedzi.'));
- const effortLabel=$('label[for="effort"]');if(effortLabel)setStableText(effortLabel,apiMode?(chosen==='deepseek'?'Effort DeepSeek API':'Effort OpenAI API'):'Effort Codex CLI');
+ setStableText($('#api-provider-note'),chosen==='deepseek'?uiT('DeepSeek: Niski wyłącza rozumowanie, Średni używa low, Wysoki używa high. Wyszukiwanie WWW nie jest dostępne w tej integracji.'):chosen==='gemini'?uiT('Gemini: Effort steruje głębokością rozumowania w modelach 2.5 i 3. Wyszukiwanie WWW nie jest dostępne w tej integracji.'):uiT('Effort OpenAI API ustawisz w sekcji Odpowiedzi.'));
+ const effortLabel=$('label[for="effort"]');if(effortLabel)setStableText(effortLabel,apiMode?(chosen==='deepseek'?'Effort DeepSeek API':chosen==='gemini'?'Effort Gemini API':'Effort OpenAI API'):'Effort Codex CLI');
  if(!apiMode&&!cliModelsLoaded&&!cliModelsLoading)loadCliModels();
  const revision=chosen+':'+state.ai_backend?.revision;
  if(apiMode&&profile.api_key_configured&&apiModelsRevision!==revision&&!apiModelsLoading)loadApiModels();
@@ -598,7 +603,7 @@ function syncAiProviderFields(){
 
 async function loadApiModels(){
  if(apiModelsLoading||!$('#api-model'))return;
- const provider=$('#ai-provider')?.value==='deepseek'?'deepseek':'openai',profile=apiProfile(provider),key=$('#openai-api-key')?.value.trim()||'',revision=provider+':'+state.ai_backend?.revision;
+ const provider=apiProvider($('#ai-provider')?.value),profile=apiProfile(provider),key=$('#openai-api-key')?.value.trim()||'',revision=provider+':'+state.ai_backend?.revision;
  if(!key&&!profile.api_key_configured){$('#api-model-status').textContent=uiT('Wpisz klucz API i kliknij Odśwież modele. Klucz zostanie zapisany dopiero po zapisaniu backendu.');return;}
  apiModelsLoading=true;$('#api-model-status').textContent=uiT('Pobieranie modeli dostępnych dla klucza…');
  try{
@@ -638,7 +643,7 @@ $('#main').addEventListener('submit',async e=>{
  e.preventDefault();if(savingSettings)return;
  const f=e.target,v=new FormData(f),data={expected_revision:f.dataset.backendRevision,backend:v.get('backend')};
  if(data.backend==='codex')data.cli_model=String(v.get('cli_model')||'').trim();
- if(['openai','deepseek'].includes(data.backend)){
+ if(['openai','deepseek','gemini'].includes(data.backend)){
   data.api_provider=data.backend;
   Object.assign(data,{model:String(v.get('model')).trim(),web_search:data.backend==='openai'&&v.has('web_search')});
   for(const field of ['api_key'])if(String(v.get(field)||'').trim())data[field]=String(v.get(field)).trim();
@@ -788,8 +793,8 @@ $('#main').addEventListener('change',e=>{if(e.target.id==='whisper-model')update
 
 function pipelineRows(selected){
  const settings=state.settings||{},speech=settings.speech||{},ai=state.ai_backend||{},backend=ai.backend||settings.backend,missing=uiT('Brak danych');
- const provider={codex:'Codex CLI',openai:'OpenAI API',deepseek:'DeepSeek API'}[backend]||missing;
- const model=['openai','deepseek'].includes(backend)?(ai.providers?.[backend]?.model||ai.model):settings.model;
+ const provider={codex:'Codex CLI',openai:'OpenAI API',deepseek:'DeepSeek API',gemini:'Gemini API'}[backend]||missing;
+ const model=['openai','deepseek','gemini'].includes(backend)?(ai.providers?.[backend]?.model||ai.model):settings.model;
  const text=value=>typeof value==='string'&&value.trim()?value:missing;
  const language=code=>code==='auto'?uiT('Wykryj automatycznie'):code?(state.voice_catalog?.languages?.[code]||code):missing;
  const numeric=(value,suffix)=>typeof value==='number'&&Number.isFinite(value)?value.toLocaleString(window.SpoofoogleI18n.locale)+suffix:missing;

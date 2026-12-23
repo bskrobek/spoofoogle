@@ -19,27 +19,32 @@ Etykiety określają ustawienia wspólne, domyślne i nadpisania urządzenia. Se
 
 ## Połączenia AI i modele
 
-W **Asystent AI → Połączenia** wybierz **Codex CLI**, **OpenAI API** lub **DeepSeek API**, tam wybierz model i zapisz. Ten wybór dotyczy wszystkich głośników; rozmowy i kontekst pozostają osobne. Sama zmiana selektora nie aktywuje niezapisanego wyboru.
+W **Asystent AI → Połączenia** wybierz **Codex CLI**, **OpenAI API**, **DeepSeek API** lub **Gemini API**, tam wybierz model i zapisz. Ten wybór dotyczy wszystkich głośników; rozmowy i kontekst pozostają osobne. Sama zmiana selektora nie aktywuje niezapisanego wyboru.
 
 | Dostawca | Konfiguracja | Informacje o koncie |
 | --- | --- | --- |
 | Codex CLI, domyślny po instalacji | Zaloguj własne obsługiwane konto ChatGPT i odśwież listę dostępnych modeli | Okna limitów, terminy odnowienia i dzienne dane tokenów, jeśli obsługuje je zainstalowany CLI |
 | OpenAI API, eksperymentalny | Wpisz klucz OpenAI API, odśwież modele, wybierz model i zapisz | Link do rozliczeń OpenAI; zwykły klucz projektu nie udostępnia tu salda kredytów |
 | DeepSeek API, eksperymentalny | Wpisz osobny klucz DeepSeek, odśwież modele, wybierz model i zapisz | Saldo i waluta zwrócone przez DeepSeek |
+| Gemini API, eksperymentalny | Wpisz osobny klucz Google AI Studio, odśwież modele, wybierz model i zapisz | Link do Google AI Studio; Gemini API nie udostępnia tu salda ani limitów |
 
 Codex korzysta z istniejącego CLI lub przypiętej oficjalnej paczki instalatora po sprawdzeniu SHA-256. **Domyślny model Codexa** korzysta z konfiguracji CLI. Zapis wspólnego modelu ma pierwszeństwo przed dawnymi ustawieniami modelu poszczególnych głośników; aktualizacja zachowuje stare wybory do zapisania wspólnego modelu. Przegląd odczytuje rzeczywistą konfigurację.
 
-OpenAI i DeepSeek zachowują osobne klucze i wybory modeli. Puste pole klucza zachowuje zapisany klucz; przeglądarka nie otrzymuje jego wartości. **Usuń klucz API** usuwa tylko lokalnie zapisany klucz danego dostawcy, zachowując backend i model. Bez zapisanego klucza przycisk jest nieaktywny. Po usunięciu klucza aktywnego API dodaj nowy lub samodzielnie wybierz inny backend. Klucz ze środowiska zmienia się na serwerze. Usunięcie go z panelu nie unieważnia klucza u dostawcy.
+OpenAI, DeepSeek i Gemini zachowują osobne klucze i wybory modeli. Puste pole klucza zachowuje zapisany klucz; przeglądarka nie otrzymuje jego wartości. **Usuń klucz API** usuwa tylko lokalnie zapisany klucz danego dostawcy, zachowując backend i model. Bez zapisanego klucza przycisk jest nieaktywny. Po usunięciu klucza aktywnego API dodaj nowy lub samodzielnie wybierz inny backend. Klucz ze środowiska zmienia się na serwerze. Usunięcie go z panelu nie unieważnia klucza u dostawcy.
 
 Lista modeli i test dostępu korzystają z wybranego dostawcy/klucza. Udany test potwierdza dostęp do modelu i opcjonalnie narzędzi MCP, a nie środki ani słyszalną odpowiedź. **Połączono** odzwierciedla ostatni test albo logowanie Codexa; znany błąd API jest pokazywany osobno. Samo logowanie Codexa nie jest testem odpowiedzi. API jest rozliczane oddzielnie od ChatGPT. Wykonaj próbę głosową na własnym urządzeniu; testy adapterów nie potwierdzają zgodności fizycznych głośników z backendami API.
 
 ### Parametry odpowiedzi
 
-Effort i styl pozostają w **Odpowiedziach**, z wartościami domyślnymi lub nadpisaniem głośnika. OpenAI używa wybranego effortu. DeepSeek mapuje Niski na wyłączenie rozumowania (`none`), Średni na `low`, Wysoki na `high`. Wyższy effort może zwiększyć opóźnienie. Obsługiwane lokalne komendy HA/timerów są wykonywane przed AI; nieudane lub niepotwierdzone akcje domowe nie są automatycznie powtarzane ani przenoszone do innego dostawcy.
+Effort i styl pozostają w **Odpowiedziach**, z wartościami domyślnymi lub nadpisaniem głośnika. OpenAI używa wybranego effortu. DeepSeek mapuje Niski na wyłączenie rozumowania (`none`), Średni na `low`, Wysoki na `high`. Gemini mapuje Effort na `thinkingLevel` w modelach Gemini 3 (`minimal`/`low`/`medium`) i `thinkingBudget` w modelach Gemini 2.5. Wyższy effort może zwiększyć opóźnienie. Obsługiwane lokalne komendy HA/timerów są wykonywane przed AI; nieudane lub niepotwierdzone akcje domowe nie są automatycznie powtarzane ani przenoszone do innego dostawcy.
 
 ## DeepSeek API
 
 Utwórz własny klucz w [DeepSeek Platform](https://platform.deepseek.com/), wybierz **DeepSeek API**, odśwież modele i zapisz. Początkowy model to `deepseek-flash`; dostępność dla konta sprawdzaj przez zwróconą listę. Adapter używa [Responses API](https://api-docs.deepseek.com/guides/responses_api/) pod `https://api.deepseek.com`, z lokalnym wykonywaniem narzędzi HA MCP. Wyszukiwanie WWW DeepSeek nie jest włączone w tej integracji. Opcja wyszukiwania OpenAI dotyczy tylko OpenAI.
+
+## Gemini API
+
+Utwórz własny klucz w [Google AI Studio](https://aistudio.google.com/), wybierz **Gemini API**, odśwież modele i zapisz. Początkowy model to `gemini-3.5-flash-lite`; dostępność dla konta sprawdzaj przez zwróconą listę. Adapter używa API `:generateContent` pod `https://generativelanguage.googleapis.com/v1beta`, z lokalnym wykonywaniem narzędzi HA MCP i oczyszczaniem schematów deklaracji funkcji. Wyszukiwanie WWW nie jest włączone w tej integracji; opcja wyszukiwania OpenAI dotyczy tylko OpenAI.
 
 ## Saldo, limity i błędy API
 
@@ -48,12 +53,13 @@ Przycisk **Odśwież saldo / limity** odczytuje zapisane konto wybranego dostawc
 - **DeepSeek:** dostępne saldo, waluta i informacja o dostępności środków. Ten endpoint nie zwraca kosztów dziennych ani tygodniowych.
 - **Codex CLI:** rzeczywiste długości okien limitów i terminy odnowienia, zwykle pięć godzin i tydzień. Krótsze okno nie jest nazywane limitem dziennym. Gdy CLI to obsługuje, panel pokazuje tokeny dziś i z ostatnich siedmiu dni, według UTC. Dane obejmują inne sesje tego samego konta. Starszy CLI może udostępniać limity bez statystyk tokenów.
 - **OpenAI:** link do panelu rozliczeń. Organizacyjne Costs/Usage wymaga osobnego klucza administracyjnego; Spoofoogle o niego nie prosi i nie zapisuje go do tej funkcji.
+- **Gemini:** link do Google AI Studio. Gemini API nie udostępnia salda ani limitów konta na tym endpoincie.
 
 Aktywność i Diagnostyka rozróżniają **Brak środków API**, **Limit wydatków**, **Środki / limit API**, **Limit zapytań**, odrzucony klucz, niedostępny model, przekroczenie czasu i awarię dostawcy. Odpowiednie komunikaty głosowe obsługują siedem języków odpowiedzi. Znany błąd wpływa na stan połączenia; zmiana klucza unieważnia ten status, a udana odpowiedź głosowego API go usuwa. Test dostępu do modelu nie usuwa błędu salda. Starszy wpis bez kodu pozostaje ogólnym błędem API. Po wysłaniu akcji HA pierwszeństwo ma brak potwierdzenia jej wykonania: przed ponowieniem sprawdź stan urządzenia. [Rozwiązywanie problemów](troubleshooting.md#środki-api-i-limity-zapytań).
 
 ## Home Assistant
 
-HA jest opcjonalny dla wszystkich trzech backendów. Bez niego przygotuj głośnik z wyborem **Na razie bez Home Assistant**, do rozmów i natywnych timerów. Każde urządzenie nadal wymaga sparowania w Google Home, własnego bootstrap/OAuth i słyszalnego testu.
+HA jest opcjonalny dla wszystkich backendów AI. Bez niego przygotuj głośnik z wyborem **Na razie bez Home Assistant**, do rozmów i natywnych timerów. Każde urządzenie nadal wymaga sparowania w Google Home, własnego bootstrap/OAuth i słyszalnego testu.
 
 Wspólny formularz MCP jest w **Asystent AI → Połączenia**. Używaj jednego zgodnego [serwera ha-mcp](https://github.com/homeassistant-ai/ha-mcp) z interfejsem `ha_*` opisanym w [README](../../README.pl.md#wymagania). Wbudowana integracja MCP w HA nie jest jego bezpośrednim zamiennikiem. Pomoc **Skąd wziąć adres HA-MCP?** opisuje oba warianty:
 
@@ -64,7 +70,7 @@ Wspólny formularz MCP jest w **Asystent AI → Połączenia**. Używaj jednego 
 
 Wklej cały URL z tajną ścieżką. Typowy wariant z tajnym URL pozostawia Bearer pusty; inny zgodny serwer może wymagać tokenu. Adres panelu HA ani sam host/port nie są endpointem. Puste pole zapisanego URL zachowuje adres; zmiana adresu bez tokenu usuwa stary token. Zapisz i sprawdź dostęp: **Połączono** pojawia się po udanym teście bieżącego połączenia. Zmiana danych unieważnia test. Po zmianie MCP uruchom ponownie obsługę działających głośników.
 
-To samo połączenie służy lokalnemu HA, Codex CLI i obu adapterom API. Po udanym teście MCP **Preferuj lokalne Home Assistant** włącza się, jeśli nie zapisano wcześniej wyboru; jawne wyłączenie jest zachowane. Bez potwierdzonego połączenia nie włącza się automatycznie. Udostępnij wybrane encje Assistowi dla natywnej ścieżki lokalnej; to nie ogranicza wszystkich narzędzi MCP. [Pełna instrukcja HA](first-run.md#połączenie-z-home-assistant).
+To samo połączenie służy lokalnemu HA, Codex CLI i wszystkim adapterom API. Po udanym teście MCP **Preferuj lokalne Home Assistant** włącza się, jeśli nie zapisano wcześniej wyboru; jawne wyłączenie jest zachowane. Bez potwierdzonego połączenia nie włącza się automatycznie. Udostępnij wybrane encje Assistowi dla natywnej ścieżki lokalnej; to nie ogranicza wszystkich narzędzi MCP. [Pełna instrukcja HA](first-run.md#połączenie-z-home-assistant).
 
 ## Głośniki, nazwy, pokoje i firmware
 
@@ -114,7 +120,7 @@ Nazwę asystenta (domyślnie **Spoofoogle**) i neutralną/żeńską/męską form
 
 Domyślnie używamy Celsjuszy, 24 h, formy neutralnej i strefy `server`. `server` oznacza strefę systemu serwera Spoofoogle — może to być UTC. Nie zgadujemy lokalizacji głośnika ani nie pobieramy strefy HA. Możesz wpisać nazwę IANA, np. `Europe/Warsaw`. Zmiany czasu letniego i zimowego wynikają z bazy stref. Każde pytanie AI dostaje aktualny czas lokalny, przesunięcie UTC i żądany format. Preferencje nie zmieniają zegara serwera ani konfiguracji urządzeń.
 
-Codex CLI, OpenAI i DeepSeek otrzymują te same preferencje w rzeczywistych instrukcjach. Zmiany obowiązują od następnego pytania; trwała sesja Codexa odświeża instrukcje, gdy jest to potrzebne. Model może popełnić błąd mimo instrukcji. Lokalne odpowiedzi temperatury HA z jawną, obsługiwaną jednostką C/F są również formatowane do wybranej jednostki, bez zmieniania wartości czujnika. Gotowe odpowiedzi HA o godzinie/dacie pochodzą z HA i stosują jego konfigurację; preferencja zegara AI dotyczy odpowiedzi AI.
+Codex CLI, OpenAI, DeepSeek i Gemini otrzymują te same preferencje w rzeczywistych instrukcjach. Zmiany obowiązują od następnego pytania; trwała sesja Codexa odświeża instrukcje, gdy jest to potrzebne. Model może popełnić błąd mimo instrukcji. Lokalne odpowiedzi temperatury HA z jawną, obsługiwaną jednostką C/F są również formatowane do wybranej jednostki, bez zmieniania wartości czujnika. Gotowe odpowiedzi HA o godzinie/dacie pochodzą z HA i stosują jego konfigurację; preferencja zegara AI dotyczy odpowiedzi AI.
 
 Fabryczne instrukcje systemowe mają warianty PL/EN/DE/FR/ES/IT/NL wybierane według **języka odpowiedzi Pipera**, niezależnie od języka panelu i rozpoznawania Whispera. Własne instrukcje i fakty domu pozostają w oryginalnym brzmieniu. Fabryczna instrukcja techniczna nie jest już pokazywana jako edytowalne fakty domu. W zwykłej instalacji wspólne fakty są zapisane osobno od kodu, więc ich edycja nie zmienia fabrycznego pliku instrukcji. Podgląd rzeczywistego kontekstu pokazuje instrukcje faktycznie przekazywane backendowi.
 

@@ -36,7 +36,7 @@ Rzeczywisty panel z **syntetycznymi danymi demonstracyjnymi**. Zrzuty są ilustr
 
 [![Jak działa Spoofoogle - otwórz diagram w pełnym rozmiarze](docs/assets/how-it-works-pl.svg)](docs/assets/how-it-works-pl.svg)
 
-Rozpoznawanie i synteza mowy działają lokalnie. AI w chmurze może korzystać z Codex CLI, OpenAI API lub DeepSeek API; domyślny po instalacji jest Codex CLI. Timery natywne korzystają z protokołu timerów głośnika. Diagram pokazuje główny przepływ, bez wszystkich etapów transportu; odpowiedzi nie korzystają z Cast TTS.
+Rozpoznawanie i synteza mowy działają lokalnie. AI w chmurze może korzystać z Codex CLI, OpenAI API, DeepSeek API lub Gemini API; domyślny po instalacji jest Codex CLI. Timery natywne korzystają z protokołu timerów głośnika. Diagram pokazuje główny przepływ, bez wszystkich etapów transportu; odpowiedzi nie korzystają z Cast TTS.
 
 Przerywana ramka obejmuje Twój serwer Linux i sieć lokalną; AI w chmurze znajduje się poza nią. Panel WWW służy do konfiguracji i diagnostyki. Wybrany klient AI korzysta ze zgodnych narzędzi Home Assistant przez MCP; HA jest opcjonalny do rozmów i natywnych timerów.
 
@@ -47,7 +47,7 @@ Przerywana ramka obejmuje Twój serwer Linux i sieć lokalną; AI w chmurze znaj
 - Stale włączony host Linux: Ubuntu 24.04+ lub Debian 13, Python 3.12+, systemd i prywatna sieć IPv4 LAN.
 - Serwer i głośniki w tej samej sieci lokalnej, działające mDNS i bezpośrednia komunikacja. Sieć gościnna, izolacja klientów i routowane VLAN-y wymagają dodatkowej konfiguracji.
 - Opcjonalnie, do sterowania domem przez HA i powiązania pokoi HA: Home Assistant z głośnikami wykrytymi przez Google Cast oraz zgodny serwer HA MCP udostępniający `ha_search`, `ha_get_state`, `ha_call_service`, `ha_get_device`, `ha_list_floors_areas`, `ha_set_device`, `ha_set_area_or_floor` i `ha_get_skill_guide`. Sama wbudowana integracja MCP w HA nie zapewnia tego samego zestawu narzędzi.
-- Codex CLI z własnym obsługiwanym logowaniem ChatGPT (domyślny backend; instalowany automatycznie, jeśli go brakuje). OpenAI API i DeepSeek API są opcjami z osobnym rozliczeniem.
+- Codex CLI z własnym obsługiwanym logowaniem ChatGPT (domyślny backend; instalowany automatycznie, jeśli go brakuje). OpenAI API, DeepSeek API i Gemini API są opcjami z osobnym rozliczeniem.
 - Internet do instalacji zależności, pobrania modeli, AI i jednorazowego pobrania własnej konfiguracji głośnika po wyraźnym uruchomieniu tego etapu. Whisper i Piper działają lokalnie. Cały asystent nie jest w pełni offline.
 
 Na początek zalecany jest procesor x86-64. Zużycie RAM zależy od wybranych modeli Whisper/Piper i liczby jednocześnie przetwarzanych wypowiedzi; sama liczba skonfigurowanych głośników nie określa wymaganej pamięci. ARM64 zależy od dostępności pakietów i wydajności CPU.
@@ -89,8 +89,9 @@ Dostawcę **i model wybierasz razem w Asystent AI → Połączenia**. Ten wybór
 | **Codex CLI**, domyślny | Zaloguj własne obsługiwane konto ChatGPT; wybierz model z listy CLI | Rzeczywiste okna limitów/odnowienia oraz tokeny dziś i z ostatnich siedmiu dni, jeśli CLI je udostępnia |
 | **OpenAI API** | Zapisz klucz OpenAI API i wybierz dostępny model | Link do rozliczeń OpenAI; bez odczytu salda zwykłym kluczem projektu |
 | **DeepSeek API** | Zapisz osobny klucz DeepSeek i wybierz dostępny model; początkowo `deepseek-flash` | Saldo i waluta konta odczytywane na żądanie |
+| **Gemini API** | Zapisz osobny klucz Google AI Studio i wybierz dostępny model Gemini/Gemma; początkowo `gemini-3.5-flash-lite` | Link do Google AI Studio; Gemini API nie udostępnia tu salda ani limitów |
 
-Modele i klucze API są zachowywane osobno dla dostawców. **Usuń klucz API** usuwa tylko lokalnie zapisany klucz i nie przełącza backendu; bez zapisanego klucza przycisk jest nieaktywny. HA MCP jest opcjonalny dla wszystkich trzech backendów i ma niezależny formularz w Połączeniach.
+Modele i klucze API są zachowywane osobno dla dostawców. **Usuń klucz API** usuwa tylko lokalnie zapisany klucz i nie przełącza backendu; bez zapisanego klucza przycisk jest nieaktywny. HA MCP jest opcjonalny dla wszystkich backendów AI i ma niezależny formularz w Połączeniach.
 
 **Połączono** oznacza logowanie Codexa albo udany test dostępu do API, a nie słyszalną odpowiedź czy dostępne środki. Błędy rozliczeń, limity zapytań i odrzucony klucz mają konkretne opisy w aktywności, diagnostyce, stanie połączenia i mowie. Odczyty salda/limitów mają cache 60 sekund; dane Codexa dotyczą całego konta, nie tylko Spoofoogle. [Konfiguracja i informacje o koncie](docs/pl/configuration.md).
 
@@ -114,7 +115,7 @@ Fabryczne komunikaty głosowe są w [katalogu komunikatów systemowych](app/asse
 
 ## Preferencje i instrukcje asystenta
 
-Nazwę i formę wypowiedzi asystenta ustawisz w **Asystent AI → Kontekst**, a Celsjusze/Fahrenheity, format 12/24 h i strefę serwera lub IANA w **Odpowiedziach**. Wspólne ustawienia i nadpisania głośników trafiają do tego samego kontekstu Codex CLI, OpenAI i DeepSeek. Nazwa wpływa na odpowiedzi; wybudzanie nadal używa **Hey Google**, a głos wynika z wybranego modelu Pipera.
+Nazwę i formę wypowiedzi asystenta ustawisz w **Asystent AI → Kontekst**, a Celsjusze/Fahrenheity, format 12/24 h i strefę serwera lub IANA w **Odpowiedziach**. Wspólne ustawienia i nadpisania głośników trafiają do tego samego kontekstu Codex CLI, OpenAI, DeepSeek i Gemini. Nazwa wpływa na odpowiedzi; wybudzanie nadal używa **Hey Google**, a głos wynika z wybranego modelu Pipera.
 
 Bazowe instrukcje są widoczne w Kontekście. Odblokuj je do edycji i zapisz albo przywróć fabryczne jako wersję roboczą przed zapisem. Każdy język odpowiedzi zachowuje własną wersję w danych użytkownika. Fabryczne instrukcje bazowe, preferencje asystenta i zasady API mają zestawy PL/EN/DE/FR/ES/IT/NL wybierane według języka odpowiedzi. Dopiero brak katalogu oznacza EN. Fakty o domu są osobne od instrukcji bazowych i automatycznych danych urządzenia/czasu. [Szczegóły ustawień](docs/pl/configuration.md).
 

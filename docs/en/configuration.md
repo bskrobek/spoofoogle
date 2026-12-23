@@ -19,27 +19,32 @@ Scope labels identify installation-wide settings, **Shared speaker settings** (u
 
 ## AI connections and models
 
-Choose **Codex CLI**, **OpenAI API** or **DeepSeek API** in **AI Assistant → Connections**, select the model there and save. This choice applies to every speaker; conversations and context remain separate. Changing the dropdown alone does not activate the draft.
+Choose **Codex CLI**, **OpenAI API**, **DeepSeek API** or **Gemini API** in **AI Assistant → Connections**, select the model there and save. This choice applies to every speaker; conversations and context remain separate. Changing the dropdown alone does not activate the draft.
 
 | Provider | Setup | Account information |
 | --- | --- | --- |
 | Codex CLI, installation default | Sign in with your own supported ChatGPT account; refresh the available model list | Quota windows, reset times and daily token data when supported by the installed CLI |
 | OpenAI API, experimental | Enter an OpenAI API key, refresh models, select one and save | Link to OpenAI billing; the normal project key does not expose a credit balance here |
 | DeepSeek API, experimental | Enter a separate DeepSeek key, refresh models, select one and save | Balance and currency returned by DeepSeek |
+| Gemini API, experimental | Enter a separate Google AI Studio key, refresh models, select one and save | Link to Google AI Studio; Gemini API does not expose balance or limits here |
 
 Codex keeps an existing CLI or uses the installer’s pinned official package with SHA-256 verification. **Default Codex model** follows the CLI configuration. Saving a shared Codex model takes precedence over legacy per-speaker model overrides; upgrades leave old choices effective until a shared model is saved. The overview reads the effective configuration.
 
-OpenAI and DeepSeek retain separate keys and model choices. An empty key field preserves the saved key; the browser never receives its value. **Delete API key** removes only that provider’s locally saved key, leaving the backend/model unchanged. It is disabled without a saved key. If the active API loses its key, add one or choose another backend yourself. Environment-provided keys must be changed on the server. Deleting a saved key does not revoke it at the provider.
+OpenAI, DeepSeek and Gemini retain separate keys and model choices. An empty key field preserves the saved key; the browser never receives its value. **Delete API key** removes only that provider’s locally saved key, leaving the backend/model unchanged. It is disabled without a saved key. If the active API loses its key, add one or choose another backend yourself. Environment-provided keys must be changed on the server. Deleting a saved key does not revoke it at the provider.
 
 Model lists and access checks use the selected provider/key. A successful check confirms model access and optional MCP tool discovery, not available credit or an audible answer. **Connected** reflects the latest check or Codex sign-in, and a known API failure is shown separately. Codex sign-in alone is not a response test. API usage is billed separately from ChatGPT; complete a real voice test on your own speaker. Automated adapter checks do not establish physical-speaker compatibility for either API backend.
 
 ### Response settings
 
-Effort and reply style stay in **Responses** and support speaker defaults/overrides. OpenAI uses the selected effort. DeepSeek maps Low to disabled thinking (`none`), Medium to `low`, and High to `high`. Higher effort can increase latency. Supported local timers/HA commands run before cloud AI; failed or uncertain home actions are not automatically replayed or moved to another provider.
+Effort and reply style stay in **Responses** and support speaker defaults/overrides. OpenAI uses the selected effort. DeepSeek maps Low to disabled thinking (`none`), Medium to `low`, and High to `high`. Gemini maps Effort to `thinkingLevel` on Gemini 3 models (`minimal`/`low`/`medium`) and `thinkingBudget` on Gemini 2.5 models. Higher effort can increase latency. Supported local timers/HA commands run before cloud AI; failed or uncertain home actions are not automatically replayed or moved to another provider.
 
 ## DeepSeek API
 
 Get your own key from [DeepSeek Platform](https://platform.deepseek.com/), choose **DeepSeek API**, refresh the model list and save. The initial model is `deepseek-flash`; use the returned list for account availability. This adapter uses the [Responses API](https://api-docs.deepseek.com/guides/responses_api/) at `https://api.deepseek.com` with locally executed HA MCP tools. DeepSeek web search is not enabled in this integration. The OpenAI web-search option applies only to OpenAI.
+
+## Gemini API
+
+Get your own key from [Google AI Studio](https://aistudio.google.com/), choose **Gemini API**, refresh the model list and save. The initial model is `gemini-3.5-flash-lite`; use the returned list for account availability. This adapter uses the Gemini `:generateContent` API at `https://generativelanguage.googleapis.com/v1beta` with locally executed HA MCP tools and sanitized function declarations. Web search is not enabled in this integration; the OpenAI web-search option applies only to OpenAI.
 
 ## Balance, limits and API errors
 
@@ -48,12 +53,13 @@ Use **Refresh balance / limits** for the selected provider’s saved account. Re
 - **DeepSeek:** available balance, currency and availability status. This endpoint does not return daily/weekly spend.
 - **Codex CLI:** actual quota-window lengths and reset times, commonly five hours and a week. They are not labelled as a daily quota. When supported, account tokens show today and the last seven days in UTC. These totals include other sessions on the same account. Older CLIs may expose limits without token activity.
 - **OpenAI:** a billing-dashboard link. Organization Costs/Usage requires a separate admin key; Spoofoogle does not request or store that key for this feature.
+- **Gemini:** a Google AI Studio link. Gemini API does not expose account balance or quota limits on this endpoint.
 
 Activity and Diagnostics distinguish **No API credit**, **Spending limit**, **API credit / quota**, **Request limit**, rejected keys, unavailable models, timeouts and provider outages. Matching spoken messages use the seven supported response languages. A known provider error affects the connection display and is invalidated on a key change or cleared after a successful voice API answer. A model-access check does not clear a credit error. Older activity without an error code remains a generic API error. If an HA action was already dispatched, unconfirmed execution takes priority: check the device before repeating. See [troubleshooting](troubleshooting.md#api-billing-and-request-limits).
 
 ## Home Assistant
 
-HA is optional for all three backends. Without it, prepare a speaker with **Without Home Assistant for now** for conversations and native timers. Each device still needs Google Home pairing, identity-bound bootstrap/OAuth preparation and an audible test.
+HA is optional for all AI backends. Without it, prepare a speaker with **Without Home Assistant for now** for conversations and native timers. Each device still needs Google Home pairing, identity-bound bootstrap/OAuth preparation and an audible test.
 
 Configure the shared MCP form in **AI Assistant → Connections**. Use one compatible [ha-mcp server](https://github.com/homeassistant-ai/ha-mcp), exposing the custom `ha_*` interface listed in [README](../../README.md#what-you-need). The built-in HA MCP integration is not a drop-in replacement. The UI’s **Where do I find the HA-MCP URL?** shows both supported installation paths:
 
@@ -64,7 +70,7 @@ Configure the shared MCP form in **AI Assistant → Connections**. Use one compa
 
 Paste the complete URL including its secret path. The usual secret-URL variant leaves Bearer empty; other compatible servers may need a token. The HA dashboard URL or a bare host/port is not the endpoint. A blank saved-URL field preserves the existing address; changing the URL without a token removes the old token. Save and check access: **Connected** appears only after a successful check of the current connection. Changing credentials invalidates that check. Restart already running speaker handling after changing MCP.
 
-The same connection serves the local HA route, Codex CLI and both API adapters. After a successful MCP check, **Prefer local Home Assistant** is enabled if no choice was saved; an explicit opt-out is preserved. Without a verified connection it is not enabled automatically. Expose intended entities to HA Assist for the native local route; this does not restrict every MCP tool. [Full HA setup](first-run.md#connect-home-assistant).
+The same connection serves the local HA route, Codex CLI and all API adapters. After a successful MCP check, **Prefer local Home Assistant** is enabled if no choice was saved; an explicit opt-out is preserved. Without a verified connection it is not enabled automatically. Expose intended entities to HA Assist for the native local route; this does not restrict every MCP tool. [Full HA setup](first-run.md#connect-home-assistant).
 
 ## Speakers, names, rooms and firmware
 
@@ -114,7 +120,7 @@ Set the assistant name (default **Spoofoogle**) and neutral/feminine/masculine g
 
 Defaults are Celsius, 24-hour time, neutral form and `server` timezone. `server` uses the operating system timezone of the Spoofoogle host, which may be UTC; it does not guess the speaker's location or read the HA timezone. Enter an IANA zone such as `Europe/Warsaw` to override it. Daylight-saving changes use the timezone database. Each AI request receives fresh local time, its UTC offset and the requested display format. These presentation settings do not change the host clock or device configuration.
 
-Codex CLI, OpenAI and DeepSeek receive the same preferences in their effective instructions. Changes apply on the next question; a persistent Codex session refreshes its instructions when needed. Model adherence is not a physical guarantee. Local HA temperature answers with explicit supported Celsius/Fahrenheit units are also formatted into the selected unit without changing sensor values. Ready-made HA clock/date wording is produced by HA and follows its configuration; the AI clock preference applies to AI answers.
+Codex CLI, OpenAI, DeepSeek and Gemini receive the same preferences in their effective instructions. Changes apply on the next question; a persistent Codex session refreshes its instructions when needed. Model adherence is not a physical guarantee. Local HA temperature answers with explicit supported Celsius/Fahrenheit units are also formatted into the selected unit without changing sensor values. Ready-made HA clock/date wording is produced by HA and follows its configuration; the AI clock preference applies to AI answers.
 
 Factory system instructions have PL/EN/DE/FR/ES/IT/NL variants selected by the **Piper response language**, not the dashboard locale or Whisper recognition language. Existing custom instruction text and household facts are preserved as written. Factory technical instructions no longer appear as editable household facts. Shared facts are stored separately from managed source on a standard installation, so editing them does not modify the packaged instruction file. The effective context preview shows the instructions actually supplied to the backend.
 

@@ -36,7 +36,7 @@ Actual dashboard with **synthetic demonstration data**. Screenshots are illustra
 
 [![How Spoofoogle works - open full-size diagram](docs/assets/how-it-works-en.svg)](docs/assets/how-it-works-en.svg)
 
-Speech recognition and synthesis run locally. Cloud AI can use Codex CLI, OpenAI API or DeepSeek API; Codex CLI is the installation default. Native timer operations use the speaker's own timer protocol. The diagram shows the main path, not every transport step; replies do not use Cast TTS.
+Speech recognition and synthesis run locally. Cloud AI can use Codex CLI, OpenAI API, DeepSeek API or Gemini API; Codex CLI is the installation default. Native timer operations use the speaker's own timer protocol. The diagram shows the main path, not every transport step; replies do not use Cast TTS.
 
 The dashed boundary contains your Linux host and local network; cloud AI is outside it. The web dashboard handles configuration and diagnostics. The selected AI client accesses compatible Home Assistant tools over MCP; HA is optional for conversations and native timers.
 
@@ -47,7 +47,7 @@ The dashed boundary contains your Linux host and local network; cloud AI is outs
 - A dedicated or always-on Linux host: Ubuntu 24.04+ or Debian 13, Python 3.12+, systemd, and a private IPv4 LAN.
 - The host and speakers on the same local network, with mDNS and direct communication allowed. Guest/client isolation and routed VLANs require separate network work.
 - Optional, for HA home control and HA room binding: Home Assistant with the speakers discovered by Google Cast, plus a compatible HA MCP server exposing `ha_search`, `ha_get_state`, `ha_call_service`, `ha_get_device`, `ha_list_floors_areas`, `ha_set_device`, `ha_set_area_or_floor` and `ha_get_skill_guide`. The built-in HA MCP integration alone is not equivalent to this tool interface.
-- Codex CLI with your own supported ChatGPT sign-in (the default backend; installed automatically when missing). OpenAI API and DeepSeek API are optional backends with separate billing.
+- Codex CLI with your own supported ChatGPT sign-in (the default backend; installed automatically when missing). OpenAI API, DeepSeek API and Gemini API are optional backends with separate billing.
 - Internet access for dependencies, model downloads, AI and the explicitly requested one-time device configuration download. Speech recognition and synthesis run locally. This is not a fully offline assistant.
 
 For initial testing, use an x86-64 CPU. RAM usage depends on the selected Whisper/Piper models and the number of simultaneous voice requests; the number of registered speakers alone does not determine memory requirements. ARM64 depends on available upstream wheels and CPU performance.
@@ -95,8 +95,9 @@ Choose the provider **and model together in AI Assistant → Connections**. This
 | **Codex CLI**, default | Sign in with your own supported ChatGPT account; select from the CLI model list | Actual quota windows/reset times, plus daily and last-seven-day token activity when supported |
 | **OpenAI API** | Save an OpenAI API key and choose an available model | OpenAI billing link; no balance read with a standard project key |
 | **DeepSeek API** | Save a separate DeepSeek key and choose an available model; initially `deepseek-flash` | On-demand account balance and currency |
+| **Gemini API** | Save a separate Google AI Studio key and choose an available Gemini/Gemma model; initially `gemini-3.5-flash-lite` | Google AI Studio link; Gemini API does not expose balance/limits here |
 
-Provider/model settings and API keys are retained separately. **Delete API key** removes only that locally saved key and does not switch backends; the button is disabled without a saved key. HA MCP is optional for all three backends and is configured independently in Connections.
+Provider/model settings and API keys are retained separately. **Delete API key** removes only that locally saved key and does not switch backends; the button is disabled without a saved key. HA MCP is optional for all AI backends and is configured independently in Connections.
 
 **Connected** means Codex sign-in or a successful API access check, not an audible response or available credit. Billing errors, request limits and rejected keys have specific messages in activity, diagnostics, connection status and spoken replies. Balance/limit reads are cached for 60 seconds; Codex figures cover the whole account, not just Spoofoogle. [Configuration and account details](docs/en/configuration.md).
 
@@ -120,7 +121,7 @@ Factory spoken messages are stored in [the system message catalog](app/assets/sp
 
 ## Assistant preferences and instructions
 
-Set the assistant's name and grammatical form in **AI Assistant → Context**, and Celsius/Fahrenheit, 12/24-hour time and server/IANA timezone in **Responses**. Shared settings and speaker overrides reach Codex CLI, OpenAI and DeepSeek through the same context. The name affects replies; the built-in **Hey Google** wake phrase stays the same, and the selected Piper model determines the voice.
+Set the assistant's name and grammatical form in **AI Assistant → Context**, and Celsius/Fahrenheit, 12/24-hour time and server/IANA timezone in **Responses**. Shared settings and speaker overrides reach Codex CLI, OpenAI, DeepSeek and Gemini through the same context. The name affects replies; the built-in **Hey Google** wake phrase stays the same, and the selected Piper model determines the voice.
 
 Base instructions are visible in Context. Unlock to edit, Save to apply, or restore the factory text as a draft before saving. Each response language keeps its own custom version in user configuration. Factory base instructions, assistant preferences and API policy have PL/EN/DE/FR/ES/IT/NL catalogs selected by response language. A genuinely missing catalog falls back to EN. Household facts remain separate from base instructions and automatic device/time data. [Detailed settings](docs/en/configuration.md).
 
