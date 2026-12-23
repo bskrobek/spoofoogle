@@ -51,10 +51,12 @@ def rules(profile,network):
 
 def restore_network(profile,network):
  validate_profile(profile,network)
- from linux_network import nft
+ from linux_network import nft,remove_iptables
  from scapy.all import Ether,ARP,conf,get_if_hwaddr
  table=table_for(profile)
- nft(['delete','table','inet',table],check=False)
+ try:nft(['delete','table','inet',table],check=False)
+ except OSError:pass
+ remove_iptables(table)
  local_mac=get_if_hwaddr(network['interface'])
  packet=Ether(src=local_mac,dst=profile['mac'])/ARP(op=2,psrc=network['router_ip'],hwsrc=network['router_mac'],pdst=profile['ip'],hwdst=profile['mac'])
  link=conf.L2socket(iface=network['interface'])
@@ -76,7 +78,7 @@ def test_completion_due(mode,deadline,now=None):
 def main():
  parser=argparse.ArgumentParser();parser.add_argument('--key',required=True);parser.add_argument('--mode',choices=('test','setup','agent'),default='test');args=parser.parse_args()
  profile=read_json(profile_path(ROOT,args.key),{})
- from linux_network import validate,nft
+ from linux_network import validate,nft,nft_supported,install_iptables,remove_iptables,status_iptables
  network=validate(read_json(ROOT/'linux_network.json',{}));validate_profile(profile,network)
  from network_environment import verify_router,verify_peer
  verify_peer(network,profile['ip'],profile['mac']);verify_router(network)
@@ -146,7 +148,7 @@ def main():
    except Exception:pass
  default.sni_callback=sni
  listener=socket.socket();listener.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1);listener.bind((network['local_ip'],ports_for(profile)[0]));listener.listen(8);listener.settimeout(.5)
- table,configuration=rules(profile,network);installed=False;worker=None;agent=None;http_probe=None;finish_after=[None]
+ table,configuration=rules(profile,network);installed=False;use_nft=True;worker=None;agent=None;http_probe=None;finish_after=[None]
  with tempfile.TemporaryDirectory(prefix='speaker-test-',dir=temp_root(ROOT)) as temporary:
   folder=Path(temporary);text=folder/'text.txt';wav=folder/'response.wav'
   try:
@@ -261,24 +263,34 @@ def main():
      connections.add(connection)
      threading.Thread(target=handle,args=(connection,peer[1],handshake_lease),daemon=True).start()
    threading.Thread(target=accept,daemon=True).start()
-   nft(['list','table','inet',table],check=False)
-   nft(['delete','table','inet',table],check=False)
-   nft(['--check','--file','-'],input=configuration)
-   nft(['--file','-'],input=configuration);installed=True
+   use_nft=nft_supported()
+   if use_nft:
+    nft(['list','table','inet',table],check=False)
+    nft(['delete','table','inet',table],check=False)
+    nft(['--check','--file','-'],input=configuration)
+    nft(['--file','-'],input=configuration);installed=True
+   else:
+    logging.info('[speaker-transport] speaker=%s nftables unavailable; using iptables fallback',args.key)
+    tls_port,http_port=ports_for(profile)
+    install_iptables(table,network['interface'],profile['ip'],network['local_ip'],tls_port,http_port);installed=True
    update(state='active' if agent else 'testing')
    def network_health():
     while not stop.is_set():
      try:
       if args.mode=='setup' and read_json(profile_path(ROOT,args.key),{}).get('desired_mode')=='agent':update(mode='agent')
-      result=nft(['-j','list','table','inet',table],check=False)
-      rows=json.loads(result.stdout).get('nftables',[]) if result.returncode==0 else []
-      summary=[]
-      for row in rows:
-       rule=row.get('rule',{})
-       for expr in rule.get('expr',[]):
-        if 'counter' in expr:summary.append({'chain':rule.get('chain'),'packets':expr['counter'].get('packets',0)})
+      if use_nft:
+       result=nft(['-j','list','table','inet',table],check=False)
+       rows=json.loads(result.stdout).get('nftables',[]) if result.returncode==0 else []
+       summary=[]
+       for row in rows:
+        rule=row.get('rule',{})
+        for expr in rule.get('expr',[]):
+         if 'counter' in expr:summary.append({'chain':rule.get('chain'),'packets':expr['counter'].get('packets',0)})
+       table_present=result.returncode==0
+      else:
+       table_present,summary=status_iptables(table)
       with live_ports_lock:live=len(live_ports)
-      update(network_health={'table_present':result.returncode==0,'counters':summary,'live_local_connections':live,'connection_slots':admission.snapshot(),'at':time.time()})
+      update(network_health={'table_present':table_present,'counters':summary,'live_local_connections':live,'connection_slots':admission.snapshot(),'at':time.time()})
      except Exception as error:update(network_health={'error_type':type(error).__name__,'at':time.time()})
      stop.wait(10)
    threading.Thread(target=network_health,name='speaker-network-health',daemon=True).start()
@@ -293,7 +305,9 @@ def main():
   finally:
    stop.set();listener.close()
    if 'connections' in locals():connections.close()
-   if installed:nft(['delete','table','inet',table],check=False)
+   if installed:
+    if use_nft:nft(['delete','table','inet',table],check=False)
+    else:remove_iptables(table)
    if http_probe is not None:http_probe.close()
    if worker is not None:worker.close()
    if agent is not None:agent.close()
