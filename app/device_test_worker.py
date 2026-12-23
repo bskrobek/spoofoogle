@@ -73,6 +73,23 @@ def submit_fixed_response(output,stream,wav_path):
 def test_completion_due(mode,deadline,now=None):
  return mode=='test' and deadline is not None and (time.monotonic() if now is None else now)>=deadline
 
+def enable_tcp_keepalive(sock):
+ """Detect half-open speaker TCP sockets before they exhaust admission slots."""
+ try:
+  sock.setsockopt(socket.SOL_SOCKET,socket.SO_KEEPALIVE,1)
+  if hasattr(socket,'TCP_KEEPIDLE'):sock.setsockopt(socket.IPPROTO_TCP,socket.TCP_KEEPIDLE,30)
+  if hasattr(socket,'TCP_KEEPINTVL'):sock.setsockopt(socket.IPPROTO_TCP,socket.TCP_KEEPINTVL,10)
+  if hasattr(socket,'TCP_KEEPCNT'):sock.setsockopt(socket.IPPROTO_TCP,socket.TCP_KEEPCNT,3)
+ except OSError:
+  pass
+
+class _SessionStop:
+ def __init__(self,global_stop):
+  self.global_stop=global_stop
+  self.local_stop=threading.Event()
+ def set(self):self.local_stop.set()
+ def is_set(self):return self.global_stop.is_set() or self.local_stop.is_set()
+
 def main():
  parser=argparse.ArgumentParser();parser.add_argument('--key',required=True);parser.add_argument('--mode',choices=('test','setup','agent'),default='test');args=parser.parse_args()
  profile=read_json(profile_path(ROOT,args.key),{})
@@ -165,6 +182,17 @@ def main():
    def close_transport():
     stop.set();listener.close();connections.close()
    live_ports=set();live_ports_lock=threading.Lock()
+   voice_sessions={};voice_sessions_lock=threading.Lock()
+   def evict_oldest_voice():
+    with voice_sessions_lock:
+     if not voice_sessions:return False
+     oldest_id=min(voice_sessions,key=lambda k:voice_sessions[k][0])
+     _,old_tls,old_stop=voice_sessions.pop(oldest_id)
+    old_stop.set()
+    try:old_tls.close()
+    except OSError:pass
+    logging.warning('[speaker-transport] speaker=%s evicted_stale_voice_session',args.key)
+    return True
    def connection_active(port):
     with live_ports_lock:return port in live_ports
    def fixed_reply(request,output,stream,sequence):
@@ -186,7 +214,7 @@ def main():
       os.kill(os.getpid(),signal.SIGTERM);return
    threading.Thread(target=finish_test,name='test-completion',daemon=True).start()
    def handle(connection,peer_port,handshake_lease):
-    service_lease=None;hello_observer=None;hello_saved=False;hello_outcome='interrupted';hello_reason=None
+    service_lease=None;hello_observer=None;hello_saved=False;hello_outcome='interrupted';hello_reason=None;voice_session_id=None
     try:
      from tls_client_hello import HandshakeObserver
      hello_observer=HandshakeObserver('assistant-s3-pa.googleapis.com')
@@ -210,13 +238,22 @@ def main():
       if names.host not in hosts+('connectivitycheck.gstatic.com','assistant-s3-pa.googleapis.com'):return
       kind='voice' if names.host=='assistant-s3-pa.googleapis.com' else 'connectivity' if names.host=='connectivitycheck.gstatic.com' else 'bootstrap'
       service_lease=admission.acquire(kind,host=names.host if kind=='bootstrap' else None)
+      if service_lease is None and kind=='voice':
+       if evict_oldest_voice():
+        deadline=time.monotonic()+0.5
+        while service_lease is None and time.monotonic()<deadline and not stop.is_set():
+         time.sleep(0.02)
+         service_lease=admission.acquire(kind)
       if service_lease is None:
        count(kind+'_capacity_rejected');logging.warning('[speaker-transport] speaker=%s %s_capacity_rejected',args.key,kind);return
       if names.host=='assistant-s3-pa.googleapis.com':
        count('s3_tls_accepted')
+       session_stop=_SessionStop(stop)
+       voice_session_id=id(tls)
+       with voice_sessions_lock:voice_sessions[voice_session_id]=(time.monotonic(),tls,session_stop)
        from s3_offline import run_offline_s3
        from s3_offline import load_control_config
-       run_offline_s3(tls,agent_reply if agent else fixed_reply,(ROOT/'assets/mic_flac_header.bin').read_bytes(),capture_limit=8,speech_stop=True,idle_timeout=0 if agent else 30,stop_event=stop,control_max_duration=5 if agent else .5,control_config=load_control_config() if agent else None,on_continuation=followup_reply if agent else None,arbitration_speaker=profile['key'],arbitration_enabled=bool(agent),endpoint_root=agent.app if agent else ROOT)
+       run_offline_s3(tls,agent_reply if agent else fixed_reply,(ROOT/'assets/mic_flac_header.bin').read_bytes(),capture_limit=8,speech_stop=True,idle_timeout=1800 if agent else 30,stop_event=session_stop,control_max_duration=5 if agent else .5,control_config=load_control_config() if agent else None,on_continuation=followup_reply if agent else None,arbitration_speaker=profile['key'],arbitration_enabled=bool(agent),endpoint_root=agent.app if agent else ROOT)
       elif names.host=='connectivitycheck.gstatic.com':
        from connectivity_probe import serve_connectivity
        serve_connectivity(tls)
@@ -239,6 +276,8 @@ def main():
       update(error_type=type(error).__name__,last_transport_error={'host':names.host,'type':type(error).__name__,'at':time.time()})
       logging.warning('[speaker-transport] speaker=%s host=%s error_type=%s',args.key,names.host,type(error).__name__)
     finally:
+     if voice_session_id is not None:
+      with voice_sessions_lock:voice_sessions.pop(voice_session_id,None)
      if hello_observer is not None and not hello_saved:
       try:record_tls_handshake(hello_observer.finish(hello_outcome,hello_reason))
       except Exception:pass
@@ -254,6 +293,7 @@ def main():
      except socket.timeout:continue
      except OSError:break
      if peer[0]!=profile['ip']:connection.close();continue
+     enable_tcp_keepalive(connection)
      handshake_lease=admission.acquire('handshake')
      if handshake_lease is None:
       count('connection_capacity_rejected');logging.warning('[speaker-transport] speaker=%s connection_capacity_rejected',args.key);connection.close();continue

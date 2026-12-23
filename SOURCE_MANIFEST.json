@@ -441,8 +441,8 @@
   },
   {
     "path": "app/device_test_worker.py",
-    "bytes": 18000,
-    "sha256": "1c44ea5af33089623d067e9294fe6c8cce1bcf8f194db74a3942005dab69d926"
+    "bytes": 19814,
+    "sha256": "a1774d6ebdc666339093e0791fe38c2645517c7e617f4cca7a626012bcbf3b5e"
   },
   {
     "path": "app/egress_policy.py",
@@ -1516,8 +1516,8 @@
   },
   {
     "path": "tests/test_device_agent.py",
-    "bytes": 7687,
-    "sha256": "27dfd2d4b5e37956563ced2e3dd5e567f077a4c5ec1b471fdb5e3a6ea8f72b51"
+    "bytes": 8250,
+    "sha256": "81b3a706780b83b9cf1104ca5487305fe0881ab28184e394d4eaec2bc111d93a"
   },
   {
     "path": "tests/test_device_agent_correlation.py",
