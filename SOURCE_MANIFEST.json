@@ -471,8 +471,8 @@
   },
   {
     "path": "app/ha_local_assist.py",
-    "bytes": 10335,
-    "sha256": "1509a0ec3a5b99345fff86924033401acb813b4b61799e7e98c73ec368ec0f7a"
+    "bytes": 10921,
+    "sha256": "9ed5b3cd387202cae98ea857c9c98cc7f684f0aea77e313f615a4b2a9cb8ecf0"
   },
   {
     "path": "app/installation_wizard.py",
@@ -1566,8 +1566,8 @@
   },
   {
     "path": "tests/test_ha_local_assist.py",
-    "bytes": 9224,
-    "sha256": "6ce58e79f48a0622562d2f5316f859d9e8c9329aad6b2216c0b398f49bc8c7ce"
+    "bytes": 10181,
+    "sha256": "9c6bd9b90aeeda4bb150558a3381d4f9b92d4bbf917da5c426e0c1202d81775c"
   },
   {
     "path": "tests/test_ha_speaker_binding.py",

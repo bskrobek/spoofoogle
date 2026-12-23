@@ -173,5 +173,24 @@ class NativeAssistTests(unittest.TestCase):
     def test_ssml_is_not_spoken_as_markup(self):
         self.assertEqual(local.speech({'speech':{'ssml':{'speech':'<speak>Gotowe &amp; OK</speak>'}}}),'Gotowe & OK')
 
+    def test_retries_without_device_id_when_ha_schema_rejects_device_id(self):
+        calls=[]
+        def rpc(method,params):
+            if params['name']=='ha_get_skill_guide':return {'structuredContent':{'success':True,'content':'guide'}}
+            data=dict(params['arguments']['data'])
+            calls.append(data)
+            if 'device_id' in data:
+                return {'isError':True,'content':[{'type':'text','text':"extra keys not allowed @ data['device_id']"}]}
+            return reply('error',code='no_intent_match')
+        self.client.rpc=rpc
+        self.assertIsNone(self.handle('Pytanie ogólne'))
+        self.assertEqual(len(calls),2)
+        self.assertIn('device_id',calls[0])
+        self.assertNotIn('device_id',calls[1])
+        self.assertFalse(self.router.supports_device_id)
+        self.assertIsNone(self.handle('Kolejne pytanie'))
+        self.assertEqual(len(calls),3)
+        self.assertNotIn('device_id',calls[2])
+
 
 if __name__=='__main__':unittest.main()

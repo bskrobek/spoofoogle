@@ -59,6 +59,7 @@ class Router:
         self.prepared_at = 0
         self.conversation_id = None
         self.last_local = 0
+        self.supports_device_id = True
 
     def tool(self, name, arguments):
         return unpack(self.client.rpc('tools/call', {'name': name, 'arguments': arguments}))
@@ -126,9 +127,15 @@ class Router:
                 if device:
                     if not isinstance(device, str) or not re.fullmatch(r'[a-f0-9]{32}', device):
                         raise ValueError('Invalid HA source device')
-                    data['device_id'] = device
+                    if self.supports_device_id:
+                        data['device_id'] = device
                 dispatched = True
-                result = self.tool('ha_call_service', {'ws_command': 'conversation/process', 'data': data})
+                raw_result = self.client.rpc('tools/call', {'name': 'ha_call_service', 'arguments': {'ws_command': 'conversation/process', 'data': data}})
+                if raw_result.get('isError') and 'device_id' in data and "extra keys not allowed @ data['device_id']" in json.dumps(raw_result):
+                    self.supports_device_id = False
+                    data.pop('device_id', None)
+                    raw_result = self.client.rpc('tools/call', {'name': 'ha_call_service', 'arguments': {'ws_command': 'conversation/process', 'data': data}})
+                result = unpack(raw_result)
                 # WebSocket calls return result; the service-response form is
                 # accepted for diagnostics, never issued as an automatic retry.
                 conversation = result.get('result', result.get('service_response'))
