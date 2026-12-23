@@ -49,7 +49,7 @@ Przycisk **Odśwież saldo / limity** odczytuje zapisane konto wybranego dostawc
 - **Codex CLI:** rzeczywiste długości okien limitów i terminy odnowienia, zwykle pięć godzin i tydzień. Krótsze okno nie jest nazywane limitem dziennym. Gdy CLI to obsługuje, panel pokazuje tokeny dziś i z ostatnich siedmiu dni, według UTC. Dane obejmują inne sesje tego samego konta. Starszy CLI może udostępniać limity bez statystyk tokenów.
 - **OpenAI:** link do panelu rozliczeń. Organizacyjne Costs/Usage wymaga osobnego klucza administracyjnego; Spoofoogle o niego nie prosi i nie zapisuje go do tej funkcji.
 
-Aktywność i Diagnostyka rozróżniają **Brak środków API**, **Limit wydatków**, **Środki / limit API**, **Limit zapytań**, odrzucony klucz, niedostępny model, przekroczenie czasu i awarię dostawcy. Odpowiednie komunikaty głosowe obsługują siedem języków odpowiedzi. Znany błąd wpływa na stan połączenia; zmiana klucza unieważnia ten status, a udana odpowiedź głosowego API go usuwa. Test dostępu do modelu nie usuwa błędu salda. Starszy wpis bez kodu pozostaje ogólnym błędem API. Po wysłaniu akcji HA pierwszeństwo ma brak potwierdzenia jej wykonania: przed ponowieniem sprawdź stan urządzenia. [Rozwiązywanie problemów](troubleshooting.md#środki-api-i-limity-zapytań).
+Aktywność i Diagnostyka rozróżniają **Brak środków API**, **Limit wydatków**, **Środki / limit API**, **Limit zapytań**, odrzucony klucz, niedostępny model, przekroczenie czasu i awarię dostawcy. Odpowiednie komunikaty głosowe obsługują osiem języków odpowiedzi. Znany błąd wpływa na stan połączenia; zmiana klucza unieważnia ten status, a udana odpowiedź głosowego API go usuwa. Test dostępu do modelu nie usuwa błędu salda. Starszy wpis bez kodu pozostaje ogólnym błędem API. Po wysłaniu akcji HA pierwszeństwo ma brak potwierdzenia jej wykonania: przed ponowieniem sprawdź stan urządzenia. [Rozwiązywanie problemów](troubleshooting.md#środki-api-i-limity-zapytań).
 
 ## Home Assistant
 
@@ -90,11 +90,11 @@ Gdy pokoje HA są dostępne, **Nazwy głośników i pokoje** oferują bezpośred
 
 Sekcja **Głos** oddziela język/model rozpoznawania Whisper od języka odpowiedzi/głosu Piper. Pobierz i sprawdź model przed zapisaniem wyboru. Samo pobranie nie przełącza modelu. Automatyczne rozpoznawanie może pomylić język krótkiej komendy. Zaawansowane podpowiedzi Whispera kierują słownictwem, a nie zastępują transkrypcji.
 
-Zapisany język Whispera wybiera pasujący, zweryfikowany katalog w `app/assets/local_commands/`; brakujący lub błędny zestaw oznacza EN, a `auto` zawsze używa EN. To wydanie zawiera PL, EN, DE, FR, ES, IT i NL. Własne pola są zapisane osobno i pozostają zachowane po późniejszym dodaniu katalogu innego języka. Język UI nie tłumaczy własnych fraz, jednostek, aliasów pokojów ani kontekstu domu. Angielski panel z polskim rozpoznawaniem celowo pokazuje polskie przykłady mówienia, z oznaczeniem języka rozpoznawania. Inne komendy wybiera się w ustawieniach Whispera/profilu. [Edytowalne frazy, jednostki i liczebniki](voice-commands.md).
+Zapisany język Whispera wybiera pasujący, zweryfikowany katalog w `app/assets/local_commands/`; brakujący lub błędny zestaw oznacza EN, a `auto` zawsze używa EN. To wydanie zawiera PL, EN, DE, FR, ES, IT, NL i TR. Własne pola są zapisane osobno i pozostają zachowane po późniejszym dodaniu katalogu innego języka. Język UI nie tłumaczy własnych fraz, jednostek, aliasów pokojów ani kontekstu domu. Angielski panel z polskim rozpoznawaniem celowo pokazuje polskie przykłady mówienia, z oznaczeniem języka rozpoznawania. Inne komendy wybiera się w ustawieniach Whispera/profilu. [Edytowalne frazy, jednostki i liczebniki](voice-commands.md).
 
 ### Odświeżanie urządzeń Home Assistant głosem
 
-Domyślne frazy synchronizacji i statusu PL/EN/DE/FR/ES/IT/NL zależą od profilu Whispera. „Zsynchronizuj urządzenia” odświeża wspólne metadane encji/urządzeń/pokojów, a nie bieżące stany, parowanie sprzętu ani integracje HA. Po krótkim potwierdzeniu praca może trwać w tle; zadanie ma budżet 30 sekund. Równoległe żądania współdzielą zadanie, a szybkie powtórzenie używa jego wyniku. Nieudana synchronizacja zachowuje stary katalog. Dla nowych encji sprawdź udostępnienie Assistowi. [Działanie komend](voice-commands.md). Odpowiedź synchronizacji zależy od Pipera i obsługuje te same siedem języków; język panelu nie wybiera języka komend ani odpowiedzi.
+Domyślne frazy synchronizacji i statusu PL/EN/DE/FR/ES/IT/NL/TR zależą od profilu Whispera. „Zsynchronizuj urządzenia” odświeża wspólne metadane encji/urządzeń/pokojów, a nie bieżące stany, parowanie sprzętu ani integracje HA. Po krótkim potwierdzeniu praca może trwać w tle; zadanie ma budżet 30 sekund. Równoległe żądania współdzielą zadanie, a szybkie powtórzenie używa jego wyniku. Nieudana synchronizacja zachowuje stary katalog. Dla nowych encji sprawdź udostępnienie Assistowi. [Działanie komend](voice-commands.md). Odpowiedź synchronizacji zależy od Pipera i obsługuje te same osiem języków; język panelu nie wybiera języka komend ani odpowiedzi.
 
 ## Timery natywne
 
@@ -116,7 +116,7 @@ Domyślnie używamy Celsjuszy, 24 h, formy neutralnej i strefy `server`. `server
 
 Codex CLI, OpenAI i DeepSeek otrzymują te same preferencje w rzeczywistych instrukcjach. Zmiany obowiązują od następnego pytania; trwała sesja Codexa odświeża instrukcje, gdy jest to potrzebne. Model może popełnić błąd mimo instrukcji. Lokalne odpowiedzi temperatury HA z jawną, obsługiwaną jednostką C/F są również formatowane do wybranej jednostki, bez zmieniania wartości czujnika. Gotowe odpowiedzi HA o godzinie/dacie pochodzą z HA i stosują jego konfigurację; preferencja zegara AI dotyczy odpowiedzi AI.
 
-Fabryczne instrukcje systemowe mają warianty PL/EN/DE/FR/ES/IT/NL wybierane według **języka odpowiedzi Pipera**, niezależnie od języka panelu i rozpoznawania Whispera. Własne instrukcje i fakty domu pozostają w oryginalnym brzmieniu. Fabryczna instrukcja techniczna nie jest już pokazywana jako edytowalne fakty domu. W zwykłej instalacji wspólne fakty są zapisane osobno od kodu, więc ich edycja nie zmienia fabrycznego pliku instrukcji. Podgląd rzeczywistego kontekstu pokazuje instrukcje faktycznie przekazywane backendowi.
+Fabryczne instrukcje systemowe mają warianty PL/EN/DE/FR/ES/IT/NL/TR wybierane według **języka odpowiedzi Pipera**, niezależnie od języka panelu i rozpoznawania Whispera. Własne instrukcje i fakty domu pozostają w oryginalnym brzmieniu. Fabryczna instrukcja techniczna nie jest już pokazywana jako edytowalne fakty domu. W zwykłej instalacji wspólne fakty są zapisane osobno od kodu, więc ich edycja nie zmienia fabrycznego pliku instrukcji. Podgląd rzeczywistego kontekstu pokazuje instrukcje faktycznie przekazywane backendowi.
 
 Zakładka Kontekst pokazuje od razu bazowe instrukcje asystenta, domyślnie zablokowane z jawną opcją edycji. Osobne, opcjonalne pole na własne fakty uzupełnia te instrukcje; puste pole nie oznacza pustego kontekstu AI. Tekst podglądu nie jest kopiowany do zapisywanych informacji o domu.
 
@@ -134,7 +134,7 @@ Własne wersje są w `agent_context.json → instruction_overrides`, w dotychcza
 
 ## Podpowiedzi kontekstu HA, temperatura i lista modeli
 
-Pomocniczy dobór kontekstu HA używa słownictwa PL/EN/DE/FR/ES/IT/NL z `app/assets/ha_intents/`. Sprawdza granice słów i zapisane aliasy pokoi, ustawia trafne pokoje przed limitem wyników oraz zachowuje pozostałych kandydatów. Kontekst tożsamości zawiera nazwy/ID/pokoje, bez zapisanych stanów urządzeń. Opcjonalny bieżący odczyt świateł używa wyłącznie `ha_search`; rozpoznane polecenia sterujące i pytania złożone zawierające czasowniki sterowania pomijają to usprawnienie. Akcje nadal obsługuje zwykły tor HA/MCP.
+Pomocniczy dobór kontekstu HA używa słownictwa PL/EN/DE/FR/ES/IT/NL/TR z `app/assets/ha_intents/`. Sprawdza granice słów i zapisane aliasy pokoi, ustawia trafne pokoje przed limitem wyników oraz zachowuje pozostałych kandydatów. Kontekst tożsamości zawiera nazwy/ID/pokoje, bez zapisanych stanów urządzeń. Opcjonalny bieżący odczyt świateł używa wyłącznie `ha_search`; rozpoznane polecenia sterujące i pytania złożone zawierające czasowniki sterowania pomijają to usprawnienie. Akcje nadal obsługuje zwykły tor HA/MCP.
 
 Opcjonalna ścieżka dokładnych pytań o temperaturę nadal wybiera czujnik przez `local_temperature_queries.json`. Odpowiedź nie wymyśla nazwy pokoju. Język wynika z Pipera, jednostki z preferencji asystenta, a przeliczane są tylko odczyty z jawną jednostką C/F. Brak odczytu daje przetłumaczony komunikat niedostępności. Teksty temperatury są w `ha_intents/temperature.json`.
 
@@ -157,7 +157,7 @@ Gdy transakcja ustawie? ma trwale zapisane zako?czenie, b??d usuwania jej pliku 
 
 ## Zakres języków mowy
 
-Panel pozostaje PL/EN. Funkcje głosowe mają pasujące zestawy PL, EN, DE, FR, ES, IT i NL:
+Panel pozostaje PL/EN. Funkcje głosowe mają pasujące zestawy PL, EN, DE, FR, ES, IT, NL i TR:
 
 | Funkcja | Źródło języka |
 | --- | --- |
@@ -169,4 +169,4 @@ Muzyka pozwala też jawnie nadpisać język rozpoznawanych komend. Fakty domu, w
 
 Fabryczne instrukcje są w `app/voice_agent/AGENTS.KOD.md` i `instructions.KOD.json`. Komunikaty API i słownictwo ponownego rozpoznawania są w `app/assets/speech_messages/`. Należą do manifestu kodu i identyfikatora wersji procesu. Własne zmiany pozostają w prywatnej konfiguracji; aktualizator je zachowuje.
 
-Gotowe komunikaty głosowe są w `app/assets/speech_messages/system.json`, pod stałymi identyfikatorami, z tłumaczeniami PL/EN/DE/FR/ES/IT/NL. `speech_system_messages.py` tylko wczytuje i sprawdza katalog, wybiera język odpowiedzi oraz wstawia argumenty szablonu, np. `count` i `owners`. Treść, interpunkcja i odstępy pozostają zachowane. Kod wywołujący używa identyfikatorów zamiast polskich zdań. Brak zestawu języka oznacza EN; nieznany identyfikator wywołuje błąd zamiast trafiać do wypowiedzi. To plik kodu zarządzanego aktualizacjami, osobny od własnych komend i instrukcji użytkownika.
+Gotowe komunikaty głosowe są w `app/assets/speech_messages/system.json`, pod stałymi identyfikatorami, z tłumaczeniami PL/EN/DE/FR/ES/IT/NL/TR. `speech_system_messages.py` tylko wczytuje i sprawdza katalog, wybiera język odpowiedzi oraz wstawia argumenty szablonu, np. `count` i `owners`. Treść, interpunkcja i odstępy pozostają zachowane. Kod wywołujący używa identyfikatorów zamiast polskich zdań. Brak zestawu języka oznacza EN; nieznany identyfikator wywołuje błąd zamiast trafiać do wypowiedzi. To plik kodu zarządzanego aktualizacjami, osobny od własnych komend i instrukcji użytkownika.

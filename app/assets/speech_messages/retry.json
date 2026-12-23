@@ -566,6 +566,111 @@
       "politeness": [
         "alsjeblieft"
       ]
+    },
+    "tr": {
+      "home_stems": [
+        "açın",
+        "kapat",
+        "söndür",
+        "ayarla",
+        "başlat",
+        "durdur",
+        "ışık",
+        "ışığ",
+        "lamba",
+        "aydınlat",
+        "sıcakl",
+        "nem",
+        "sensör",
+        "termostat",
+        "kombi",
+        "ısıt",
+        "panjur",
+        "kepenk",
+        "perde",
+        "jaluzi",
+        "priz",
+        "anahtar",
+        "şalter",
+        "kapı",
+        "bahçe",
+        "vantilatör",
+        "klima",
+        "süpürge",
+        "hoparlör",
+        "televizyon",
+        "zamanlayıcı",
+        "timer",
+        "alarm",
+        "oda",
+        "salon",
+        "mutfak",
+        "yatak",
+        "banyo",
+        "garaj",
+        "balkon"
+      ],
+      "general_prefixes": [
+        "neden",
+        "niçin",
+        "niye",
+        "kim",
+        "kimdir",
+        "nedir",
+        "ne demek",
+        "ne anlama geliyor",
+        "açıkla neden",
+        "açıkla ne"
+      ],
+      "math_prefixes": [
+        "kaç",
+        "kaçtır",
+        "ne kadar",
+        "hesapla"
+      ],
+      "math_operators": [
+        "artı",
+        "eksi",
+        "çarpı",
+        "bölü"
+      ],
+      "zero": [
+        "sıfır"
+      ],
+      "control_verbs": [
+        "aç",
+        "açın",
+        "açar mısın",
+        "açsana",
+        "kapat",
+        "kapatın",
+        "kapatır mısın",
+        "kapatsana",
+        "yak",
+        "söndür",
+        "kıs",
+        "ayarla",
+        "ayarlar mısın",
+        "başlat",
+        "durdur",
+        "iptal et",
+        "kilitle",
+        "kilidini aç",
+        "oynat",
+        "getir"
+      ],
+      "connectors": [
+        "ve",
+        "sonra",
+        "eğer",
+        "ise",
+        "önce",
+        "ardından",
+        "sonrasında"
+      ],
+      "politeness": [
+        "lütfen"
+      ]
     }
   }
 }

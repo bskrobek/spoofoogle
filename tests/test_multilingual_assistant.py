@@ -18,6 +18,7 @@ SAMPLES={
  'es':('reproduce Example Artist en este altavoz','detén la música','pausa la música','qué luces están encendidas','apaga la luz','y','por qué el cielo es azul','por qué la lámpara está apagada'),
  'it':('riproduci Example Artist su questo altoparlante','ferma la musica','metti in pausa la musica','quali luci sono accese','spegni la luce','e','perché il cielo è blu','perché la lampada è spenta'),
  'nl':('speel Example Artist op deze luidspreker','stop de muziek','pauzeer de muziek','welke lampen zijn aan','doe het licht uit','en','waarom is de hemel blauw','waarom is de lamp donker'),
+ 'tr':('Bu hoparlörde Example Artist çal','Müziği durdur','Müziği duraklat','Hangi ışıklar açık','Işığı kapat','ve','Neden gökyüzü mavi görünüyor','Neden lamba hala yanmıyor'),
 }
 class MultilingualAssistantTests(unittest.TestCase):
  def setUp(self):
@@ -95,6 +96,20 @@ class MultilingualAssistantTests(unittest.TestCase):
     self.assertIn('light',domains(query));self.assertTrue(is_light_state_query(query));self.assertFalse(is_light_state_query(query+' '+join+' '+action))
     self.assertTrue(short_unresolved_action(action,code));self.assertFalse(short_unresolved_action(action+' '+join+' '+action,code))
     self.assertTrue(confident_general_question(general,code));self.assertFalse(confident_general_question(home,code))
+
+ def test_turkish_verb_final_actions_queries_and_non_home_stems(self):
+  self.assertIn('light',domains('Salondaki ışıkları aç'))
+  self.assertIn('cover',domains('Perdeleri kapat'))
+  self.assertTrue(is_light_state_query('Işıklar açık mı'))
+  self.assertFalse(is_light_state_query('Hangi ışıklar açık ve iptal et'))
+  self.assertFalse(is_light_state_query('Işıklar açık mı ve ışığı kapat'))
+  self.assertTrue(short_unresolved_action('Işığı kapat','tr'))
+  self.assertTrue(short_unresolved_action('Salondaki lambayı aç lütfen','tr'))
+  self.assertFalse(short_unresolved_action('Hangi ışıklar açık','tr'))
+  self.assertTrue(confident_general_question('Açıkla neden gökyüzü mavi','tr'))
+  self.assertTrue(confident_general_question('Neden evren genişliyor acaba','tr'))
+  self.assertFalse(confident_general_question('Neden ışığı yanmıyor ki','tr'))
+  self.assertEqual(artist_request('Bu hoparlörde Example Artist aç','tr'),'Example Artist')
 
  def test_legacy_shared_tail_localizes_without_erasing_custom_prefix(self):
   tail=context.factory_template('en').split(context.SHARED_BOUNDARY,1)[-1]

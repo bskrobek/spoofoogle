@@ -7,7 +7,7 @@ from local_command_catalog import catalog as command_catalog
 
 class SyncTests(unittest.TestCase):
     def test_commands_follow_all_shipped_recognition_languages_and_are_exact(self):
-        commands={code:command_catalog(code)['phrases']['ha_sync'] for code in ('pl','en','de','fr','es','it','nl')}
+        commands={code:command_catalog(code)['phrases']['ha_sync'] for code in ('pl','en','de','fr','es','it','nl','tr')}
         with patch.object(sync,'request_sync',return_value={'state':'ready'}) as request,patch.object(sync,'message',side_effect=lambda root,text:text):
             from local_voice_commands import profile
             for code,phrases in commands.items():
@@ -20,7 +20,7 @@ class SyncTests(unittest.TestCase):
     def test_status_commands_do_not_start_a_job(self):
         with patch.object(sync,'status',return_value={'state':'idle'}),patch.object(sync,'request_sync') as request,patch.object(sync,'message',side_effect=lambda root,text:text):
             from local_voice_commands import profile
-            for code in ('pl','en','de','fr','es','it','nl'):
+            for code in ('pl','en','de','fr','es','it','nl','tr'):
                 phrases=command_catalog(code)['phrases']['ha_sync_status']
                 with patch.object(sync,'command_profile',return_value=profile({'whisper_language':code})):
                     for phrase in phrases:self.assertEqual('idle',sync.handle(phrase,Path('/unused')))

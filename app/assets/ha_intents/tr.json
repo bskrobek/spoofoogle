@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "language": "tr",
+  "domains": {
+    "light": [
+      "ışık*",
+      "ışığ*",
+      "lamba*",
+      "aydınlatma*"
+    ],
+    "climate": [
+      "termostat*",
+      "ısıtma*",
+      "ısıtıcı*",
+      "kombi*",
+      "klima*",
+      "iklim*"
+    ],
+    "cover": [
+      "panjur*",
+      "kepenk*",
+      "perde*",
+      "jaluzi*"
+    ],
+    "media_player": [
+      "müzik*",
+      "müziğ*",
+      "hoparlör*",
+      "televizyon*",
+      "tv",
+      "oynatma*",
+      "medya*"
+    ],
+    "sensor": [
+      "sıcaklık*",
+      "sıcaklığ*",
+      "nem",
+      "nemi",
+      "sensör*"
+    ],
+    "switch": [
+      "priz*",
+      "anahtar*",
+      "şalter*"
+    ]
+  },
+  "read_prefixes": [
+    "hangi",
+    "hangi ışıklar",
+    "ne",
+    "neler",
+    "açık mı",
+    "kapalı mı",
+    "kontrol et",
+    "göster",
+    "listele",
+    "kaç tane",
+    "söyle"
+  ],
+  "control_words": [
+    "aç",
+    "açın",
+    "kapat",
+    "kapatın",
+    "yak",
+    "yakın",
+    "söndür",
+    "söndürün",
+    "değiştir",
+    "ayarla",
+    "artır",
+    "azalt",
+    "kıs",
+    "parlaklaştır",
+    "etkinleştir",
+    "aktifleştir",
+    "kilitle",
+    "oynat",
+    "durdur",
+    "başlat",
+    "iptal",
+    "ekle",
+    "sil",
+    "kaldır",
+    "çalıştır",
+    "getir"
+  ],
+  "politeness": [
+    "lütfen"
+  ]
+}

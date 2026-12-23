@@ -6,13 +6,14 @@ from local_voice_commands import profile,validate_profiles,matches
 from mini_timers import parse
 from panel_data import atomic_json
 
-LANGUAGES=('pl','en','de','fr','es','it','nl')
+LANGUAGES=('pl','en','de','fr','es','it','nl','tr')
 SAMPLES={
  'de':('stelle einen timer auf fünfundvierzig minuten',2700,'stelle einen timer auf eine stunde und fünf minuten namens tee'),
  'fr':('mets un minuteur pour vingt et une minutes',1260,'mets un minuteur pour une heure et cinq minutes nommé thé'),
  'es':('pon un temporizador de treinta y dos minutos',1920,'pon un temporizador de una hora y cinco minutos llamado té'),
  'it':('imposta un timer per ventitré minuti',1380,'imposta un timer per un ora e cinque minuti chiamato tè'),
  'nl':('zet een timer voor tweeëntwintig minuten',1320,'zet een timer voor een uur en vijf minuten met de naam thee'),
+ 'tr':('Zamanlayıcı kur kırk beş dakika',2700,'Zamanlayıcı kur bir saat ve beş dakika adı çay'),
 }
 class MultilingualCommandsTests(unittest.TestCase):
  def setUp(self):
@@ -51,6 +52,25 @@ class MultilingualCommandsTests(unittest.TestCase):
     self.assertEqual(parse(numeric+' xyz',self.root)[0],'invalid')
  def test_french_hyphenated_numbers(self):
   self.settings('fr');self.assertEqual(parse('mets un minuteur pour dix-sept minutes',self.root)[1]['seconds'],1020)
+ def test_turkish_dotted_and_dotless_i_match_across_case(self):
+  self.settings('tr')
+  for text in ('zamanlayıcı kur on iki dakika','Zamanlayıcı kur on iki dakika','ZAMANLAYICI KUR ON İKİ DAKİKA'):
+   self.assertEqual(parse(text,self.root)[1]['seconds'],720,text)
+  for text in ('zamanlayıcıyı iptal et','Zamanlayıcıyı iptal et','ZAMANLAYICIYI İPTAL ET'):
+   self.assertEqual(parse(text,self.root)[0],'cancel',text)
+  self.assertTrue(matches(self.root,'ha_sync','Cihazları eşitle'))
+  self.assertEqual(parse('Zamanlayıcı kur bir saat ve beş dakika adı Çay',self.root),('create',{'seconds':3900,'name':'cay'}))
+ def test_turkish_natural_sov_timers_and_negations(self):
+  self.settings('tr')
+  self.assertEqual(parse('beş dakika zamanlayıcı kur',self.root),('create',{'seconds':300,'name':''}))
+  self.assertEqual(parse('5 dakikalık zamanlayıcı kur',self.root),('create',{'seconds':300,'name':''}))
+  self.assertEqual(parse('zamanlayıcı kur 5 dakikalık',self.root),('create',{'seconds':300,'name':''}))
+  self.assertEqual(parse('iki dakika için zamanlayıcı kur',self.root),('create',{'seconds':120,'name':''}))
+  self.assertEqual(parse('çay için beş dakika zamanlayıcı kur',self.root),('create',{'seconds':300,'name':'cay'}))
+  self.assertEqual(parse('çay adlı bir saat ve beş dakika zamanlayıcı kur',self.root),('create',{'seconds':3900,'name':'cay'}))
+  self.assertEqual(parse('çay zamanlayıcısını iptal et',self.root),('cancel',{'name':'cay'}))
+  for rejected in ('zamanlayıcı kurma iki dakika','beş dakika zamanlayıcı kurma','nasıl beş dakika zamanlayıcı kurulur','çay ve kahve zamanlayıcısını iptal et'):
+   self.assertIsNone(parse(rejected,self.root),rejected)
  def test_new_defaults_preserve_saved_additions_replacements_empty_actions_and_disabled_defaults(self):
   samples=[{'phrases':{'timer_list':['my countdowns']}},
            {'phrases':{'timer_list':['my countdowns']},'replace_actions':['timer_list']},

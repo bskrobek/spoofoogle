@@ -1,0 +1,139 @@
+{
+  "schema": 1,
+  "language": "tr",
+  "phrases": {
+    "timer_create": [
+      "zamanlayıcı kur {duration}",
+      "zamanlayıcı ayarla {duration}",
+      "zamanlayıcı başlat {duration}",
+      "timer kur {duration}",
+      "geri sayım başlat {duration}",
+      "zamanlayıcı kur {duration} adı {name}",
+      "zamanlayıcı ayarla {duration} adı {name}",
+      "adı {name} olan zamanlayıcı kur {duration}"
+    ],
+    "timer_cancel": [
+      "zamanlayıcıyı iptal et",
+      "zamanlayıcıyı durdur",
+      "zamanlayıcıyı kapat",
+      "zamanlayıcıyı sil",
+      "zamanlayıcı iptal",
+      "timerı iptal et",
+      "zamanlayıcıyı iptal et {name}",
+      "zamanlayıcı {name} iptal"
+    ],
+    "timer_cancel_all": [
+      "tüm zamanlayıcıları iptal et",
+      "bütün zamanlayıcıları iptal et",
+      "tüm zamanlayıcıları durdur",
+      "bütün zamanlayıcıları durdur",
+      "tüm zamanlayıcıları sil",
+      "tüm zamanlayıcıları kapat",
+      "tüm timerları iptal et"
+    ],
+    "timer_list": [
+      "zamanlayıcıları listele",
+      "zamanlayıcıları göster",
+      "zamanlayıcıları söyle",
+      "kalan süre ne",
+      "ne kadar zaman kaldı",
+      "zamanlayıcıda ne kadar kaldı"
+    ],
+    "timer_silence": [
+      "zamanlayıcıyı sustur",
+      "zamanlayıcıyı sessize al",
+      "alarmı sustur",
+      "zamanlayıcı sesini kapat",
+      "çalmayı durdur",
+      "zili durdur"
+    ],
+    "timer_stop": [
+      "dur",
+      "durdur",
+      "tamam"
+    ],
+    "conversation_end": [
+      "dur",
+      "durdur",
+      "tamam",
+      "teşekkürler",
+      "teşekkür ederim",
+      "sağ ol",
+      "bu kadar",
+      "yeter",
+      "hoşça kal",
+      "görüşürüz",
+      "tamam bu kadar",
+      "teşekkürler bu kadar",
+      "sohbeti bitir",
+      "konuşmayı bitir"
+    ],
+    "ha_sync": [
+      "cihazları eşitle",
+      "cihazları senkronize et",
+      "cihazları yenile",
+      "cihaz listesini yenile",
+      "cihazları güncelle",
+      "home assistant cihazlarını eşitle",
+      "home assistant cihazlarını yenile"
+    ],
+    "ha_sync_status": [
+      "cihaz eşitleme durumu",
+      "cihaz senkronizasyon durumu",
+      "cihaz listesi durumu",
+      "eşitleme durumunu kontrol et",
+      "cihaz senkronizasyonunu kontrol et"
+    ]
+  },
+  "units": {
+    "seconds": [
+      "saniye",
+      "saniyeler",
+      "saniyelik",
+      "sn"
+    ],
+    "minutes": [
+      "dakika",
+      "dakikalar",
+      "dakikalık",
+      "dk"
+    ],
+    "hours": [
+      "saat",
+      "saatler",
+      "saatlik",
+      "sa"
+    ]
+  },
+  "numbers": {
+    "bir": 1,
+    "iki": 2,
+    "üç": 3,
+    "dört": 4,
+    "beş": 5,
+    "altı": 6,
+    "yedi": 7,
+    "sekiz": 8,
+    "dokuz": 9,
+    "on": 10,
+    "on bir": 11,
+    "on iki": 12,
+    "on üç": 13,
+    "on dört": 14,
+    "on beş": 15,
+    "on altı": 16,
+    "on yedi": 17,
+    "on sekiz": 18,
+    "on dokuz": 19,
+    "yirmi": 20,
+    "otuz": 30,
+    "kırk": 40,
+    "elli": 50,
+    "altmış": 60,
+    "yetmiş": 70,
+    "seksen": 80,
+    "doksan": 90,
+    "yüz": 100,
+    "bin": 1000
+  }
+}

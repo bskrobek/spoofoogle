@@ -49,6 +49,13 @@
       "running": "Ik werk de apparatenlijst van Home Assistant bij. Dit kan even duren.",
       "error": "De apparatenlijst van Home Assistant kon niet worden bijgewerkt. Probeer het later opnieuw.",
       "idle": "De apparaatsynchronisatie is nog niet gestart."
+    },
+    "tr": {
+      "ready": "Home Assistant cihaz listesini yeniledim.",
+      "recent": "Cihaz listesi az önce yenilendi.",
+      "running": "Home Assistant cihaz listesini yeniliyorum. Bu biraz sürebilir.",
+      "error": "Home Assistant cihaz listesini yenileyemedim. Lütfen daha sonra tekrar dene.",
+      "idle": "Cihaz eşitlemesi henüz başlatılmadı."
     }
   }
 }

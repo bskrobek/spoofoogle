@@ -4,8 +4,8 @@ from functools import lru_cache
 from pathlib import Path
 from conversation_end import normalize
 FOLDER=Path(__file__).parent/'assets/ha_intents'
-LANGUAGES=('pl','en','de','fr','es','it','nl')
-@lru_cache(maxsize=8)
+LANGUAGES=('pl','en','de','fr','es','it','nl','tr')
+@lru_cache(maxsize=16)
 def vocabulary(language):
  value=json.loads((FOLDER/(language+'.json')).read_text(encoding='utf-8-sig'))
  if value.get('schema')!=1 or value.get('language')!=language or set(value)-{'schema','language','domains','read_prefixes','control_words','politeness'}:raise ValueError('Invalid HA vocabulary')
@@ -24,7 +24,9 @@ def is_light_state_query(question):
  packs=[vocabulary(code) for code in LANGUAGES]
  if any(word_match(word,rule) for pack in packs for rule in pack['control_words'] for word in words):return False
  while words and any(words[0]==normalize(rule) for pack in packs for rule in pack['politeness']):words=words[1:]
- return any(words[:len(prefix.split())]==normalize(prefix).split() for pack in packs for prefix in pack['read_prefixes'])
+ if any(words[:len(prefix.split())]==normalize(prefix).split() for pack in packs for prefix in pack['read_prefixes']):return True
+ # Turkish yes/no state queries place the question particle at the end (e.g. "ışıklar açık mı").
+ return tuple(words[-2:]) in (('acik','mi'),('kapali','mi'),('yaniyor','mu'))
 def mentions(question,term,*,stem=False):
  words=normalize(question).split();needle=normalize(term).split()
  if not needle:return False

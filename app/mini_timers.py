@@ -130,7 +130,7 @@ def _parse_builtin(text,language=None,duration_parser=None):
  from timer_language_commands import parse as foreign_command
  foreign=foreign_command(text,language=language,duration_parser=duration_parser) if language!='pl' else None
  if foreign:return foreign
- if language=='en':return None
+ if language in ('en','tr'):return None
  text=normalize(text)
  # Observed ASR splits: preserve the requested time, only repair timer tokens.
  text=re.sub(r'\bta imerna\b','taimer na',text)
@@ -165,7 +165,7 @@ def parse(text,root=None):
   if normalized in {normalize(p) for p in current['phrases'][action]}:return action.removeprefix('timer_'),{}
  custom=timer_alias(text,current)
  if custom:return custom
- if not current['use_defaults'] or current['base_language'] not in ('pl','en'):return None
+ if not current['use_defaults'] or current['base_language'] not in ('pl','en','tr'):return None
  value=_parse_builtin(text,language=current['base_language'],duration_parser=lambda tail:profile_duration(tail,current))
  if value and 'timer_'+('create' if value[0] in ('invalid','clarify') else value[0]) in current['replace_actions']:return None
  return value if value and value[0] in ('create','cancel','invalid','clarify') else None
@@ -198,7 +198,7 @@ def command_for(text,root=ROOT,now=None):
  from timer_language_commands import duration as foreign_duration,number as foreign_number
  from local_voice_commands import for_root,duration as profile_duration
  current=for_root(root)
- reply=re.sub(r'^for +','',reply) if current['base_language']=='en' else reply
+ reply=re.sub(r'^for +','',reply) if current['base_language']=='en' else re.sub(r'^lutfen +| +(?:lutfen|icin)$','',reply) if current['base_language']=='tr' else reply
  seconds=profile_duration(reply,current) if valid else None
  if seconds and (number(reply.split()[:1]) is not None or foreign_number(reply.split()[:1]) is not None or reply.split()[0] in current['numbers']):
   path.unlink(missing_ok=True)
