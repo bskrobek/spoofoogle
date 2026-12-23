@@ -31,7 +31,7 @@ fs.mkdirSync(output,{recursive:true});
   demo.installation_setup={tls:{ready:true,services:[]},public_config:true};
   demo.codex_auth={installed:true,authenticated:true,method:'chatgpt',message:'',login_allowed:true};
   demo.ai_backend={...demo.ai_backend,backend:'codex',mcp_configured:true};
-  demo.voice_catalog={languages:{pl:'Polski',en:'English',de:'Deutsch',fr:'Français',es:'Español',it:'Italiano',nl:'Nederlands'},voices:catalog.voices.map(v=>({...v,installed:v.language===language})),whisper_models:['tiny','base','small','medium'].map(id=>({id,installed:id==='base'})),download:{status:'idle'},whisper_download:{status:'idle'}};
+  demo.voice_catalog={languages:{pl:'Polski',en:'English',de:'Deutsch',fr:'Français',es:'Español',it:'Italiano',nl:'Nederlands',tr:'Türkçe'},voices:catalog.voices.map(v=>({...v,installed:v.language===language})),whisper_models:['tiny','base','small','medium'].map(id=>({id,installed:id==='base'})),download:{status:'idle'},whisper_download:{status:'idle'}};
   const context=await browser.newContext({viewport:{width:1440,height:1400},deviceScaleFactor:1,colorScheme:'dark',timezoneId:'UTC'});
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(lang=>localStorage.setItem('spoofoogle.ui-language',lang),language);

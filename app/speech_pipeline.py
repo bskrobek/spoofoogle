@@ -49,9 +49,14 @@ def short_unresolved_action(question,language='pl'):
     words=normalize(question).split();policy=retry_policy(language)
     if not words or len(words)>6 or any(word in {normalize(item) for item in policy['connectors']} for word in words):return False
     for polite in policy['politeness']:
-        prefix=normalize(polite).split()
-        if words[:len(prefix)]==prefix:words=words[len(prefix):];break
-    return bool(words) and any(words[:len(normalize(verb).split())]==normalize(verb).split() for verb in policy['control_verbs'])
+        token=normalize(polite).split()
+        if words[:len(token)]==token:words=words[len(token):];break
+        if words[-len(token):]==token:words=words[:-len(token)];break
+    if not words:return False
+    verbs=[normalize(verb).split() for verb in policy['control_verbs']]
+    if any(words[:len(verb)]==verb for verb in verbs):return True
+    # Turkish commands are normally verb-final (e.g. "ışığı kapat", "lambayı aç").
+    return language=='tr' and any(words[-len(verb):]==verb for verb in verbs)
 
 
 def answer(question, history=None, retry_transcription=None):

@@ -29,7 +29,7 @@ class PublicSpeechTests(unittest.TestCase):
    self.assertIsNone(languages.transcription_language({'whisper_language':'auto'}))
    with self.assertRaises(ValueError):preferences.validate({'speech_language':'de','piper_voice':'pl_PL-gosia-medium'})
  def test_explicit_multilingual_timer_duration_and_native_confirmation(self):
-  cases=[('en','set a timer for two minutes'),('de','stelle einen Timer auf zwei Minuten'),('fr','mets un minuteur pour deux minutes'),('es','pon un temporizador para dos minutos'),('it','imposta un timer per due minuti'),('nl','zet een timer voor twee minuten')]
+  cases=[('en','set a timer for two minutes'),('de','stelle einen Timer auf zwei Minuten'),('fr','mets un minuteur pour deux minutes'),('es','pon un temporizador para dos minutos'),('it','imposta un timer per due minuti'),('nl','zet een timer voor twee minuten'),('tr','zamanlayıcı kur iki dakika')]
   for code,question in cases:
    with self.subTest(code=code),tempfile.TemporaryDirectory() as d:
     self.assertEqual(parse(question),('create',{'seconds':120,'name':''}))

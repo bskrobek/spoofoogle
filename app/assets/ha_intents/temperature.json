@@ -63,6 +63,15 @@
         "fahrenheit": "graden Fahrenheit"
       },
       "decimal_separator": ","
+    },
+    "tr": {
+      "answer": "Sıcaklık {value} {unit}.",
+      "unavailable": "Sıcaklık sensörü şu anda kullanılamıyor.",
+      "units": {
+        "celsius": "derece Santigrat",
+        "fahrenheit": "derece Fahrenheit"
+      },
+      "decimal_separator": ","
     }
   }
 }

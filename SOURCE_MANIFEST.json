@@ -41,13 +41,13 @@
   },
   {
     "path": "README.md",
-    "bytes": 19953,
-    "sha256": "3b44b613a35428c515d8f7cfe8c2acac2b072c383a06112535d40d5763386577"
+    "bytes": 19975,
+    "sha256": "08296aaf53696721020ea914b975b8f4b3e5eceb66b1cbdfe0584a9e6ffcbab1"
   },
   {
     "path": "README.pl.md",
-    "bytes": 19731,
-    "sha256": "c8dcc2785a56a74ef8f82c28c430568c599123b97cbe2c42da8b3bb01fd7c744"
+    "bytes": 19752,
+    "sha256": "bec3ae054f80eba7f7a3d771b900e0e1de7ce0f860edaa95136eb94f2be2ae7c"
   },
   {
     "path": "RELEASE_CHECKLIST.md",
@@ -141,8 +141,8 @@
   },
   {
     "path": "app/assets/ha_intents/ha_sync.json",
-    "bytes": 3142,
-    "sha256": "607c6db1dc170627a484ca22583567c2018105190864cc0c5882d65bff084464"
+    "bytes": 3513,
+    "sha256": "f4f50a459f57fc7db691d0958cf1605d287e7bcdca2b5156431ed3f0a036bed7"
   },
   {
     "path": "app/assets/ha_intents/it.json",
@@ -161,8 +161,13 @@
   },
   {
     "path": "app/assets/ha_intents/temperature.json",
-    "bytes": 2017,
-    "sha256": "edef3c2168fcd50d1f7b46f2874fdc7789ad39cd577dd64f507143338274b3fc"
+    "bytes": 2292,
+    "sha256": "f312265a164b98c7cbdc20d128da98b07d0ca82368504051378b138e249a35b9"
+  },
+  {
+    "path": "app/assets/ha_intents/tr.json",
+    "bytes": 1357,
+    "sha256": "85afa8f20d475f96867ce6ced6c9141c33103f1c410212d3771081b91c86f342"
   },
   {
     "path": "app/assets/local_commands/de.json",
@@ -198,6 +203,11 @@
     "path": "app/assets/local_commands/pl.json",
     "bytes": 2529,
     "sha256": "d8c09ffcc4d706b37c6e7915ec564288c5bbcfd3973e037d4c14da394ed113d6"
+  },
+  {
+    "path": "app/assets/local_commands/tr.json",
+    "bytes": 3141,
+    "sha256": "f69b640bbe159afb1fa9dc01fa6cb8fcf1ae6ddf4390bfe145502f28367f8a73"
   },
   {
     "path": "app/assets/mic_flac_header.bin",
@@ -240,6 +250,11 @@
     "sha256": "2515e9d8058fd05b4df7da1c7b0c066ed097a58a70aad009a7a1838e9c60976b"
   },
   {
+    "path": "app/assets/music_intents/tr.json",
+    "bytes": 2067,
+    "sha256": "1081a47f4fc530c896c96b0e0ea3b1087939bf7fa978743b647fd4e934d490c1"
+  },
+  {
     "path": "app/assets/speech_compat/legacy_endings.json",
     "bytes": 1002,
     "sha256": "c41e780a0f5bfeb13d654727c946fcb010458a008d6d13807f30a3f924506929"
@@ -251,18 +266,18 @@
   },
   {
     "path": "app/assets/speech_messages/api_errors.json",
-    "bytes": 8039,
-    "sha256": "a033e09e4d07e5e7aee3a969ea4931a22a1794f487c7f8f9678a3cb51e4d1ebb"
+    "bytes": 9195,
+    "sha256": "4d7e068270fab864e48ab237db16fdca9eaa87f0dc65d90fc82a614c3e87c703"
   },
   {
     "path": "app/assets/speech_messages/retry.json",
-    "bytes": 10087,
-    "sha256": "0a1876465f89c19ee50cf2135c905ede0486ada2a6d73566f2385f61535b03b0"
+    "bytes": 11992,
+    "sha256": "643e68ab6020ec8fc38cd4b4d649b5a64800f5c1f71bdfc51c988ddc7b828666"
   },
   {
     "path": "app/assets/speech_messages/system.json",
-    "bytes": 10191,
-    "sha256": "1195d4594da6fb64d2944595bb93eb4b97849b723bcda31e15a6a89241224cf7"
+    "bytes": 11672,
+    "sha256": "8ec4b4ebaa9d3efcbc61a598868a1f20fa1e392f1f8dd1c60d9034641b0cdea9"
   },
   {
     "path": "app/assets/speech_template.grpc",
@@ -276,8 +291,8 @@
   },
   {
     "path": "app/assistant_instruction_catalog.py",
-    "bytes": 3758,
-    "sha256": "d9b21144b04f9bc35b40957ac64c5b87c4fc0570a2bac4b6186573e95a0248ec"
+    "bytes": 3763,
+    "sha256": "9a6528d1d60080acaece6e8a1efb5a640506f24d179ecf7205439a943bfaec60"
   },
   {
     "path": "app/assistant_presentation.py",
@@ -386,8 +401,8 @@
   },
   {
     "path": "app/conversation_end.py",
-    "bytes": 867,
-    "sha256": "a3d970d001b7e058904d4d92dedb19ecc676b46f9437b90f41cb4c1f6f93ad52"
+    "bytes": 966,
+    "sha256": "b4b5a9f20edf954b82de2360e6772de746cdd7f757f4b2a42e6c29a25040b4ef"
   },
   {
     "path": "app/conversation_memory.py",
@@ -466,8 +481,8 @@
   },
   {
     "path": "app/ha_intent_vocabulary.py",
-    "bytes": 2501,
-    "sha256": "1ede530e2299fd449278c1ffcf8085a6ca46f9a9220d8764c73cf6ff169759ee"
+    "bytes": 2696,
+    "sha256": "ad5a38ffad2c3fb0ed392c7b628b23d93149bd53f6e57f1ba0abebf093a6c270"
   },
   {
     "path": "app/ha_local_assist.py",
@@ -531,8 +546,8 @@
   },
   {
     "path": "app/local_voice_commands.py",
-    "bytes": 12154,
-    "sha256": "a632d06992b140c8a6f415fec57128ac73940428486081de31734dbb0f220271"
+    "bytes": 12194,
+    "sha256": "40ccbfe7edc603455b782934f4f519f87de0f8551de5e39e735d06c28c0f3c77"
   },
   {
     "path": "app/locales/setup_diagnostics.en.json",
@@ -566,8 +581,8 @@
   },
   {
     "path": "app/mini_timers.py",
-    "bytes": 20781,
-    "sha256": "287d8ec91298065fdce5691f43003e57b119b8ce95e920e2a0c049c04c4e9d0e"
+    "bytes": 20883,
+    "sha256": "632f30503b9d92649041075794e9b8fa3512ec8b688e4a276133daa0aa060815"
   },
   {
     "path": "app/music_intents.py",
@@ -631,8 +646,8 @@
   },
   {
     "path": "app/panel/app.js",
-    "bytes": 159926,
-    "sha256": "fad2819457722448cbcb104a5dffa9bab86d170e380677639488deb0c2101439"
+    "bytes": 159940,
+    "sha256": "8a198b726ff52aa21636bbd899dcee57aa82d04bf89e884e3150a3d70cff4e02"
   },
   {
     "path": "app/panel/favicon.svg",
@@ -691,8 +706,8 @@
   },
   {
     "path": "app/piper_catalog.json",
-    "bytes": 9529,
-    "sha256": "2ae4a6c9fb767b1d008c6e23b268738bb5b115a90d3ae409bf9b88eda9124025"
+    "bytes": 10372,
+    "sha256": "77a794a375550fa324c3f66436f9ce49d935fc4e2e8c619474e386f247e5abbf"
   },
   {
     "path": "app/piper_worker.py",
@@ -781,8 +796,8 @@
   },
   {
     "path": "app/release_updates.py",
-    "bytes": 34139,
-    "sha256": "165f5cd7f33484205b7de6b5eaeb070a121dc8b745d7298443d03ae86afc1192"
+    "bytes": 34144,
+    "sha256": "7dd35b609f3bbab86555760fed4902fdace0c9e1d274e55747b343a2e4c1ffc2"
   },
   {
     "path": "app/s3_bootstrap_control.py",
@@ -896,8 +911,8 @@
   },
   {
     "path": "app/speech_languages.py",
-    "bytes": 7712,
-    "sha256": "1501d14e582c8857bae1799202eaa9307a756517c9173b56bfea09b344edb298"
+    "bytes": 8599,
+    "sha256": "ef10f49accd549a225574079d4c0b054173fee5f04968a7db3d6fcc1df87b678"
   },
   {
     "path": "app/speech_models.py",
@@ -906,8 +921,8 @@
   },
   {
     "path": "app/speech_pipeline.py",
-    "bytes": 5709,
-    "sha256": "31f67f64a3c6ccf06ab5ee2939beeaf5c016e5b8296bb767b2b359786d2a11c4"
+    "bytes": 5981,
+    "sha256": "6895d50c4b50c4e4d5938f7593d11d89e6cc99060b7d4dd94138fa979a928205"
   },
   {
     "path": "app/speech_preferences.py",
@@ -941,8 +956,8 @@
   },
   {
     "path": "app/timer_language_commands.py",
-    "bytes": 3472,
-    "sha256": "d4fc168c0fe61b3e9423597eaae10358d52be82f5cb6d0f8a7b93a3ecea8be27"
+    "bytes": 5429,
+    "sha256": "3a2b9ac89226ded75c1e8c820d156f216726eece0a47f8ba5d88129547689f01"
   },
   {
     "path": "app/timer_player.py",
@@ -1020,6 +1035,11 @@
     "sha256": "92020537041936b135c2211b94da59746cfe272322d68b8e23ccc7fdf5061767"
   },
   {
+    "path": "app/voice_agent/AGENTS.tr.md",
+    "bytes": 2479,
+    "sha256": "d55336c4f57710c0922445e1f07375689d13f1a3f220aebc33779f2e0b40007c"
+  },
+  {
     "path": "app/voice_agent/instructions.de.json",
     "bytes": 2575,
     "sha256": "2c19442e8d38811012199785b2eea655cffcfce1afddca8963ee30b6a903b00e"
@@ -1053,6 +1073,11 @@
     "path": "app/voice_agent/instructions.pl.json",
     "bytes": 2718,
     "sha256": "91ac892654a07fd885fee70097303ced2e00297f26acbc987dee674791a2438d"
+  },
+  {
+    "path": "app/voice_agent/instructions.tr.json",
+    "bytes": 2397,
+    "sha256": "1fb287bce37f14757c1b72f41b5ea794a842172ac1e8798cca96e3d9fc582ef7"
   },
   {
     "path": "app/voice_agent_budget.py",
@@ -1156,13 +1181,13 @@
   },
   {
     "path": "docs/en/configuration.md",
-    "bytes": 25193,
-    "sha256": "d88ba4ff6b127fa5f90409d7e3d5959d93ae230d56f9ad823511c29e8c4dbd4d"
+    "bytes": 25213,
+    "sha256": "398947f9dee3c91103b3bb6ebaa25ae9005eb45bc4b90b33582bf08f2323f127"
   },
   {
     "path": "docs/en/development.md",
-    "bytes": 11098,
-    "sha256": "ee3ead40c01372e672252ab16fd2055fc2c7126965fb3f3e2921524c132ac0b9"
+    "bytes": 11104,
+    "sha256": "cf167be92c1548c3947f53fbeaa71931f1f023e749a556799388ae372b91dcc3"
   },
   {
     "path": "docs/en/first-run.md",
@@ -1211,18 +1236,18 @@
   },
   {
     "path": "docs/en/voice-commands.md",
-    "bytes": 9330,
-    "sha256": "f2b2702b807c29fb1b92eb0ead6563d39e0716461f412cd323d42f9a4d8dd964"
+    "bytes": 9423,
+    "sha256": "396479971bc2480a309e5270cfc62b95f40c76c613f2fd843c5bff39872f9a45"
   },
   {
     "path": "docs/pl/configuration.md",
-    "bytes": 26192,
-    "sha256": "9cd5fd565eb73ba9fa7492cc1a306cb71394c9d290ac0bf6d3ae39d390bcd5df"
+    "bytes": 26210,
+    "sha256": "fc12b0b2573d94353063993ccf1cc20fa3086abe269b8b978908aba908b9de4d"
   },
   {
     "path": "docs/pl/development.md",
-    "bytes": 11426,
-    "sha256": "aaf1a19e32c3dcd3ba530fd821316cbf6d81d9f813bbb9a615c7ec20190f5d6c"
+    "bytes": 11432,
+    "sha256": "217034671ae435b4b731cca737edca64590e37312fc28c3996d6b34f40e8facf"
   },
   {
     "path": "docs/pl/first-run.md",
@@ -1271,13 +1296,13 @@
   },
   {
     "path": "docs/pl/voice-commands.md",
-    "bytes": 9666,
-    "sha256": "7473e4cd6ed000841d035bd714e690a219cc35b2514d8df942c094122286abbd"
+    "bytes": 9757,
+    "sha256": "e402e25e8214c5f116daa10324ae58827b33d1003e853cc59bf4d4a508a7cfe1"
   },
   {
     "path": "install.sh",
-    "bytes": 4082,
-    "sha256": "6661ff35476d22c3af50b29864b19c76bd8d96d284f5ce4ecea17d21c154e6ad"
+    "bytes": 4085,
+    "sha256": "6a5bae62c0ace00b9b8d950ad89c8c3d2eed58002d52793147c8625186f417c7"
   },
   {
     "path": "linux/check_gosia.py",
@@ -1516,8 +1541,8 @@
   },
   {
     "path": "tests/test_device_agent.py",
-    "bytes": 7687,
-    "sha256": "27dfd2d4b5e37956563ced2e3dd5e567f077a4c5ec1b471fdb5e3a6ea8f72b51"
+    "bytes": 7702,
+    "sha256": "044d993051f767825afae322d6feb3f39c11e9c25426d3190b3805707ef4d54f"
   },
   {
     "path": "tests/test_device_agent_correlation.py",
@@ -1556,8 +1581,8 @@
   },
   {
     "path": "tests/test_ha_catalog_sync.py",
-    "bytes": 5128,
-    "sha256": "42e4a2afacc65e007399c3e293c96d790804e2706621f2269a8afc964bdc9e6d"
+    "bytes": 5138,
+    "sha256": "135881f294d695ae74629446776c585e3fafa2210d5756a94059dfdafa7d1c37"
   },
   {
     "path": "tests/test_ha_entity_catalog.py",
@@ -1576,8 +1601,8 @@
   },
   {
     "path": "tests/test_install_backend.py",
-    "bytes": 4151,
-    "sha256": "04f8300aabc24ff871364ff5a8b6da79ca5724a0781fd221a45f942e1aaf4a62"
+    "bytes": 4156,
+    "sha256": "b08533c4adf25e0e39497e2ff48e65d5fe6da5fcb2a7d25fcdab607bec47a1b9"
   },
   {
     "path": "tests/test_install_prompts.py",
@@ -1591,8 +1616,8 @@
   },
   {
     "path": "tests/test_instruction_catalog.py",
-    "bytes": 6484,
-    "sha256": "544bbb9f3b9229ea6914a4203ac7ac95ddf8e93b1974cb84771428c068bbd0b7"
+    "bytes": 6623,
+    "sha256": "a2f9a22c7e4f2f73f0b278f55cf108355b8586a21de1bae484d96788dcba2ae2"
   },
   {
     "path": "tests/test_linux_network.py",
@@ -1611,8 +1636,8 @@
   },
   {
     "path": "tests/test_local_music.py",
-    "bytes": 2806,
-    "sha256": "1a8aa2272ebd4d42fcbcac000ada6a02813a660068cd8abe9a3d8f94bb8e0ea2"
+    "bytes": 2818,
+    "sha256": "fefa927180cc03c3166bea4e9c8c486f2c21f93962a94900ddce9b8d25ade7fd"
   },
   {
     "path": "tests/test_local_ntp.py",
@@ -1671,13 +1696,13 @@
   },
   {
     "path": "tests/test_multilingual_assistant.py",
-    "bytes": 9467,
-    "sha256": "a420a98aaeb6f62f54d81b870d6dbc23ce09c4e2f56976d16f03d0880d44c2a9"
+    "bytes": 10655,
+    "sha256": "8f6682d4d33a3bc049ee29a5f3240c09064c5ffbc5511216296a5c1ae8b5abfc"
   },
   {
     "path": "tests/test_multilingual_local_commands.py",
-    "bytes": 5131,
-    "sha256": "3c70eb88a98935652cef6b929b01c88f49829e11cc590c9652c2f4e26fc9b9d5"
+    "bytes": 6970,
+    "sha256": "2ce33a27e29e12668a0957d07736f8234cf61b37e43b558425ccf9a684639597"
   },
   {
     "path": "tests/test_music_controls.py",
@@ -1776,8 +1801,8 @@
   },
   {
     "path": "tests/test_public_speech.py",
-    "bytes": 9457,
-    "sha256": "26c25c6b65d8a4be0cf2807292b8fbb80c4f1aa2a6e3cc38aa79fb9bbe2ae3ba"
+    "bytes": 9495,
+    "sha256": "aab4d9f70ab11b57fc4e1bd2f47e865bfb0537bd0b2d1e7dead4f712bdd4ac63"
   },
   {
     "path": "tests/test_registration_capture_bridge.py",
@@ -1931,8 +1956,8 @@
   },
   {
     "path": "tests/test_system_message_catalog.py",
-    "bytes": 3813,
-    "sha256": "889d81971e24561c91cc9c241d0ac9832afac9ea34936b74fa46d0d876a17504"
+    "bytes": 3820,
+    "sha256": "82aaf69982203d188aed54add9f37625b789be535ebbc0096c77e751ea1d5a4e"
   },
   {
     "path": "tests/test_timer_clarification.py",
@@ -2021,13 +2046,13 @@
   },
   {
     "path": "tools/build_source.py",
-    "bytes": 6759,
-    "sha256": "599be03c857012436ea0a36441514362ace94620e5f3a7f4483f893d66fe6872"
+    "bytes": 6764,
+    "sha256": "14215adbf3b2df86fad1bf066291d37aac3690e2ffb8c628a186e2c2390455bc"
   },
   {
     "path": "tools/capture_readme.cjs",
-    "bytes": 8210,
-    "sha256": "3b80924d17ddd800599bfabd7948117be67e1fe86e267f353b978bd93d581ed6"
+    "bytes": 8224,
+    "sha256": "64fc5cb54b12448b8cb37bf5754cb935a0ba5f39657a59425be2c03dd57cbc6e"
   },
   {
     "path": "tools/check_backend_i18n.py",
@@ -2081,8 +2106,8 @@
   },
   {
     "path": "tools/ui_commands_smoke.cjs",
-    "bytes": 13265,
-    "sha256": "a5daeaa52bab6c86f9580b7fc66fb93374478aa962e17ac71d3cbe0840749a76"
+    "bytes": 13270,
+    "sha256": "7a280bffb71b8359a2981391ee0592dbb8fa80d235aafab0e9073564e52fb279"
   },
   {
     "path": "tools/ui_deepseek_smoke.cjs",
@@ -2096,8 +2121,8 @@
   },
   {
     "path": "tools/ui_instructions_smoke.cjs",
-    "bytes": 7258,
-    "sha256": "15ea7cfc5f791c5b0c099143713286f155b75de546cc659650a3e6f0366f1a14"
+    "bytes": 7263,
+    "sha256": "36385102570b05e7b0e5246b6454a29d117aa4ea726f27f4e61b3897efea8e28"
   },
   {
     "path": "tools/ui_onboarding_smoke.cjs",
@@ -2121,8 +2146,8 @@
   },
   {
     "path": "tools/ui_smoke.cjs",
-    "bytes": 25416,
-    "sha256": "4973a06722a9cbc957e24430c9c6abf5cdeb3542d8c505fac68ad74544e7ace5"
+    "bytes": 25430,
+    "sha256": "b02155d4047df27cadc69ca0cccb35bd27b71c87201d427c1865f7ef2e25678d"
   },
   {
     "path": "tools/ui_updates_smoke.cjs",

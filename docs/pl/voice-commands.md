@@ -11,12 +11,13 @@ Profil wynika z **zapisanego języka rozpoznawania Whispera**, niezależnie od j
 | `pl` | Polski |
 | `en` | Angielski |
 | `de`, `fr`, `es`, `it`, `nl` | Odpowiednio niemiecki, francuski, hiszpański, włoski i niderlandzki |
+| `tr` | Turecki |
 | Język bez poprawnego katalogu | Angielski |
 | `auto` | Angielski |
 
 `auto` ma własny profil; nie przełącza zestawu według języka wykrytego w każdej wypowiedzi. Dopisz do niego frazy, które mają działać. Zmiana języka rozpoznawania wybiera osobny zapisany zestaw; nie tłumaczy ani nie usuwa wcześniejszych własnych fraz. Najpierw zapisz zmianę Whispera, potem edytuj nowy profil.
 
-Język odpowiedzi Pipera pozostaje niezależny. Odpowiedzi timerów i synchronizacji obsługują PL, EN, DE, FR, ES, IT i NL według języka Pipera. Brak tłumaczenia odpowiedzi oznacza angielski.
+Język odpowiedzi Pipera pozostaje niezależny. Odpowiedzi timerów i synchronizacji obsługują PL, EN, DE, FR, ES, IT, NL i TR według języka Pipera. Brak tłumaczenia odpowiedzi oznacza angielski.
 
 ## Gotowe przykłady
 
@@ -31,10 +32,11 @@ Ustaw odpowiedni stały język Whispera. Te polecenia działają bez dopisywania
 | ES | `pon un temporizador de dos minutos` | `sincroniza los dispositivos` |
 | IT | `imposta un timer per due minuti` | `sincronizza i dispositivi` |
 | NL | `zet een timer voor twee minuten` | `synchroniseer de apparaten` |
+| TR | `zamanlayıcı kur iki dakika` | `cihazları eşitle` |
 
 ## Edycja fraz wpisanych w polach
 
-Każde pole zawiera bieżące domyślne frazy i zapisane własne dodatki. Domyślne frazy pochodzą z pasującego katalogu językowego; brak katalogu i rozpoznawanie auto oznaczają EN. Dołączamy zestawy PL, EN, DE, FR, ES, IT i NL. Zmień, usuń lub dopisz linie, a potem kliknij **Zapisz komendy lokalne**. Nie ma przełączników trybu.
+Każde pole zawiera bieżące domyślne frazy i zapisane własne dodatki. Domyślne frazy pochodzą z pasującego katalogu językowego; brak katalogu i rozpoznawanie auto oznaczają EN. Dołączamy zestawy PL, EN, DE, FR, ES, IT, NL i TR. Zmień, usuń lub dopisz linie, a potem kliknij **Zapisz komendy lokalne**. Nie ma przełączników trybu.
 
 Dopisanie linii rozszerza zestaw. Usunięcie domyślnej linii zapisuje zmieniony zestaw dla tej czynności, więc usunięta fraza nie wróci po cichu. Pozostałe czynności i profile języków zachowują ustawienia.
 
@@ -67,7 +69,7 @@ Alias jednostki musi być jednym słowem. Można zapisać do 80 aliasów liczebn
 
 Wcześniejsze własne komendy kończące rozmowę pojawiają się w edytorze i pozostają aktywne. Możesz je zmieniać bez wyłączania komend timerów czy synchronizacji. **Przywróć domyślne** wypełnia pola fraz, jednostek i liczebników bieżącego języka jako szkic; dopiero **Zapisz komendy lokalne** stosuje zmianę. Pozostałe języki i głośniki zachowują swoje ustawienia. Nadal działają zwykłe opcje dziedziczenia ustawień głośnika.
 
-Muzyka ma już własne edytowalne **aliasy muzyczne** i wybór języka w sekcji powyżej. Muzyka ma osobne zestawy PL/EN/DE/FR/ES/IT/NL. Automatyczny wybór korzysta z języka katalogu komend, jeśli istnieje zestaw muzyczny, w przeciwnym razie z EN; ręcznie wybrany język pozostaje zachowany. Odpowiedzi muzyczne korzystają z języka odpowiedzi Pipera. Dostępność muzyki nadal zależy od HA i powiązania urządzenia. Te listy nie zmieniają mechanizmu intencji w HA ani technicznych prób diagnostycznych.
+Muzyka ma już własne edytowalne **aliasy muzyczne** i wybór języka w sekcji powyżej. Muzyka ma osobne zestawy PL/EN/DE/FR/ES/IT/NL/TR. Automatyczny wybór korzysta z języka katalogu komend, jeśli istnieje zestaw muzyczny, w przeciwnym razie z EN; ręcznie wybrany język pozostaje zachowany. Odpowiedzi muzyczne korzystają z języka odpowiedzi Pipera. Dostępność muzyki nadal zależy od HA i powiązania urządzenia. Te listy nie zmieniają mechanizmu intencji w HA ani technicznych prób diagnostycznych.
 
 ## Test dzwonka natywnego timera
 
@@ -81,4 +83,4 @@ Panel oznacza każde pole jako **Z zestawu EN/PL/...** albo **Własne**. Zapisuj
 
 Dla autorów: skopiuj `en.json` do pliku nowego języka, np. `sv.json`, ustaw `language` na `sv` i przetłumacz listy czynności oraz słownictwo czasu. Wymagane klucze główne: `schema: 1`, `language`, `phrases`, `units` i `numbers`. Zachowaj wszystkie dziewięć czynności i trzy grupy jednostek. Szablony dopuszczają tylko pola opisane powyżej. Liczebniki mogą mieć akcenty; podczas rozpoznawania są normalizowane. Wyrażenia wykonywalne i regexy nie są obsługiwane. Błędne, niepełne, zbyt duże katalogi i powtórzone klucze oznaczają powrót do EN. Kod taki jak `de-DE` jest normalizowany do `de`; `auto` pozostaje EN.
 
-Dodanie katalogu uruchamia rozpoznawanie jego fraz i szablonów bez dopisywania gramatyki Pythona dla nowego języka. Dotychczasowa gramatyka PL/EN zachowuje zgodne warianty. Przed dołączeniem języka dodaj testy katalogu i parsera. Katalogi fabryczne należą do manifestu kodu; własne zmiany wprowadzaj w UI, aby aktualizacja mogła wymieniać pliki fabryczne bez naruszania ustawień użytkownika. Dołączamy wszystkie siedem języków katalogu mowy. Odpowiedzi synchronizacji są w `app/assets/ha_intents/ha_sync.json`; muzyka pozostaje osobną funkcją z tymi samymi siedmioma językami.
+Dodanie katalogu uruchamia rozpoznawanie jego fraz i szablonów bez dopisywania gramatyki Pythona dla nowego języka. Dotychczasowa gramatyka PL/EN zachowuje zgodne warianty. Przed dołączeniem języka dodaj testy katalogu i parsera. Katalogi fabryczne należą do manifestu kodu; własne zmiany wprowadzaj w UI, aby aktualizacja mogła wymieniać pliki fabryczne bez naruszania ustawień użytkownika. Dołączamy wszystkie osiem języków katalogu mowy. Odpowiedzi synchronizacji są w `app/assets/ha_intents/ha_sync.json`; muzyka pozostaje osobną funkcją z tymi samymi ośmioma językami.

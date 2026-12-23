@@ -84,6 +84,18 @@
       "api_unavailable": "De {provider}-API is tijdelijk niet beschikbaar. Probeer het later opnieuw.",
       "api_error": "Ik kon geen antwoord van de API of Home Assistant krijgen. Probeer het zo opnieuw.",
       "action_uncertain": "Ik kon de Home Assistant-actie niet bevestigen. Controleer de apparaatstatus voordat je de opdracht herhaalt."
+    },
+    "tr": {
+      "insufficient_balance": "{provider} API hesabında kullanılabilir bakiye yok. Sağlayıcının faturalandırma panelinden bakiye yükle.",
+      "spend_limit": "{provider} API harcama sınırına ulaşıldı. Faturalandırma limitlerini kontrol et.",
+      "billing_quota": "{provider} API bakiyesi veya faturalandırma kotası tükendi. Bakiye ve faturalandırma limitlerini kontrol et.",
+      "rate_limited": "{provider} API istekleri geçici olarak sınırlıyor. Lütfen daha sonra tekrar dene.",
+      "authentication": "{provider} API anahtarını reddetti. Asistan ayarlarını kontrol et.",
+      "model_unavailable": "Seçilen {provider} API modeli bu anahtar için kullanılamıyor.",
+      "timeout": "API veya Home Assistant zaman aşımına uğradı. Lütfen daha sonra tekrar dene.",
+      "api_unavailable": "{provider} API geçici olarak kullanılamıyor. Lütfen daha sonra tekrar dene.",
+      "api_error": "API veya Home Assistant’tan yanıt alamadım. Lütfen birazdan tekrar dene.",
+      "action_uncertain": "Home Assistant işlemini onaylayamadım. Yeniden denemeden önce cihazın durumunu kontrol et."
     }
   }
 }

@@ -36,7 +36,7 @@ const root=path.join(__dirname,'../app/panel'),seed=JSON.parse(fs.readFileSync(p
   await page.locator('[data-instruction-reset]').click();await save().click();await page.waitForFunction(()=>!savingSettings&&!dirty);
   assert.equal(state.settings.context.instruction_overrides.pl,null);assert.equal(state.settings.context.instruction_overrides.en,'Custom English instructions.');assert.equal(await field().getAttribute('readonly'),'');
   factory.pl='Nowsze fabryczne instrukcje PL.';update();await open();assert.equal(await field().inputValue(),factory.pl);
-  for(const code of ['de','fr','es','it','nl']){
+  for(const code of ['de','fr','es','it','nl','tr']){
    factory[code]=fs.readFileSync(path.join(__dirname,'../app/voice_agent/AGENTS.'+code+'.md'),'utf8');
    state.settings.speech.whisper_language='pl';state.settings.speech.speech_language=code;update();await open();
    assert.equal(await field().inputValue(),factory[code],'response language selects the matching native factory context');

@@ -140,6 +140,26 @@
       "timer_none_ringing": "Er gaat geen timer af.",
       "timers_cancelled": "Geannuleerde timers: {count}.",
       "timer_other_speaker": "Geen timer hier. Timer op: {owners}. Zeg annuleer de timer bij die luidspreker."
+    },
+    "tr": {
+      "response_timeout": "Yanıt çok uzun sürdü. Yeniden denemeden önce cihazın durumunu kontrol et.",
+      "repeat_unclear": "Lütfen tekrar et; tam anlayamadım.",
+      "command_unrecognized": "Komutu veya cihazı tanıyamadım. Lütfen daha belirgin söyle.",
+      "ha_action_unconfirmed": "Home Assistant işlemi onaylamadı.",
+      "ha_action_partial": "Home Assistant isteğin tamamını yerine getirmedi.",
+      "ha_action_done": "Home Assistant işlemi tamamlandı.",
+      "ha_no_spoken_response": "Home Assistant sesli yanıt vermedi.",
+      "ha_action_uncertain": "Home Assistant işlemini onaylayamıyorum. Otomatik olarak tekrar denemeyeceğim.",
+      "timer_stop_not_sent": "Durdurma komutu gönderilmedi. Zamanlayıcının olduğu hoparlörde zamanlayıcıyı iptal et de.",
+      "timers_unavailable": "Zamanlayıcılar şu anda kullanılamıyor. Zamanlayıcı kurmadım.",
+      "timer_cancel_unconfirmed": "durdurma istendi, hoparlör onaylamadı",
+      "timer_elapsed": "süre doldu",
+      "timer_ringing": "çalıyor",
+      "timer_remaining_prefix": "kalan süre ",
+      "timer_silenced": "Alarm sessize alındı.",
+      "timer_none_ringing": "Şu anda çalan bir zamanlayıcı yok.",
+      "timers_cancelled": "İptal edilen zamanlayıcılar: {count}.",
+      "timer_other_speaker": "Burada yerel zamanlayıcı yok. Zamanlayıcının kayıtlı olduğu hoparlör: {owners}. Zamanlayıcıyı doğru hoparlörde iptal et de."
     }
   }
 }

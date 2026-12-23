@@ -54,7 +54,7 @@ class FirstInstallBackendTests(unittest.TestCase):
   from speech_preferences import load
   from speech_languages import PROFILES
   from speaker_settings import initialize
-  for language in ('en','de','pl'):
+  for language in ('en','de','pl','tr'):
    with self.subTest(language=language),tempfile.TemporaryDirectory() as d:
     root=self.prepare(d);module=self.module(root)
     self.invoke(module,['--yes','--speech-language',language]);initialize(root/'app')

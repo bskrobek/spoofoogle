@@ -11,12 +11,13 @@ The profile follows the **saved Whisper recognition language**, independently of
 | `pl` | Polish |
 | `en` | English |
 | `de`, `fr`, `es`, `it`, `nl` | German, French, Spanish, Italian, Dutch respectively |
+| `tr` | Turkish |
 | A language without a valid catalog | English |
 | `auto` | English |
 
 `auto` uses its own profile; it does not switch the command set using the language detected for each utterance. Add the phrases you want to understand to that profile. Changing the recognition language selects a separate saved set of custom phrases; it does not translate or delete the previous set. Save Whisper changes before editing the new profile.
 
-The Piper response language remains independent. Timer and synchronization responses support PL, EN, DE, FR, ES, IT and NL, following the Piper response language. Missing response translations fall back to English.
+The Piper response language remains independent. Timer and synchronization responses support PL, EN, DE, FR, ES, IT, NL and TR, following the Piper response language. Missing response translations fall back to English.
 
 ## Built-in examples
 
@@ -31,10 +32,11 @@ Set Whisper to the matching fixed language. These commands work without adding c
 | ES | `pon un temporizador de dos minutos` | `sincroniza los dispositivos` |
 | IT | `imposta un timer per due minuti` | `sincronizza i dispositivi` |
 | NL | `zet een timer voor twee minuten` | `synchroniseer de apparaten` |
+| TR | `zamanlayıcı kur iki dakika` | `cihazları eşitle` |
 
 ## Edit the phrases already in the fields
 
-Each box is prefilled with the current default phrases and saved custom additions. The matching catalog supplies factory phrases; missing catalogs and auto recognition use English. The distributed catalogs cover PL, EN, DE, FR, ES, IT and NL. Edit, remove or add lines, then click **Save local commands**. There are no mode checkboxes.
+Each box is prefilled with the current default phrases and saved custom additions. The matching catalog supplies factory phrases; missing catalogs and auto recognition use English. The distributed catalogs cover PL, EN, DE, FR, ES, IT, NL and TR. Edit, remove or add lines, then click **Save local commands**. There are no mode checkboxes.
 
 Adding a line extends the existing set. Removing a default line saves the edited set for that action, so the removed phrase is not silently restored. Other actions and recognition-language profiles retain their settings.
 
@@ -67,7 +69,7 @@ Unit aliases must be single words. Up to 80 number aliases may contain one to fo
 
 Older custom conversation-ending phrases appear in the editor and remain active. You can edit or replace them without disabling timer or sync commands. **Restore defaults** fills the current language’s phrase, unit and number-word fields as a draft; **Save local commands** applies it. Other language profiles and other speakers remain unchanged. The ordinary per-speaker inheritance controls still apply.
 
-Music commands already have their own editable **Music aliases** and language setting in the section above. Music has separate PL/EN/DE/FR/ES/IT/NL catalogs. Automatic music language follows the command catalog when a music catalog exists, otherwise EN; a manually chosen music language is preserved. Music replies follow the configured Piper response language. Music availability still depends on HA/device binding. HA's own intent handling and technical diagnostic probes are not redefined by these phrase lists.
+Music commands already have their own editable **Music aliases** and language setting in the section above. Music has separate PL/EN/DE/FR/ES/IT/NL/TR catalogs. Automatic music language follows the command catalog when a music catalog exists, otherwise EN; a manually chosen music language is preserved. Music replies follow the configured Piper response language. Music availability still depends on HA/device binding. HA's own intent handling and technical diagnostic probes are not redefined by these phrase lists.
 
 ## Native timer sound test
 
@@ -81,4 +83,4 @@ The panel labels each field **From catalog EN/PL/...** or **Custom**. Only edite
 
 For contributors, copy `en.json` to a new language filename (for example `sv.json`), set `language` to `sv`, and translate all action lists and time vocabulary. Required top-level keys are `schema: 1`, `language`, `phrases`, `units` and `numbers`. Keep all nine action keys and all three unit groups; templates allow only the placeholders documented above. Number words may include accents and are normalized when matching. No executable expressions or regexes are accepted. Invalid, incomplete, duplicate-key or oversized catalogs fall back to EN. Catalog languages are normalized from codes such as `de-DE`; `auto` remains EN.
 
-Adding a catalog supplies literal/template recognition, without requiring a Python grammar for the new language. Existing PL/EN grammar keeps its compatibility variants. Add automated catalog/parser tests before shipping a new language. Factory catalogs belong to the managed source manifest; use the UI for personal changes so releases can update factory files without touching your overrides. All seven speech-catalog languages are included. Synchronization replies are in `app/assets/ha_intents/ha_sync.json`; music intents remain a separate feature with the same seven languages.
+Adding a catalog supplies literal/template recognition, without requiring a Python grammar for the new language. Existing PL/EN grammar keeps its compatibility variants. Add automated catalog/parser tests before shipping a new language. Factory catalogs belong to the managed source manifest; use the UI for personal changes so releases can update factory files without touching your overrides. All eight speech-catalog languages are included. Synchronization replies are in `app/assets/ha_intents/ha_sync.json`; music intents remain a separate feature with the same eight languages.

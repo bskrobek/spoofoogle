@@ -1,0 +1,69 @@
+{
+  "sentences": {
+    "language": "tr",
+    "intents": {
+      "HassMediaSearchAndPlay": {
+        "data": [
+          {
+            "sentences": [
+              "bu hoparlörde {search_query} çal",
+              "burada {search_query} çal",
+              "bu hoparlörde {search_query} aç",
+              "burada {search_query} aç"
+            ],
+            "slots": {
+              "media_class": "artist"
+            }
+          }
+        ]
+      }
+    },
+    "lists": {
+      "search_query": {
+        "wildcard": true
+      }
+    }
+  },
+  "responses": {
+    "ambiguous": "Bu isimde birden fazla sanatçı buldum. Lütfen daha belirgin söyle.",
+    "playing": "{artist} çalınıyor.",
+    "unconfirmed": "Çalma isteğini gönderdim, ancak hoparlör çalmayı henüz onaylamadı.",
+    "dispatch_error": "Çalmanın başladığını onaylayamıyorum. Lütfen hoparlörü kontrol et.",
+    "search_error": "Music Assistant müzik aramasına yanıt vermedi.",
+    "stopped": "Çalma durduruldu.",
+    "paused": "Çalma duraklatıldı.",
+    "inactive": "Müzik zaten durdurulmuş.",
+    "control_unconfirmed": "Komutu gönderdim, ancak hoparlör durdurmayı henüz onaylamadı.",
+    "control_error": "Durdurmayı onaylayamıyorum. Lütfen hoparlörü kontrol et.",
+    "control_unavailable": "Hoparlör Home Assistant'ta kullanılamıyor.",
+    "control_missing": "Bu hoparlör için yapılandırılmış bir Home Assistant medya oynatıcısı yok."
+  },
+  "label": "Türkçe",
+  "controls": {
+    "language": "tr",
+    "settings": {
+      "ignore_whitespace": true
+    },
+    "intents": {
+      "HassMediaStop": {
+        "data": [
+          {
+            "sentences": [
+              "(müziği|çalmayı) durdur[ (bu hoparlörde|burada)]",
+              "müziği kapat[ (bu hoparlörde|burada)]"
+            ]
+          }
+        ]
+      },
+      "HassMediaPause": {
+        "data": [
+          {
+            "sentences": [
+              "(müziği|çalmayı) duraklat[ (bu hoparlörde|burada)]"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
