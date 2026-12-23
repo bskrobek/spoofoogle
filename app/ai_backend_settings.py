@@ -19,15 +19,16 @@ def secret(root):
  value=_read(secret_path(root),{})
  return value if isinstance(value,dict) else {}
 
-API_DEFAULTS={'openai':{'model':DEFAULT_MODEL,'web_search':True},'deepseek':{'model':'deepseek-flash','web_search':False}}
+API_DEFAULTS={'openai':{'model':DEFAULT_MODEL,'web_search':True},'deepseek':{'model':'deepseek-flash','web_search':False},'gemini':{'model':'gemini-3.5-flash-lite','web_search':False}}
+API_ENV={'openai':'OPENAI_API_KEY','deepseek':'DEEPSEEK_API_KEY','gemini':'GEMINI_API_KEY'}
 
-def api_provider(backend):return 'deepseek' if backend=='deepseek' else 'openai'
+def api_provider(backend):return backend if backend in ('deepseek','gemini') else 'openai'
 
-def credential_name(backend):return 'deepseek_api_key' if api_provider(backend)=='deepseek' else 'api_key'
+def credential_name(backend):return {'deepseek':'deepseek_api_key','gemini':'gemini_api_key'}.get(api_provider(backend),'api_key')
 
 def credentials(root,backend=None):
  backend=backend or config(root)['backend'];provider=api_provider(backend)
- return secret(root).get(credential_name(provider)) or os.environ.get('DEEPSEEK_API_KEY' if provider=='deepseek' else 'OPENAI_API_KEY','')
+ return secret(root).get(credential_name(provider)) or os.environ.get(API_ENV[provider],'')
 
 def config(root,backend=None):
  value=_read(shared_root(root)/'assistant_backend.json',{});backend=backend or value.get('backend','codex');provider=api_provider(backend);options=value.get(provider,{})
@@ -112,7 +113,7 @@ def save(root,data):
   current=public_state(root)
   if current['revision']!=expected:raise ValueError('Ustawienia AI zmieniły się. Odśwież panel przed zapisem.')
   backend=data.get('backend',config(root)['backend'])
-  if backend not in ('codex','openai','deepseek'):raise ValueError('Wybierz Codex CLI, OpenAI API lub DeepSeek API.')
+  if backend not in ('codex','openai','deepseek','gemini'):raise ValueError('Wybierz Codex CLI, OpenAI API, DeepSeek API lub Gemini API.')
   if 'cli_model' in data:
    from agent_preferences import validate
    if backend!='codex':raise ValueError('Model Codex CLI dotyczy połączenia Codex CLI.')
@@ -126,10 +127,15 @@ def save(root,data):
   if provider=='deepseek':
    if not proposed['model'].startswith('deepseek-'):raise ValueError('Wybierz model DeepSeek z listy modeli tego dostawcy.')
    proposed['web_search']=False
+  if provider=='gemini':
+   if not re.fullmatch(r'(?:gemini|gemma)-[A-Za-z0-9][A-Za-z0-9_.-]{1,99}',proposed['model']):raise ValueError('Wybierz model Gemini z listy modeli tego dostawcy.')
+   proposed['web_search']=False
   name=credential_name(provider)
   if data.get('clear_api_key'):stored.pop(name,None)
   if data.get('api_key'):
-   if not data['api_key'].startswith('sk-') or len(data['api_key'])<20:raise ValueError('Nieprawidłowy format klucza API.')
+   if provider=='gemini':
+    if not re.fullmatch(r'(?:AIza|AQ\.)[0-9A-Za-z_.-]{20,2000}',data['api_key']):raise ValueError('Nieprawidłowy format klucza API.')
+   elif not data['api_key'].startswith('sk-') or len(data['api_key'])<20:raise ValueError('Nieprawidłowy format klucza API.')
    stored[name]=data['api_key']
   if data.get('mcp_url'):
    try:url=urlsplit(data['mcp_url'])
@@ -139,12 +145,15 @@ def save(root,data):
   elif data.get('mcp_token'):
    if not stored.get('mcp_url'):raise ValueError('Podaj adres MCP razem z tokenem.')
    stored['mcp_token']=data['mcp_token']
-  key=stored.get(name) or os.environ.get('DEEPSEEK_API_KEY' if provider=='deepseek' else 'OPENAI_API_KEY','')
+  key=stored.get(name) or os.environ.get(API_ENV[provider],'')
  checked=None
  if backend in API_DEFAULTS:
   if not key:raise ValueError('Najpierw podaj klucz API wybranego dostawcy.')
   if not current['dependencies_ready']:raise ValueError('Zainstaluj biblioteki API i MCP na serwerze.')
-  from openai_api_backend import check_connection
+  if provider=='gemini':
+   from gemini_api_backend import check_connection
+  else:
+   from openai_api_backend import check_connection
   checked=check_connection(root,options=proposed,key=key,connection=optional_mcp_connection(root,stored))
  with config_lock(shared_root(root)):
   if public_state(root)['revision']!=expected:raise ValueError('Ustawienia AI zmieniły się podczas sprawdzania. Odśwież panel.')
@@ -157,7 +166,10 @@ def save(root,data):
 
 
 def check(root):
- from openai_api_backend import check_connection
+ if config(root)['backend']=='gemini':
+  from gemini_api_backend import check_connection
+ else:
+  from openai_api_backend import check_connection
  result=check_connection(root)
  _write(check_path(root,config(root)['backend']),result)
  return public_state(root)
@@ -165,7 +177,7 @@ def check(root):
 
 def delete_key(root,data):
  from speaker_settings import config_lock
- if not isinstance(data,dict) or set(data)!={'provider','expected_revision'} or data.get('provider') not in ('openai','deepseek'):raise ValueError('Nieprawidłowe żądanie usunięcia klucza API.')
+ if not isinstance(data,dict) or set(data)!={'provider','expected_revision'} or data.get('provider') not in API_DEFAULTS:raise ValueError('Nieprawidłowe żądanie usunięcia klucza API.')
  with config_lock(shared_root(root)):
   if public_state(root)['revision']!=data['expected_revision']:raise ValueError('Ustawienia AI zmieniły się. Odśwież panel przed zapisem.')
   stored=secret(root);name=credential_name(data['provider'])

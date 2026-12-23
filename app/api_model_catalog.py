@@ -1,5 +1,5 @@
 """Read-only, credential-scoped model catalog for the authenticated dashboard."""
-import asyncio,hashlib,logging,threading,time
+import asyncio,hashlib,logging,re,threading,time
 from ai_backend_settings import credentials,config,api_provider
 
 _models_lock=threading.Lock()
@@ -25,16 +25,40 @@ def _candidate(item):
 
 def available_models(root,key=None,provider=None):
  provider=provider or api_provider(config(root)['backend'])
- if provider not in ('openai','deepseek'):raise ValueError('Nieprawidłowy dostawca API.')
+ if provider not in ('openai','deepseek','gemini'):raise ValueError('Nieprawidłowy dostawca API.')
  key=key or credentials(root,provider)
- if not isinstance(key,str) or not key.startswith('sk-') or len(key)<20 or len(key)>2048 or any(ord(c)<33 for c in key):raise ValueError('Podaj poprawny klucz API wybranego dostawcy.')
+ if not isinstance(key,str) or len(key)>2048 or any(ord(c)<33 for c in key):raise ValueError('Podaj poprawny klucz API wybranego dostawcy.')
+ if provider=='gemini':
+  if not re.fullmatch(r'(?:AIza|AQ\.)[0-9A-Za-z_.-]{20,2000}',key):raise ValueError('Podaj poprawny klucz API wybranego dostawcy.')
+ elif not key.startswith('sk-') or len(key)<20:raise ValueError('Podaj poprawny klucz API wybranego dostawcy.')
  identity=hashlib.sha256((provider+'|'+key).encode()).hexdigest()
  with _models_lock:
   cached=_models_cache.get(identity)
   if cached and time.monotonic()-cached[0]<300:return {'models':cached[1]}
  async def fetch():
-  from openai import AsyncOpenAI
   import httpx
+  if provider=='gemini':
+   from gemini_api_backend import _decode
+   for name in ('httpx','httpcore'):logging.getLogger(name).setLevel(logging.CRITICAL)
+   async with httpx.AsyncClient(base_url='https://generativelanguage.googleapis.com/v1beta',headers={'x-goog-api-key':key},trust_env=False,timeout=10) as client:
+    names=set();token=None;pages=0
+    while True:
+     pages+=1
+     if pages>20:raise ValueError('Model catalog exceeds pagination limit')
+     params={'pageSize':1000}
+     if token:params['pageToken']=token
+     body=_decode(await client.get('/models',params=params))
+     for item in body.get('models',[]):
+      if not isinstance(item,dict):continue
+      methods=item.get('supportedGenerationMethods')
+      if not isinstance(methods,list) or 'generateContent' not in methods:continue
+      raw=item.get('name','')
+      name=_candidate({'id':raw.split('/',1)[-1] if isinstance(raw,str) else ''})
+      if name and name.startswith(('gemini-','gemma-')):names.add(name)
+     token=body.get('nextPageToken')
+     if not token:break
+   return sorted(names)
+  from openai import AsyncOpenAI
   for name in ('httpx','httpcore'):logging.getLogger(name).setLevel(logging.CRITICAL)
   async with AsyncOpenAI(api_key=key,**({'base_url':'https://api.deepseek.com'} if provider=='deepseek' else {}),max_retries=0,timeout=10,http_client=httpx.AsyncClient(trust_env=False)) as client:
    page=await client.models.list();names=set();pages=0

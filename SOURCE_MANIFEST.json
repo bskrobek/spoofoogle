@@ -41,13 +41,13 @@
   },
   {
     "path": "README.md",
-    "bytes": 19953,
-    "sha256": "3b44b613a35428c515d8f7cfe8c2acac2b072c383a06112535d40d5763386577"
+    "bytes": 20190,
+    "sha256": "210e5fb14422a28739cdb155e2c513564864313bd6f9bdb4ee5debd6421f2c06"
   },
   {
     "path": "README.pl.md",
-    "bytes": 19731,
-    "sha256": "c8dcc2785a56a74ef8f82c28c430568c599123b97cbe2c42da8b3bb01fd7c744"
+    "bytes": 19970,
+    "sha256": "083cba0c453529e05cb9334cec77a5e19969e4883a1c5b013b9ea4c6dbcb4237"
   },
   {
     "path": "RELEASE_CHECKLIST.md",
@@ -81,8 +81,8 @@
   },
   {
     "path": "app/agent_context.py",
-    "bytes": 5911,
-    "sha256": "643ca1e2aa2c9a92e0f5b98911c35e1e19445fe9bb6ff9faa3de44445d7cfb77"
+    "bytes": 5920,
+    "sha256": "e7167e4e09696e92e136a52cf6afa326ae807bf455bab4c47a4922cf605618fb"
   },
   {
     "path": "app/agent_preferences.py",
@@ -91,23 +91,23 @@
   },
   {
     "path": "app/ai_account_usage.py",
-    "bytes": 6156,
-    "sha256": "95540419f7f497f2403ee9e447b9a71f64a27e044dc5db9148771156f672c88c"
+    "bytes": 6178,
+    "sha256": "fc12d280fee17a5e1ae0d95a72f6ee7e0251abb12e1e89b2cc49dc87c82bb698"
   },
   {
     "path": "app/ai_backend_settings.py",
-    "bytes": 10627,
-    "sha256": "7981eaf9773f1d8efed513252d020b10b30f2de75262f850f867b45456a520af"
+    "bytes": 11300,
+    "sha256": "ed2ca3a98a740650fda8b3ad3afbcce30ed6f941b1ad4286e0b4c33a9895e19f"
   },
   {
     "path": "app/api_model_catalog.py",
-    "bytes": 3558,
-    "sha256": "1415ba2841478d90f3a555d80b1d2647df20c3f6946d65944a9293007956cc15"
+    "bytes": 4871,
+    "sha256": "e7787df74dfbf60609b22f9fb3da27886e7d967a66b80c99667695ece8a35881"
   },
   {
     "path": "app/api_provider_errors.py",
-    "bytes": 4970,
-    "sha256": "4efd0910eb91763e8e67bfd0b98b3c677994295a16b38a798efd563bfb90b296"
+    "bytes": 4995,
+    "sha256": "17b31f2bd243cefad16ee9458914956a22de6ddb5352a18e09515ab1a2ba3bef"
   },
   {
     "path": "app/arbitration_gate.py",
@@ -366,8 +366,8 @@
   },
   {
     "path": "app/configuration_contract.py",
-    "bytes": 6397,
-    "sha256": "4cfd537f047d369a52c463faec6925604427994e029d60227d3a08965ad015cd"
+    "bytes": 6421,
+    "sha256": "bc5a6d22e66d1b8c93d6cd0510a471badc63e9e5f4c821a9990fa489e6049d29"
   },
   {
     "path": "app/configuration_transaction.py",
@@ -411,8 +411,8 @@
   },
   {
     "path": "app/device_agent_process.py",
-    "bytes": 4078,
-    "sha256": "2dd7d52fd44c344d9f58b7b0ea15aa8effdf41130ae61693cf95efb12e3811f7"
+    "bytes": 4159,
+    "sha256": "d2b84ef71af63d9159f2f124d5daabaef27b461ce43a035c865fb5f24de0be46"
   },
   {
     "path": "app/device_agent_protocol.py",
@@ -455,6 +455,11 @@
     "sha256": "637bdf28d2a64eaa6a27353d2530b119b4b734daebb2b969bb485be0d460f689"
   },
   {
+    "path": "app/gemini_api_backend.py",
+    "bytes": 24603,
+    "sha256": "701b641d345446be6d891c412863d3400aaf8c35e8797919bc50cd44992dd343"
+  },
+  {
     "path": "app/ha_catalog_sync.py",
     "bytes": 3914,
     "sha256": "e2554260cf5d9fd90a944d9ada7d9f41a0d9535a891b4c920fe4d3bde9bf51aa"
@@ -476,8 +481,8 @@
   },
   {
     "path": "app/installation_wizard.py",
-    "bytes": 6346,
-    "sha256": "e3d6df13aa07ddde24ce81232a117d466a3110493624d41667d9cf93c0f9d29a"
+    "bytes": 6355,
+    "sha256": "c60680898b409ff23bd7b97fa6362cc3b715adebeb82188dd5a7f4ac2734ff7f"
   },
   {
     "path": "app/legacy_h2_headers.py",
@@ -546,8 +551,8 @@
   },
   {
     "path": "app/locales/ui.en.json",
-    "bytes": 159375,
-    "sha256": "ff5c1691b128b29be4b0d456cfcf52131a29b93b919677052ac75d18d7b24e56"
+    "bytes": 160745,
+    "sha256": "a4ef72c41e9bf6397b828f8849c88bd9e6a5eb24c39b166a3083f1d1321915f1"
   },
   {
     "path": "app/managed_oauth_capture.py",
@@ -576,8 +581,8 @@
   },
   {
     "path": "app/native_engine.py",
-    "bytes": 26795,
-    "sha256": "dea5dd32b7d5f3889996fb7feb4018d80fce0e2ccce0972280f83d173ca6d779"
+    "bytes": 27038,
+    "sha256": "5b09a5b72ff4ddb2d5f80156ea743ea543dea262664c0abe2ae078f9dc396613"
   },
   {
     "path": "app/native_s3_speaker.py",
@@ -606,8 +611,8 @@
   },
   {
     "path": "app/offline_bot.py",
-    "bytes": 11276,
-    "sha256": "38ebf1806936a5a4dbdd18433dcab68f20f7acc688de6aa808eb24fbff520f02"
+    "bytes": 11366,
+    "sha256": "a166a7522afc7306054e2e5782485f924715e313bc32e3d8a6a57a4fc63d7088"
   },
   {
     "path": "app/openai_api_backend.py",
@@ -631,8 +636,8 @@
   },
   {
     "path": "app/panel/app.js",
-    "bytes": 159926,
-    "sha256": "fad2819457722448cbcb104a5dffa9bab86d170e380677639488deb0c2101439"
+    "bytes": 160950,
+    "sha256": "9c37153532cd072efc06fb950c0ac642b57c2eb6f3ac1dfe4d51ba9cef0db8ee"
   },
   {
     "path": "app/panel/favicon.svg",
@@ -646,8 +651,8 @@
   },
   {
     "path": "app/panel/i18n_catalog.js",
-    "bytes": 153190,
-    "sha256": "dacc48fe3a835f2bab8ad5d989aadb5d7c91676117f1f797597d5cf9bd008c43"
+    "bytes": 154520,
+    "sha256": "5e60a6ac91dda081484561cbba206499c79737e86dfc5715ca8fb55a935d26ce"
   },
   {
     "path": "app/panel/index.html",
@@ -661,8 +666,8 @@
   },
   {
     "path": "app/panel/onboarding.js",
-    "bytes": 23050,
-    "sha256": "5724f76dd5604014cb61d58e28d9aaaed42dc0352e2282fc285c758ce9315361"
+    "bytes": 23062,
+    "sha256": "cef0b713765e586ab1ac0c688534c6ce5f9cc63100599e3ccf45876e5bb41330"
   },
   {
     "path": "app/panel/styles.css",
@@ -676,8 +681,8 @@
   },
   {
     "path": "app/panel_data.py",
-    "bytes": 11754,
-    "sha256": "5d23d520c0e3d33d40c9ddffafd14bae0330d0b293aad9d93c3adbe451b95eb0"
+    "bytes": 11763,
+    "sha256": "c02e290d9b1fd24e8d480f210f389cb54dc43d2a9140d6dceb277686b700b407"
   },
   {
     "path": "app/panel_discovery.py",
@@ -906,8 +911,8 @@
   },
   {
     "path": "app/speech_pipeline.py",
-    "bytes": 5709,
-    "sha256": "31f67f64a3c6ccf06ab5ee2939beeaf5c016e5b8296bb767b2b359786d2a11c4"
+    "bytes": 5853,
+    "sha256": "b4ea94a404979c9ab50b966fb077cb23f19a33a2253def758a15dc018f51fc8f"
   },
   {
     "path": "app/speech_preferences.py",
@@ -1156,8 +1161,8 @@
   },
   {
     "path": "docs/en/configuration.md",
-    "bytes": 25193,
-    "sha256": "d88ba4ff6b127fa5f90409d7e3d5959d93ae230d56f9ad823511c29e8c4dbd4d"
+    "bytes": 26164,
+    "sha256": "1714ee24c853470b4c9ec66f10bce0ea2c64f3114b508a1acfb36287e37245b7"
   },
   {
     "path": "docs/en/development.md",
@@ -1216,8 +1221,8 @@
   },
   {
     "path": "docs/pl/configuration.md",
-    "bytes": 26192,
-    "sha256": "9cd5fd565eb73ba9fa7492cc1a306cb71394c9d290ac0bf6d3ae39d390bcd5df"
+    "bytes": 27186,
+    "sha256": "cdb07ca1fa0e2b5c883d246733afac6f67586aa78eae7b5ae58ed29cf4719533"
   },
   {
     "path": "docs/pl/development.md",
@@ -1276,8 +1281,8 @@
   },
   {
     "path": "install.sh",
-    "bytes": 4082,
-    "sha256": "6661ff35476d22c3af50b29864b19c76bd8d96d284f5ce4ecea17d21c154e6ad"
+    "bytes": 4089,
+    "sha256": "2a368d07bf9027c2038d3dc6640098c5b094c0813a88bad43eb1faf4939aad79"
   },
   {
     "path": "linux/check_gosia.py",
@@ -1286,8 +1291,8 @@
   },
   {
     "path": "linux/configure_install.py",
-    "bytes": 4010,
-    "sha256": "98a32fbcb1d9636776ad03b1d38d56056c4f2b9ca34cb2b6805f69856d9b4d53"
+    "bytes": 4019,
+    "sha256": "aea2c514efa0edd59bd29262da5af64776ddc50345252d0583e3a30d7e79bedd"
   },
   {
     "path": "linux/install_codex.py",
@@ -1548,6 +1553,11 @@
     "path": "tests/test_ending_migration.py",
     "bytes": 7603,
     "sha256": "1b551d8daefee200aa616b919c67235a3d662e99e415550588970f52b5e125eb"
+  },
+  {
+    "path": "tests/test_gemini_api.py",
+    "bytes": 15472,
+    "sha256": "fc6e303e0fd8ae9cb6d185b3e531361085a8d733327f128e6f571c38e13a97e7"
   },
   {
     "path": "tests/test_generic_installation.py",

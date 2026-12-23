@@ -1562,5 +1562,15 @@
   "Pobierz raport diagnostyczny": "Download diagnostic report",
   "Certyfikaty serwera (wspólne): {12}": "Shared server certificates: {12}",
   "Konfiguracja rozruchowa/OAuth tego głośnika: {13}": "This speaker’s bootstrap/OAuth configuration: {13}",
-  "Publiczna konfiguracja: {14}": "Public configuration: {14}"
+  "Publiczna konfiguracja: {14}": "Public configuration: {14}",
+  "Gemini API": "Gemini API",
+  "Google AI Studio ↗": "Google AI Studio ↗",
+  "Gemini API nie udostępnia tutaj salda ani limitów. Koszty sprawdzisz w konsoli Google AI Studio.": "Gemini API does not provide balance or limits here. Check costs in the Google AI Studio console.",
+  "Gemini: Effort steruje głębokością rozumowania w modelach 2.5 i 3. Wyszukiwanie WWW nie jest dostępne w tej integracji.": "Gemini: Effort controls reasoning depth in Gemini 2.5 and 3 models. Web search is unavailable in this integration.",
+  "Effort Gemini API": "Gemini API effort",
+  "HA jest opcjonalny. Klucze i modele OpenAI, DeepSeek oraz Gemini są zapisywane osobno.": "HA is optional. OpenAI, DeepSeek and Gemini keys and models are stored separately.",
+  "Wybierz Codex CLI i zaloguj się do ChatGPT albo skonfiguruj OpenAI API, DeepSeek API lub Gemini API. Home Assistant możesz dodać później.": "Choose Codex CLI and sign in to ChatGPT, or configure OpenAI API, DeepSeek API or Gemini API. You can add Home Assistant later.",
+  "Wybierz Codex CLI, OpenAI API, DeepSeek API lub Gemini API.": "Choose Codex CLI, OpenAI API, DeepSeek API or Gemini API.",
+  "Wybierz model Gemini z listy modeli tego dostawcy.": "Choose a Gemini model from this provider's model list.",
+  "Brak bibliotek API lub MCP na serwerze.": "API or MCP libraries are missing on the server."
 }
