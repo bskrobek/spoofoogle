@@ -106,8 +106,13 @@ class EgressPolicy:
             self.check_dns(args[0][0])
         elif event == 'socket.connect':
             self.check_connect(args[1], udp=(args[0].type & 0xf) == socket.SOCK_DGRAM)
-        elif event in ('socket.sendto', 'socket.sendmsg'):
+        elif event == 'socket.sendto':
             self.check_connect(args[-1], udp=True)
+        elif event == 'socket.sendmsg':
+            # Connected stream sockets pass address=None for vectored writes (e.g. asyncio).
+            if args[-1] is None and (args[0].type & 0xf) == socket.SOCK_STREAM:
+                return
+            self.check_connect(args[-1], udp=(args[0].type & 0xf) == socket.SOCK_DGRAM)
 
     def install(self):
         if self.installed:

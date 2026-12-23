@@ -446,8 +446,8 @@
   },
   {
     "path": "app/egress_policy.py",
-    "bytes": 5174,
-    "sha256": "307146c1103cd571189e8ff91b9962f841c9f21459b0ae9baf8ea79535576233"
+    "bytes": 5478,
+    "sha256": "8db06a2398fdad3eea51dc981f46b34b2811b98b25347882d0bd3a7482e1dc49"
   },
   {
     "path": "app/extract_bootstrap_replies.py",
@@ -1541,8 +1541,8 @@
   },
   {
     "path": "tests/test_egress_policy.py",
-    "bytes": 2799,
-    "sha256": "512c0cedb8d4710f6a245ce426435a1b2682722abd29e66080ed0b25c094bfd2"
+    "bytes": 3533,
+    "sha256": "d6de50abbc1682e9b6f19fba26a94e44faa722b08c1febff08432dd8abc9bd21"
   },
   {
     "path": "tests/test_ending_migration.py",
