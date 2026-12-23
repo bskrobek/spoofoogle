@@ -94,5 +94,16 @@ class DeviceAgentTests(unittest.TestCase):
   script="import json,sys;from pathlib import Path;sys.path.insert(0,sys.argv[1]);from agent_context import effective;from configuration_contract import build_id;c=effective(Path(sys.argv[1]));print(json.dumps({'localized':'Jesteś Spoofoogle' in c['system_instructions'],'english_factory':'You are Spoofoogle' in c['system_instructions'],'build':build_id(Path(sys.argv[1]))}))"
   result=json.loads(subprocess.check_output([sys.executable,'-B','-c',script,str(app)],text=True))
   self.assertTrue(result['localized']);self.assertFalse(result['english_factory']);self.assertEqual(result['build'],build_id(self.root))
+ def test_tcp_keepalive_and_session_stop(self):
+  import socket
+  from device_test_worker import enable_tcp_keepalive,_SessionStop
+  sock=Mock()
+  enable_tcp_keepalive(sock)
+  sock.setsockopt.assert_any_call(socket.SOL_SOCKET,socket.SO_KEEPALIVE,1)
+  global_stop=threading.Event();session_stop=_SessionStop(global_stop)
+  self.assertFalse(session_stop.is_set())
+  session_stop.set();self.assertTrue(session_stop.is_set());self.assertFalse(global_stop.is_set())
+  session_stop2=_SessionStop(global_stop)
+  global_stop.set();self.assertTrue(session_stop2.is_set())
 
 if __name__=='__main__':unittest.main()
