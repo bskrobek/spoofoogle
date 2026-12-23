@@ -56,6 +56,20 @@ print('blocked before network')
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('blocked before network', result.stdout)
 
+    def test_connected_stream_sendmsg_without_address_is_allowed_while_udp_is_blocked(self):
+        policy = EgressPolicy(lan='192.168.50.0/24')
+        tcp = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        udp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        self.addCleanup(tcp.close)
+        self.addCleanup(udp.close)
+        policy.audit('socket.sendmsg', (tcp, None))
+        with self.assertRaises(PermissionError):
+            policy.audit('socket.sendmsg', (udp, None))
+        with self.assertRaises(PermissionError):
+            policy.audit('socket.sendmsg', (udp, ('8.8.8.8', 53)))
+        with self.assertRaises(PermissionError):
+            policy.audit('socket.sendmsg', (tcp, ('8.8.8.8', 443)))
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)
