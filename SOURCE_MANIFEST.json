@@ -441,8 +441,8 @@
   },
   {
     "path": "app/device_test_worker.py",
-    "bytes": 18000,
-    "sha256": "1c44ea5af33089623d067e9294fe6c8cce1bcf8f194db74a3942005dab69d926"
+    "bytes": 18633,
+    "sha256": "6c0381dde6886a48840bd67315f06d230a0ddc0e513a3514d5d301ddace195b1"
   },
   {
     "path": "app/egress_policy.py",
@@ -486,8 +486,8 @@
   },
   {
     "path": "app/linux_network.py",
-    "bytes": 3574,
-    "sha256": "45107795cd764a1dc2da46f59125ec80319c4815f4fd507af9a6c678345ba793"
+    "bytes": 7700,
+    "sha256": "b694c1a833fc3da237efdbffb639ac4d804375d37b1a3a9b134d463ea3fe7c22"
   },
   {
     "path": "app/live_baseconfig_data.py",
@@ -1596,8 +1596,8 @@
   },
   {
     "path": "tests/test_linux_network.py",
-    "bytes": 1047,
-    "sha256": "293b76de3071241eb3d1c6a3c46188b2cb5a4686bacfe346f6ff2324bc00097e"
+    "bytes": 13451,
+    "sha256": "0673ddece7abd5f1b1be16901ed35fa1800ced6dd9dcef3064f2ca060f243b47"
   },
   {
     "path": "tests/test_live_baseconfig_data.py",
