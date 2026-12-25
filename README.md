@@ -94,7 +94,8 @@ Choose the provider **and model together in AI Assistant → Connections**. This
 | --- | --- | --- |
 | **Codex CLI**, default | Sign in with your own supported ChatGPT account; select from the CLI model list | Actual quota windows/reset times, plus daily and last-seven-day token activity when supported |
 | **OpenAI API** | Save an OpenAI API key and choose an available model | OpenAI billing link; no balance read with a standard project key |
-| **DeepSeek API** | Save a separate DeepSeek key and choose an available model; initially `deepseek-flash` | On-demand account balance and currency |
+| **DeepSeek API** | Save a separate DeepSeek key and choose an available model; initially `deepseek‑flash` | On‑demand account balance and currency |
+| **Ollama** | No API key needed for local Ollama; for Ollama Cloud set `base_url` and optional `OLLAMA_API_KEY` | Local endpoint defaults to `http://localhost:11434/v1`; cloud endpoint follows your `base_url` and token |
 
 Provider/model settings and API keys are retained separately. **Delete API key** removes only that locally saved key and does not switch backends; the button is disabled without a saved key. HA MCP is optional for all three backends and is configured independently in Connections.
 

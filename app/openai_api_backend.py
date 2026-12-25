@@ -1,16 +1,27 @@
 """Responses API agent with local MCP execution and no action replay/fallback."""
 from assistant_presentation import local_time,clock_context
-import asyncio,concurrent.futures,datetime,hashlib,json,logging,queue,re,threading,time
+import asyncio,concurrent.futures,datetime,hashlib,json,logging,os,queue,re,threading,time
 from contextlib import AsyncExitStack
 from pathlib import Path
-from ai_backend_settings import config,credentials,mcp_connection,optional_mcp_connection,api_provider
+from ai_backend_settings import config,credentials,mcp_connection,optional_mcp_connection,api_provider,secret
 
 ROOT=Path(__file__).resolve().parent
 CORE_TOOLS=('ha_search','ha_get_state','ha_call_service','ha_list_floors_areas','ha_get_skill_guide')
 _lock=threading.RLock();_runtime=None
 
 def client_options(backend):
- return {'base_url':'https://api.deepseek.com'} if api_provider(backend)=='deepseek' else {}
+ if api_provider(backend)=='deepseek':
+    return {'base_url':'https://api.deepseek.com'}
+if api_provider(backend)=='ollama':
+    # Default Ollama endpoint; can be overridden via config 'base_url'
+    from ai_backend_settings import config as cfg
+    opts=cfg(ROOT,backend)
+    base = {'base_url':opts.get('base_url','http://localhost:11434/v1')}
+    token = os.getenv('OLLAMA_API_KEY') or secret(ROOT).get('ollama_api_key')
+    if token:
+        base['extra_headers'] = {'Authorization': f'Bearer {token}'}
+    return base
+return {}
 
 def response_options(options,preferences):
  if options.get('backend')=='deepseek':
