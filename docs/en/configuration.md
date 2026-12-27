@@ -157,7 +157,7 @@ Once a settings transaction is durably marked complete, a failure to remove its 
 
 ## Speech language coverage
 
-The dashboard remains PL/EN. Voice features have matching PL, EN, DE, FR, ES, IT and NL catalogs:
+The dashboard supports PL/EN/SV. Voice features have matching PL, EN, DE, FR, ES, IT and NL catalogs:
 
 | Feature | Language source |
 | --- | --- |

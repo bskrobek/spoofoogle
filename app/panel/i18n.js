@@ -1,9 +1,12 @@
 /* UI language is a browser preference, independent of speech and user data. */
 (()=>{
  'use strict';
- const catalog=window.SPOOFOOGLE_I18N_EN||{},storageKey='spoofoogle.ui-language';
+ const catalogs={en:window.SPOOFOOGLE_I18N_EN||{},sv:window.SPOOFOOGLE_I18N_SV||{}},storageKey='spoofoogle.ui-language';
+ let catalog=catalogs.en;
  let saved;try{saved=localStorage.getItem(storageKey);}catch{}
- let language=['pl','en'].includes(saved)?saved:(navigator.language||'en').startsWith('pl')?'pl':'en';
+ const normalizeLanguage=value=>{const tag=String(value??'').toLowerCase().replaceAll('_','-');return tag.startsWith('sv')?'sv':tag.startsWith('pl')?'pl':tag.startsWith('en')?'en':null;};
+ let language=normalizeLanguage(saved)||normalizeLanguage(navigator.language)||'en';
+ catalog=language==='sv'?catalogs.sv:catalogs.en;
  const normalize=value=>String(value??'').replace(/\s+/g,' ').trim();
  const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const regexEscape=value=>value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
@@ -43,18 +46,19 @@
   return htmlString(source).replace(/\{(\d+)\}/g,(all,index)=>index<values.length?String(values[index]):all);
  }
  function apply(){
+  catalog=language==='sv'?catalogs.sv:catalogs.en;
   document.documentElement.lang=language;
   document.querySelectorAll('[data-i18n]').forEach(node=>node.textContent=t(node.dataset.i18n));
   for(const attribute of ['title','aria-label','placeholder'])document.querySelectorAll('[data-i18n-'+attribute+']').forEach(node=>node.setAttribute(attribute,t(node.getAttribute('data-i18n-'+attribute))));
   document.querySelectorAll('[data-ui-language]').forEach(select=>select.value=language);
  }
  function setLanguage(next){
-  if(!['pl','en'].includes(next)||next===language)return;
+  if(!['pl','en','sv'].includes(next)||next===language)return;
   language=next;try{localStorage.setItem(storageKey,next);}catch{}
   apply();window.dispatchEvent(new CustomEvent('spoofoogle-language-change'));
  }
- window.SpoofoogleI18n={t,T,H,htmlString,setLanguage,apply,get language(){return language;},get locale(){return language==='pl'?'pl-PL':'en-GB';}};
+ window.SpoofoogleI18n={t,T,H,htmlString,setLanguage,apply,get language(){return language;},get locale(){return language==='pl'?'pl-PL':language==='sv'?'sv-SE':'en-GB';}};
  document.querySelectorAll('[data-ui-language]').forEach(select=>select.addEventListener('change',()=>setLanguage(select.value)));
- window.addEventListener('storage',event=>{if(event.key===storageKey&&['pl','en'].includes(event.newValue)){language=event.newValue;apply();window.dispatchEvent(new CustomEvent('spoofoogle-language-change'));}});
+ window.addEventListener('storage',event=>{const next=normalizeLanguage(event.newValue);if(event.key===storageKey&&next){language=next;apply();window.dispatchEvent(new CustomEvent('spoofoogle-language-change'));}});
  apply();
 })();

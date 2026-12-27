@@ -41,13 +41,13 @@
   },
   {
     "path": "README.md",
-    "bytes": 19953,
-    "sha256": "3b44b613a35428c515d8f7cfe8c2acac2b072c383a06112535d40d5763386577"
+    "bytes": 19973,
+    "sha256": "a5115eaec03b4cdbffe15b3d7747ada8eaf17077d24eee002601e59cece38c56"
   },
   {
     "path": "README.pl.md",
-    "bytes": 19731,
-    "sha256": "c8dcc2785a56a74ef8f82c28c430568c599123b97cbe2c42da8b3bb01fd7c744"
+    "bytes": 19737,
+    "sha256": "e3e27120e22929287824dc6ce07e6d8e0886e94b1d9c07a0ba34e4e30fea026e"
   },
   {
     "path": "RELEASE_CHECKLIST.md",
@@ -545,9 +545,19 @@
     "sha256": "12fb801f9a595f717e788937a10ca08a3c2a0c0e39d5f05ace96891e719a1fa2"
   },
   {
+    "path": "app/locales/setup_diagnostics.sv.json",
+    "bytes": 5122,
+    "sha256": "3f55d506c369e2dc0d707913e7e228f880b797a808492a931751b3764ca865d2"
+  },
+  {
     "path": "app/locales/ui.en.json",
     "bytes": 159375,
     "sha256": "ff5c1691b128b29be4b0d456cfcf52131a29b93b919677052ac75d18d7b24e56"
+  },
+  {
+    "path": "app/locales/ui.sv.json",
+    "bytes": 167362,
+    "sha256": "6773d4dddb957876dd261e5966dc035bbf1c1b439bb5d97d8303f8712c3ed617"
   },
   {
     "path": "app/managed_oauth_capture.py",
@@ -641,18 +651,18 @@
   },
   {
     "path": "app/panel/i18n.js",
-    "bytes": 3932,
-    "sha256": "4c951d803b54aa6493ab4c0ebca3c06fbfbe8a59c15a966b6412a5b1e85492ff"
+    "bytes": 4300,
+    "sha256": "1473d367caff4f2b9c6743d9ef9f7e86d8f30ac7611e7cd74923a3fbc35998ad"
   },
   {
     "path": "app/panel/i18n_catalog.js",
-    "bytes": 153190,
-    "sha256": "dacc48fe3a835f2bab8ad5d989aadb5d7c91676117f1f797597d5cf9bd008c43"
+    "bytes": 314337,
+    "sha256": "6a30a4b7781b508220dd60e14d86b4c019d23546e025e62892e8c5870500aa7a"
   },
   {
     "path": "app/panel/index.html",
-    "bytes": 5842,
-    "sha256": "ecc3fe75bce294640b853086c4e07a036470fc0ac7bfd51876d14eea352d7403"
+    "bytes": 5912,
+    "sha256": "0f4f30bcf41d8b425bb5604637e81baf5c3e2a924db41314be65c06bdb936ffe"
   },
   {
     "path": "app/panel/logo-mark.png",
@@ -876,8 +886,8 @@
   },
   {
     "path": "app/speaker_setup_diagnostics.py",
-    "bytes": 23017,
-    "sha256": "b4dc14eef3a3e25fc05751dcfe979a95c012335a9582e160faf62f01b06f858e"
+    "bytes": 23022,
+    "sha256": "8f59ce85eaacc2dd49cc43eb1c4d60879d12a5b9b9101af7470a336a9e00cd92"
   },
   {
     "path": "app/speaker_setup_worker.py",
@@ -1156,8 +1166,8 @@
   },
   {
     "path": "docs/en/configuration.md",
-    "bytes": 25193,
-    "sha256": "d88ba4ff6b127fa5f90409d7e3d5959d93ae230d56f9ad823511c29e8c4dbd4d"
+    "bytes": 25197,
+    "sha256": "d21a2cef70886bca510bca1efaf66fd433a84f190c897dec34509c5d37924130"
   },
   {
     "path": "docs/en/development.md",
@@ -1201,8 +1211,8 @@
   },
   {
     "path": "docs/en/troubleshooting.md",
-    "bytes": 15679,
-    "sha256": "0dac14bcad90c97f4b0025c17293375d9d3c1533816581fdc15e22ff906fb511"
+    "bytes": 15682,
+    "sha256": "9f0114e989fd44251024382745856a32dbe4ab1ca9ebe71bbc861ff088e58ca9"
   },
   {
     "path": "docs/en/updates.md",
@@ -2006,8 +2016,8 @@
   },
   {
     "path": "tools/build_i18n.cjs",
-    "bytes": 2808,
-    "sha256": "65543fdae261482167ddb9f3df3eacfaa0bb41f0755f6599a13ca6dc85911aef"
+    "bytes": 3326,
+    "sha256": "e3a15c0a9c80191a83728c6f170e8d6f834804573f30da2fa121f3abe49eb6ed"
   },
   {
     "path": "tools/build_readme_diagram.cjs",
