@@ -96,6 +96,14 @@ The saved Whisper language selects a matching validated catalog in `app/assets/l
 
 Default PL/EN/DE/FR/ES/IT/NL sync and status phrases follow the Whisper profile. “Sync devices” refreshes shared entity/device/room metadata, not current state, hardware pairing or HA integrations. Work can continue in the background after a short acknowledgement; the job has a 30-second budget. Concurrent requests share a job; a short repeat reuses its result. Failed refreshes preserve the old catalog. Check Assist exposure for newly added entities. [Command behavior](voice-commands.md). Spoken sync results follow Piper in the same seven languages; the UI locale does not select command or response language.
 
+### Optional OpenAI speech synthesis
+Set `SPOOFOOGLE_TTS=openai` in the speaker process environment and restart it.
+Native reply text (including home details) goes to OpenAI using the saved key or
+OPENAI_API_KEY. Charges apply. Tell listeners that the voice is AI-generated.
+SPOOFOOGLE_TTS_MODEL defaults to gpt-4o-mini-tts and SPOOFOOGLE_TTS_VOICE to coral.
+This uses buffered playback even in streaming mode. Keep Piper installed for
+startup and fallback. Unset SPOOFOOGLE_TTS to restore local speech.
+
 ## Native timers
 
 Timers belong to a speaker; use names for independent timers. Create, list, cancel and stop by voice near the owner. Remote cross-speaker cancellation is not implemented. An unconfirmed cancellation remains unconfirmed.
@@ -170,11 +178,3 @@ Music also supports an explicit recognition-language override. Household facts, 
 Factory instructions live in `app/voice_agent/AGENTS.CODE.md` and `instructions.CODE.json`. API error texts and recognition retry vocabulary are in `app/assets/speech_messages/`. They belong to the managed source manifest and worker fingerprint. User edits remain in private configuration; the updater preserves them.
 
 Spoken system messages are in `app/assets/speech_messages/system.json`, with stable identifiers and PL/EN/DE/FR/ES/IT/NL translations. `speech_system_messages.py` only loads/validates the catalog, selects the response language and inserts bounded template arguments such as `count` and `owners`. Message content, punctuation and spaces are preserved. Caller code uses identifiers instead of Polish sentences. Missing language catalogs use EN; unknown message IDs fail rather than being spoken. This is managed source, not a replacement for the user's command or instruction settings.
-
-### Optional OpenAI speech synthesis
-Set `SPOOFOOGLE_TTS=openai` in the speaker process environment and restart it.
-Native reply text (including home details) goes to OpenAI using the saved key or
-OPENAI_API_KEY. Charges apply. Tell listeners that the voice is AI-generated.
-SPOOFOOGLE_TTS_MODEL defaults to gpt-4o-mini-tts and SPOOFOOGLE_TTS_VOICE to coral.
-This uses buffered playback even in streaming mode. Keep Piper installed for
-startup and fallback. Unset SPOOFOOGLE_TTS to restore local speech.
