@@ -332,7 +332,8 @@ class Engine:
                 logging.info('[native-bot] answer_chars=%s', len(response))
                 settings=load_speech_preferences(ROOT)
                 worker=getattr(self,'speech_worker',None)
-                if settings.get('speech_delivery_mode')=='streamed' and callable(getattr(worker,'chunks',None)) and not native_probe:
+                import openai_tts
+                if not openai_tts.enabled() and settings.get('speech_delivery_mode')=='streamed' and callable(getattr(worker,'chunks',None)) and not native_probe:
                     from native_s3_streaming import send_chunks
                     from speaker_echo import remember_duration
                     echo_origin=time.time();previous_duration=0.
@@ -356,7 +357,11 @@ class Engine:
                     folder = Path(folder)
                     text_path, wav_path = folder / 'text.txt', folder / 'speech.wav'
                     text_path.write_text(response, encoding='utf-8')
-                    if getattr(self,'speech_worker',None) is not None:
+                    cloud_voice = openai_tts.speak(ROOT, response, wav_path)
+                    check_cancelled()
+                    if cloud_voice:
+                        report['tts_voice'] = cloud_voice
+                    elif getattr(self,'speech_worker',None) is not None:
                         self.speech_worker.speak(text_path,wav_path)
                     else:
                         completed = subprocess.run([
@@ -368,7 +373,8 @@ class Engine:
                             raise RuntimeError('SAPI failed')
                     if not wav_path.is_file() or wav_path.stat().st_size <= 44:
                         raise RuntimeError('SAPI did not produce a nonempty WAV')
-                    report['tts_voice']=getattr(getattr(self,'speech_worker',None),'voice_id',None)
+                    if not cloud_voice:
+                        report['tts_voice'] = getattr(worker, 'voice_id', None)
                     checkpoint('sapi')
                     from native_s3_speaker import send_audio
                     timer_options={}
