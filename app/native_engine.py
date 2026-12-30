@@ -187,11 +187,17 @@ class Engine:
                 # The Mini must receive processing feedback during STT too.
                 # A short/noisy utterance can make Whisper take longer than AI.
                 with ProcessingHeartbeat(tracked,stream) as heartbeat:
-                    segments, _ = self.model.transcribe(pcm, language=transcription_language(load_speech_preferences(ROOT)), beam_size=load_speech_preferences(ROOT)['whisper_beam_size'],
-                        temperature=0, max_new_tokens=128, condition_on_previous_text=False,
-                        initial_prompt=load_speech_preferences(ROOT)['whisper_prompt'],
-                        vad_filter=False)
-                    segments = list(segments)
+                    from openai_stt import transcribe
+                    cloud_text = transcribe(ROOT, pcm, transcription_language(load_speech_preferences(ROOT)))
+                    report['stt_provider'] = 'whisper' if cloud_text is None else 'openai'
+                    if cloud_text is None:
+                        segments, _ = self.model.transcribe(pcm, language=transcription_language(load_speech_preferences(ROOT)), beam_size=load_speech_preferences(ROOT)['whisper_beam_size'],
+                            temperature=0, max_new_tokens=128, condition_on_previous_text=False,
+                            initial_prompt=load_speech_preferences(ROOT)['whisper_prompt'],
+                            vad_filter=False)
+                        segments = list(segments)
+                    else:
+                        segments = []  # Cloud text has no Whisper confidence metrics.
                     check_cancelled()
                     if stt_diagnostics_active(ROOT):
                         from stt_diagnostics import segment_summary
@@ -206,7 +212,7 @@ class Engine:
                     if segments:
                         report['stt_min_logprob'] = round(min(getattr(s,'avg_logprob',0) for s in segments),3)
                         report['stt_max_no_speech_prob'] = round(max(getattr(s,'no_speech_prob',0) for s in segments),3)
-                    recognized_text = ' '.join(segment.text for segment in segments).strip()
+                    recognized_text = cloud_text if cloud_text is not None else ' '.join(segment.text for segment in segments).strip()
                     enforce_selection(stt_complete=True)
                     capture_end=getattr(output,'capture_ended_at',None)
                     if type(capture_end) not in (int,float) or not math.isfinite(capture_end):capture_end=report['started']

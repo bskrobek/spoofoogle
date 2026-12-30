@@ -170,3 +170,10 @@ Music also supports an explicit recognition-language override. Household facts, 
 Factory instructions live in `app/voice_agent/AGENTS.CODE.md` and `instructions.CODE.json`. API error texts and recognition retry vocabulary are in `app/assets/speech_messages/`. They belong to the managed source manifest and worker fingerprint. User edits remain in private configuration; the updater preserves them.
 
 Spoken system messages are in `app/assets/speech_messages/system.json`, with stable identifiers and PL/EN/DE/FR/ES/IT/NL translations. `speech_system_messages.py` only loads/validates the catalog, selects the response language and inserts bounded template arguments such as `count` and `owners`. Message content, punctuation and spaces are preserved. Caller code uses identifiers instead of Polish sentences. Missing language catalogs use EN; unknown message IDs fail rather than being spoken. This is managed source, not a replacement for the user's command or instruction settings.
+
+### Optional OpenAI transcription
+Set `SPOOFOOGLE_STT=openai` in the speaker process environment and restart it.
+This sends voice utterances after local voice detection to OpenAI using the saved
+OpenAI key or OPENAI_API_KEY. API charges apply. Set SPOOFOOGLE_STT_MODEL to
+override gpt-4o-transcribe. The Whisper language setting applies. Keep Whisper
+installed for startup, retries and fallback. Unset the variable to revert.
