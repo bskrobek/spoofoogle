@@ -37,6 +37,23 @@ Model lists and access checks use the selected provider/key. A successful check 
 
 Effort and reply style stay in **Responses** and support speaker defaults/overrides. OpenAI uses the selected effort. DeepSeek maps Low to disabled thinking (`none`), Medium to `low`, and High to `high`. Higher effort can increase latency. Supported local timers/HA commands run before cloud AI; failed or uncertain home actions are not automatically replayed or moved to another provider.
 
+### Experimental OpenAI Realtime voice turns
+Install the updated Linux requirements, select the OpenAI API backend, configure
+its key and set `SPOOFOOGLE_REALTIME=openai` in the speaker process environment.
+Restart the process. Unset the variable and restart to disable. Optional settings
+are SPOOFOOGLE_REALTIME_MODEL (gpt-realtime) and SPOOFOOGLE_REALTIME_VOICE (marin).
+
+Local transcription and command routing still run first. For unmatched requests,
+the captured utterance and up to four turns of text history go to OpenAI over a
+new WebSocket per turn. The model can delegate the original recognized question
+once to the existing OpenAI agent with its Home Assistant tools. Both services
+can incur charges. Inform listeners about cloud audio and the AI-generated voice.
+
+Audio deltas are buffered until a complete transcript and audio are available.
+Follow-ups reuse the existing speaker memory. This does not add full duplex,
+interruption, server VAD or Gemini Live. Failed turns are not replayed because
+a home action may already have run. Hardware validation is pending.
+
 ## DeepSeek API
 
 Get your own key from [DeepSeek Platform](https://platform.deepseek.com/), choose **DeepSeek API**, refresh the model list and save. The initial model is `deepseek-flash`; use the returned list for account availability. This adapter uses the [Responses API](https://api-docs.deepseek.com/guides/responses_api/) at `https://api.deepseek.com` with locally executed HA MCP tools. DeepSeek web search is not enabled in this integration. The OpenAI web-search option applies only to OpenAI.

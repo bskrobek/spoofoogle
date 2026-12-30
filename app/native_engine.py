@@ -245,6 +245,7 @@ class Engine:
                     checkpoint('whisper')
                     logging.info('[native-bot] recognized_chars=%s audio_seconds=%s',
                                  len(question), report['audio_seconds'])
+                    realtime = None
                     history = self.memory.messages()
                     report['history_messages'] = len(history)
                     ending=command_matches(ROOT,'conversation_end',question)
@@ -294,7 +295,13 @@ class Engine:
                             return candidate
                         try:
                             check_cancelled()
-                            response = answer(question, history=history,retry_transcription=retry_transcription)
+                            options = {}
+                            if os.getenv('SPOOFOOGLE_REALTIME') == 'openai':
+                                from openai_realtime import RealtimeTurn
+                                realtime = RealtimeTurn(ROOT, pcm)
+                                options['realtime'] = realtime
+                            response = answer(question, history=history,
+                                              retry_transcription=retry_transcription, **options)
                         except ProbeClaimed:
                             response=''
                 report['processing_keepalive_pings']=heartbeat.pings
@@ -329,6 +336,20 @@ class Engine:
                 checkpoint('answer_dispatch')
                 report['times_seconds']['answer_dispatch']=round(max(0,
                     report['times_seconds']['answer_dispatch']-report['times_seconds'].get('whisper_retry',0)),3)
+                if realtime is not None and realtime.audio:
+                    import numpy as np_audio
+                    from native_s3_streaming import send_chunks
+                    from speaker_echo import remember_duration
+                    samples = np_audio.frombuffer(realtime.audio, dtype='<i2').astype('float32') / 32768
+                    remember_duration(ROOT, response, len(samples) / 24000, now=time.time())
+                    report['streamed_audio'] = send_chunks(
+                        tracked, stream, [(samples, 24000)], text=response, processing_started=True)
+                    if not tracked.terminal_sent:
+                        raise RuntimeError('Missing terminal audio marker')
+                    report['tts_voice'] = 'realtime/' + realtime.voice
+                    report['delivery'] = 'submitted'
+                    self.memory.add(question, response)
+                    return
                 logging.info('[native-bot] answer_chars=%s', len(response))
                 settings=load_speech_preferences(ROOT)
                 worker=getattr(self,'speech_worker',None)
