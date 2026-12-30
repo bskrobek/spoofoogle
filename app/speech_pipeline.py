@@ -54,7 +54,7 @@ def short_unresolved_action(question,language='pl'):
     return bool(words) and any(words[:len(normalize(verb).split())]==normalize(verb).split() for verb in policy['control_verbs'])
 
 
-def answer(question, history=None, retry_transcription=None):
+def answer(question, history=None, retry_transcription=None, *, realtime=None):
     from ha_catalog_sync import handle as handle_sync
     sync_response=handle_sync(question,ROOT)
     if sync_response is not None:return sync_response
@@ -92,6 +92,8 @@ def answer(question, history=None, retry_transcription=None):
     path=ROOT/'assistant_backend.json'
     backend=json.loads(path.read_text(encoding='utf-8-sig')).get('backend','deepseek') if path.exists() else 'deepseek'
     if backend=='openai':
+        if realtime is not None:
+            return realtime(question, history)
         from openai_api_backend import answer as api_answer
         return api_answer(question,history=history)
     if backend=='codex':
