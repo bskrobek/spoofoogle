@@ -170,3 +170,10 @@ Muzyka pozwala też jawnie nadpisać język rozpoznawanych komend. Fakty domu, w
 Fabryczne instrukcje są w `app/voice_agent/AGENTS.KOD.md` i `instructions.KOD.json`. Komunikaty API i słownictwo ponownego rozpoznawania są w `app/assets/speech_messages/`. Należą do manifestu kodu i identyfikatora wersji procesu. Własne zmiany pozostają w prywatnej konfiguracji; aktualizator je zachowuje.
 
 Gotowe komunikaty głosowe są w `app/assets/speech_messages/system.json`, pod stałymi identyfikatorami, z tłumaczeniami PL/EN/DE/FR/ES/IT/NL. `speech_system_messages.py` tylko wczytuje i sprawdza katalog, wybiera język odpowiedzi oraz wstawia argumenty szablonu, np. `count` i `owners`. Treść, interpunkcja i odstępy pozostają zachowane. Kod wywołujący używa identyfikatorów zamiast polskich zdań. Brak zestawu języka oznacza EN; nieznany identyfikator wywołuje błąd zamiast trafiać do wypowiedzi. To plik kodu zarządzanego aktualizacjami, osobny od własnych komend i instrukcji użytkownika.
+
+### Opcjonalna transkrypcja OpenAI
+Ustaw `SPOOFOOGLE_STT=openai` w środowisku procesu głośnika i uruchom go ponownie.
+Po lokalnym wykryciu mowy nagrania trafiają do płatnego API OpenAI. Używany jest
+zapisany klucz OpenAI lub OPENAI_API_KEY i język Whispera. SPOOFOOGLE_STT_MODEL
+zmienia domyślny model gpt-4o-transcribe. Zachowaj Whisper na potrzeby startu,
+ponownych prób i awarii. Usuń zmienną, aby wrócić do pracy lokalnej.
